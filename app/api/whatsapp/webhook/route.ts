@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { ingestWhatsappWebhook, type WaWebhookBody } from "@/lib/whatsapp-leads";
 import { autoReply } from "@/lib/whatsapp-autoreply";
+import { hasEchoes, recordEchoes, runAssistant } from "@/lib/whatsapp-assistant";
 
 // WhatsApp Cloud API webhook.
 //
@@ -25,6 +26,9 @@ import { autoReply } from "@/lib/whatsapp-autoreply";
 // cache config is needed here.
 
 export const runtime = "nodejs"; // node:crypto for signature verification
+// The reply assistant runs in after(): it waits a few seconds for a burst of
+// messages to finish, then asks Claude. Give it room past the default limit.
+export const maxDuration = 60;
 
 const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || "";
 const APP_SECRET = process.env.META_APP_SECRET || "";
@@ -86,6 +90,15 @@ export async function POST(req: Request) {
       after(async () => {
         const n = await autoReply(body);
         if (n > 0) console.log(`[whatsapp-autoreply] sent ${n}`);
+      });
+      // AI reply assistant — OFF unless WHATSAPP_ASSISTANT is set (see lib/whatsapp-assistant.ts).
+      after(() => runAssistant(body));
+    }
+    // Raheel's own replies from the phone app (needs the smb_message_echoes field).
+    if (hasEchoes(body)) {
+      after(async () => {
+        const n = await recordEchoes(body);
+        if (n > 0) console.log(`[whatsapp] ${n} echo(es) from the phone app stored`);
       });
     }
   } catch {
