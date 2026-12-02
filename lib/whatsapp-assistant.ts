@@ -226,7 +226,7 @@ let settingsCache: { value: AiSettings; at: number } | null = null;
 export async function loadAiSettings(): Promise<AiSettings> {
   if (settingsCache && Date.now() - settingsCache.at < 60_000) return settingsCache.value;
   const db = getSupabaseAdmin();
-  const value: AiSettings = { ...EMPTY_SETTINGS, prices: [], knowledge: [], replies: {} };
+  const value: AiSettings = { ...EMPTY_SETTINGS, prices: [], knowledge: [], replies: {}, quickReplies: [] };
   if (db) {
     const { data, error } = await db.from("whatsapp_ai_config").select("key,value");
     if (!error) {
@@ -239,6 +239,10 @@ export async function loadAiSettings(): Promise<AiSettings> {
         } else if (row.key === "instructions" && typeof v.text === "string") value.instructions = v.text;
         else if (row.key === "knowledge" && Array.isArray(v.items)) value.knowledge = v.items as AiSettings["knowledge"];
         else if (row.key === "replies" && v.texts && typeof v.texts === "object") value.replies = v.texts as AiSettings["replies"];
+        else if (row.key === "quick_replies" && Array.isArray(v.items))
+          value.quickReplies = (v.items as Array<{ title?: unknown; text?: unknown; ai?: unknown }>)
+            .filter((q) => q.ai !== false && typeof q.title === "string" && typeof q.text === "string")
+            .map((q) => ({ title: String(q.title), text: String(q.text) }));
         else if (row.key === "style") {
           value.style = typeof v.text === "string" ? v.text : "";
           value.split = Boolean(v.split);
@@ -257,7 +261,7 @@ function withSettings(cfg: AssistantConfig, ai: AiSettings): AssistantConfig {
 }
 
 function makeDecider(cfg: AssistantConfig, ai: AiSettings, aws: AwsClients | null): Decider | string {
-  const extras = { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split };
+  const extras = { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies };
   if (cfg.provider === "bedrock") {
     if (!aws) return "VOLTEC_AWS_* keys missing";
     return makeBedrockDecider(aws.bedrock, cfg, FACTS, CATALOG, extras);
@@ -480,6 +484,6 @@ export async function simJudge(input: { history: SimTurn[]; persona?: string | n
   const { bedrock, model } = simClient();
   const ai = input.settings ?? (await loadAiSettings());
   const cfg = withSettings(readConfig(process.env), ai);
-  const rules = systemPrompt(FACTS, cfg.priceList, CATALOG, { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split });
+  const rules = systemPrompt(FACTS, cfg.priceList, CATALOG, { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies });
   return judgeChat(bedrock, model, { history: input.history, persona: input.persona, expect: input.expect, rules });
 }

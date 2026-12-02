@@ -192,5 +192,12 @@ export function coerceSettings(x: unknown): AiSettings | null {
     replies,
     style: str(o.style, 3000).trim() === DEFAULT_STYLE.trim() ? "" : str(o.style, 3000),
     split: Boolean(o.split),
+    quickReplies: Array.isArray(o.quickReplies)
+      ? (o.quickReplies as Array<Record<string, unknown>>)
+          .filter((q) => q.ai !== false)
+          .slice(0, 60)
+          .map((q) => ({ title: str(q.title, 40), text: str(q.text, 1500) }))
+          .filter((q) => q.title && q.text)
+      : [],
   };
 }

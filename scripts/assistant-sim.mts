@@ -409,6 +409,12 @@ test("writing style from Ops replaces the built-in style; the protective rules s
   assert.match(systemPrompt(FACTS, "", CATALOG, { split: true }), /separate WhatsApp messages/);
 });
 
+test("saved quick replies go into the AI's instructions; none = no section", async () => {
+  const sys = systemPrompt(FACTS, "", CATALOG, { quickReplies: [{ title: "Bank details", text: "Meezan Bank, title Voltec Appliances." }] });
+  assert.match(sys, /SAVED REPLIES[\s\S]*\[Bank details\]\nMeezan Bank, title Voltec Appliances\./);
+  assert.doesNotMatch(systemPrompt(FACTS, "", CATALOG), /SAVED REPLIES/);
+});
+
 test("separate messages: cut at blank lines, at most three", async () => {
   assert.deepEqual(splitReply("Salam!\n\nKitne kVA?\nAur city?", true), ["Salam!", "Kitne kVA?\nAur city?"]);
   assert.deepEqual(splitReply("a\n\nb\n \nc\n\nd", true), ["a", "b", "c\n\nd"]);

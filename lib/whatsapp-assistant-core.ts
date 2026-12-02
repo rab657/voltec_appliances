@@ -127,9 +127,11 @@ export interface AiSettings {
   replies: Partial<Record<ReplyKey, string>>; // fixed-reply texts; {address} {maps} {hours} {product} {facts}
   style: string; // how it writes (language, tone, length); empty = DEFAULT_STYLE
   split: boolean; // send a reply as separate short messages, cut at blank lines
+  /** Raheel's saved quick replies the AI may use (the ⚡ list in the Ops inbox). */
+  quickReplies: Array<{ title: string; text: string }>;
 }
 
-export const EMPTY_SETTINGS: AiSettings = { prices: [], dealerQuotes: false, instructions: "", knowledge: [], replies: {}, style: "", split: false };
+export const EMPTY_SETTINGS: AiSettings = { prices: [], dealerQuotes: false, instructions: "", knowledge: [], replies: {}, style: "", split: false, quickReplies: [] };
 
 /**
  * How the assistant writes: language, tone, length, format. Editable on the
@@ -236,7 +238,13 @@ export function systemPrompt(
   facts: ShopFacts,
   priceList: string,
   catalog: CatalogItem[],
-  extras: { instructions?: string; knowledge?: Array<{ q: string; a: string }>; style?: string; split?: boolean } = {},
+  extras: {
+    instructions?: string;
+    knowledge?: Array<{ q: string; a: string }>;
+    style?: string;
+    split?: boolean;
+    quickReplies?: Array<{ title: string; text: string }>;
+  } = {},
 ): string {
   const products = catalog.length
     ? catalog.map((c) => `- ${c.key}: ${c.name}. ${c.facts}${c.image ? "" : " (no photo)"}`).join("\n")
@@ -253,6 +261,12 @@ export function systemPrompt(
       ? `\n\nKNOWLEDGE (answers Raheel has approved; use them when a question matches, written in Roman Urdu):\n${extras.knowledge
           .slice(0, 80)
           .map((k) => `Q: ${k.q.trim()}\nA: ${k.a.trim()}`)
+          .join("\n\n")}`
+      : "") +
+    (extras.quickReplies?.length
+      ? `\n\nSAVED REPLIES (Raheel's own wording for common situations. When one of them answers what the customer just asked, send that text as written, changing only what must change for this chat, such as leaving out a line that doesn't apply. Never send one that doesn't fit, and still follow every rule above):\n${extras.quickReplies
+          .slice(0, 60)
+          .map((r) => `[${r.title.trim()}]\n${r.text.trim()}`)
           .join("\n\n")}`
       : "")
   );
