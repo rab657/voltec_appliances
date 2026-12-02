@@ -11,10 +11,17 @@ import {
   normaliseWaId,
   readConfig,
   type AssistantRepo,
+  type AssistantConfig,
+  type AiSettings,
   type CatalogItem,
   type ChatRow,
+  type Decision,
+  type Decider,
   type InboundMessage,
   type Recent,
+  EMPTY_SETTINGS,
+  formatPriceList,
+  quickReply,
 } from "./whatsapp-assistant-core";
 
 // Server wiring for the WhatsApp reply assistant: Supabase reads/writes, the
@@ -207,30 +214,68 @@ function supabaseRepo(): AssistantRepo | null {
   };
 }
 
+// ── Settings from the Ops "WhatsApp AI" page (table whatsapp_ai_config) ────
+
+let settingsCache: { value: AiSettings; at: number } | null = null;
+
+/** Prices, standing instructions, knowledge and reply wording, cached for a
+ *  minute so a save in Ops reaches the assistant within 60 seconds. */
+export async function loadAiSettings(): Promise<AiSettings> {
+  if (settingsCache && Date.now() - settingsCache.at < 60_000) return settingsCache.value;
+  const db = getSupabaseAdmin();
+  const value: AiSettings = { ...EMPTY_SETTINGS, prices: [], knowledge: [], replies: {} };
+  if (db) {
+    const { data, error } = await db.from("whatsapp_ai_config").select("key,value");
+    if (!error) {
+      for (const row of (data ?? []) as Array<{ key: string; value: unknown }>) {
+        const v = row.value as Record<string, unknown> | null;
+        if (!v) continue;
+        if (row.key === "prices") {
+          value.prices = Array.isArray(v.rows) ? (v.rows as AiSettings["prices"]) : [];
+          value.dealerQuotes = Boolean(v.dealerQuotes);
+        } else if (row.key === "instructions" && typeof v.text === "string") value.instructions = v.text;
+        else if (row.key === "knowledge" && Array.isArray(v.items)) value.knowledge = v.items as AiSettings["knowledge"];
+        else if (row.key === "replies" && v.texts && typeof v.texts === "object") value.replies = v.texts as AiSettings["replies"];
+      }
+    }
+  }
+  settingsCache = { value, at: Date.now() };
+  return value;
+}
+
+/** Ops prices win; the Vercel WHATSAPP_ASSISTANT_PRICES text is the fallback. */
+function withSettings(cfg: AssistantConfig, ai: AiSettings): AssistantConfig {
+  const fromOps = formatPriceList(ai);
+  return fromOps ? { ...cfg, priceList: fromOps } : cfg;
+}
+
+function makeDecider(cfg: AssistantConfig, ai: AiSettings, aws: AwsClients | null): Decider | string {
+  const extras = { instructions: ai.instructions, knowledge: ai.knowledge };
+  if (cfg.provider === "bedrock") {
+    if (!aws) return "VOLTEC_AWS_* keys missing";
+    return makeBedrockDecider(aws.bedrock, cfg, FACTS, CATALOG, extras);
+  }
+  if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) return "ANTHROPIC_API_KEY missing";
+  return makeClaudeDecider(new Anthropic(), cfg, FACTS, CATALOG, extras);
+}
+
 /** Run after the webhook has stored the inbound messages. Never throws. */
 export async function runAssistant(body: WaWebhookBody): Promise<void> {
-  const cfg = readConfig(process.env);
-  if (cfg.mode === "off") return;
+  const base = readConfig(process.env);
+  if (base.mode === "off") return;
   const repo = supabaseRepo();
   if (!repo) return;
-  if (cfg.mode !== "shadow" && !TOKEN) {
+  if (base.mode !== "shadow" && !TOKEN) {
     console.error("[whatsapp-assistant] WHATSAPP_TOKEN missing; nothing can be sent");
     return;
   }
+  const ai = await loadAiSettings();
+  const cfg = withSettings(base, ai);
   const aws = awsClients(process.env);
-  let decide;
-  if (cfg.provider === "bedrock") {
-    if (!aws) {
-      console.error("[whatsapp-assistant] VOLTEC_AWS_* keys missing; assistant idle");
-      return;
-    }
-    decide = makeBedrockDecider(aws.bedrock, cfg, FACTS, CATALOG);
-  } else {
-    if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
-      console.error("[whatsapp-assistant] ANTHROPIC_API_KEY missing; assistant idle");
-      return;
-    }
-    decide = makeClaudeDecider(new Anthropic(), cfg, FACTS, CATALOG);
+  const decide = makeDecider(cfg, ai, aws);
+  if (typeof decide === "string") {
+    console.error(`[whatsapp-assistant] ${decide}; assistant idle`);
+    return;
   }
   const deps = {
     cfg,
@@ -238,6 +283,7 @@ export async function runAssistant(body: WaWebhookBody): Promise<void> {
     decide,
     facts: FACTS,
     catalog: CATALOG,
+    replies: ai.replies,
     send: sendText,
     sendImage,
     transcribe: aws ? (m: InboundMessage) => transcribeWithAws(aws, m) : null,
@@ -270,6 +316,69 @@ export async function runAssistant(body: WaWebhookBody): Promise<void> {
     }
   }
   await Promise.all(jobs);
+}
+
+// ── "Try it" on the Ops page: what would the assistant say? Sends nothing ──
+
+export interface Preview {
+  source: "template" | "ai";
+  template?: string;
+  model?: string;
+  decision: Decision;
+  photo: string | null;
+}
+
+/**
+ * Run a made-up customer message through exactly what a real one goes
+ * through (fixed replies, then the AI, with the current Ops settings), and
+ * return the decision. No database writes, nothing sent. Settings are read
+ * fresh, so a save shows up here at once.
+ */
+export async function previewReply(input: {
+  message: string;
+  history?: Array<{ from: "customer" | "voltec"; text: string }>;
+  adHeadline?: string | null;
+  instructions?: string | null;
+}): Promise<Preview> {
+  settingsCache = null;
+  const ai = await loadAiSettings();
+  const cfg = withSettings(readConfig(process.env), ai);
+  const t0 = Date.now() - ((input.history?.length ?? 0) + 1) * 60_000;
+  const history: ChatRow[] = [
+    ...(input.history ?? []).map((h, i) => ({
+      direction: (h.from === "customer" ? "in" : "out") as "in" | "out",
+      type: h.from === "customer" ? "text" : "human:text",
+      body: h.text,
+      at: new Date(t0 + i * 60_000).toISOString(),
+      sent: true,
+    })),
+    { direction: "in", type: "text", body: input.message, at: new Date().toISOString(), sent: true },
+  ];
+  const photoOf = (key: string | null | undefined) => CATALOG.find((c) => c.key === key)?.image ?? null;
+
+  if (!input.instructions?.trim()) {
+    const quick = quickReply(input.message, { adHeadline: input.adHeadline, history, facts: FACTS, catalog: CATALOG, replies: ai.replies });
+    if (quick) {
+      return {
+        source: "template",
+        template: quick.intent,
+        photo: photoOf(quick.image),
+        decision: {
+          action: "reply",
+          reply: quick.reply,
+          image: quick.image ?? "none",
+          heard: "",
+          handoff_reason: "none",
+          summary: `Fixed reply: ${quick.intent}.`,
+          lead: { size_kva: null, phase: "unknown", quantity: null, city: null, use: null },
+        },
+      };
+    }
+  }
+  const decide = makeDecider(cfg, ai, awsClients(process.env));
+  if (typeof decide === "string") throw new Error(decide);
+  const { decision } = await decide({ history, adHeadline: input.adHeadline ?? null, instructions: input.instructions ?? null });
+  return { source: "ai", model: cfg.model, decision, photo: decision.action === "ignore" ? null : photoOf(decision.image) };
 }
 
 // ── Raheel's own replies from the phone app (coexistence "message echoes") ──

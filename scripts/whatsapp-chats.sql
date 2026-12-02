@@ -27,3 +27,14 @@ create table if not exists public.whatsapp_chat_events (
 );
 create index if not exists whatsapp_chat_events_wa_at on public.whatsapp_chat_events (wa_id, at desc);
 alter table public.whatsapp_chat_events enable row level security;
+
+-- Settings the reply assistant reads at run time, edited on the Ops "WhatsApp AI"
+-- page: price list, standing instructions, knowledge (Q&A), fixed-reply texts.
+-- One row per key. 2026-12-02.
+create table if not exists public.whatsapp_ai_config (
+  key         text primary key,                 -- prices | instructions | knowledge | replies
+  value       jsonb not null default '{}'::jsonb,
+  updated_by  text,
+  updated_at  timestamptz not null default now()
+);
+alter table public.whatsapp_ai_config enable row level security;

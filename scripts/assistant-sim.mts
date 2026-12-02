@@ -21,6 +21,10 @@ import {
   makeClaudeDecider,
   readConfig,
   transcript,
+  formatPriceList,
+  quickReply,
+  systemPrompt,
+  EMPTY_SETTINGS,
   type AssistantRepo,
   type CatalogItem,
   type ChatRow,
@@ -356,6 +360,37 @@ test("transcription error: handed to Raheel", async () => {
   const h = setup({ WHATSAPP_ASSISTANT: "on" }, undefined, async () => { throw new Error("stt down"); });
   const o = await handleMessage(h.deps, h.inbound(ALI, "", "audio"));
   assert.equal(o.status === "done" && o.reason, "media");
+});
+
+// ── Settings from the Ops "WhatsApp AI" page ────────────────────────────────
+
+test("price list: only rows marked quotable; dealer columns only when allowed", async () => {
+  const rows = [
+    { model: "SVC 10 kVA single phase", retail: 90000, dealer5: 82000, dealer10: 78000, quote: true },
+    { model: "SVC 15 kVA", retail: 140000, dealer5: null, dealer10: null, quote: false },
+  ];
+  const off = formatPriceList({ ...EMPTY_SETTINGS, prices: rows });
+  assert.equal(off, "- SVC 10 kVA single phase: Rs 90,000");
+  const on = formatPriceList({ ...EMPTY_SETTINGS, prices: rows, dealerQuotes: true });
+  assert.match(on, /dealer price 5\+ units: Rs 82,000 each/);
+  assert.match(on, /dealer price 10\+ units: Rs 78,000 each/);
+  assert.equal(formatPriceList(EMPTY_SETTINGS), "");
+});
+
+test("fixed replies use Raheel's wording, with {address} and {product} filled in", async () => {
+  const replies = { location: "Address: {address}. Map: {maps}", ad_first_message: "Shukriya! Yeh {product} hai. Shehar?" };
+  const loc = quickReply("location?", { history: [], facts: FACTS, catalog: CATALOG, replies });
+  assert.equal(loc?.reply, `Address: ${FACTS.address}. Map: ${FACTS.mapsUrl}`);
+  const ad = quickReply("Hello! Can I get more info on this?", { adHeadline: "Servo Motor Stabilizer 10kVA", history: [], facts: FACTS, catalog: CATALOG, replies });
+  assert.equal(ad?.reply, "Shukriya! Yeh SVC Servo Stabilizer — 10kVA hai. Shehar?");
+  assert.equal(ad?.image, "vt-svc-10k");
+});
+
+test("standing instructions and knowledge go into the AI's instructions", async () => {
+  const sys = systemPrompt(FACTS, "", CATALOG, { instructions: "Jumma 1-3 band.", knowledge: [{ q: "Installation?", a: "Lahore mein Rs 2,000." }] });
+  assert.match(sys, /STANDING INSTRUCTIONS FROM RAHEEL[\s\S]*Jumma 1-3 band\./);
+  assert.match(sys, /KNOWLEDGE[\s\S]*Q: Installation\?\nA: Lahore mein Rs 2,000\./);
+  assert.doesNotMatch(systemPrompt(FACTS, "", CATALOG), /STANDING INSTRUCTIONS|KNOWLEDGE/);
 });
 
 // ── Hand-over set in the Ops inbox ──────────────────────────────────────────

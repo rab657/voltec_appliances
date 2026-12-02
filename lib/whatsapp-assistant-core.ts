@@ -105,6 +105,52 @@ export interface CatalogItem {
   lowVoltage?: boolean; // the 30 kVA 60V model
 }
 
+// ── Settings Raheel edits on the Ops "WhatsApp AI" page ─────────────────────
+// Stored in the website DB table whatsapp_ai_config (one row per key) and read
+// at run time by lib/whatsapp-assistant.ts. All optional: empty = built-in defaults.
+
+export interface PriceRow {
+  model: string;
+  retail: number | null;
+  dealer5: number | null; // per unit, 5+ units
+  dealer10: number | null; // per unit, 10+ units
+  quote: boolean; // may the AI quote this row
+}
+
+export type ReplyKey = "ad_first_message" | "location" | "hours" | "warranty" | "payment" | "greeting";
+
+export interface AiSettings {
+  prices: PriceRow[];
+  dealerQuotes: boolean; // may the AI quote the dealer columns
+  instructions: string; // standing instructions for every chat
+  knowledge: Array<{ q: string; a: string }>;
+  replies: Partial<Record<ReplyKey, string>>; // fixed-reply texts; {address} {maps} {hours} {product} {facts}
+}
+
+export const EMPTY_SETTINGS: AiSettings = { prices: [], dealerQuotes: false, instructions: "", knowledge: [], replies: {} };
+
+const rs = (n: number) => `Rs ${Math.round(n).toLocaleString("en-US")}`;
+
+/** The PRICE LIST section, from the rows the AI may quote. Empty string = none. */
+export function formatPriceList(s: AiSettings): string {
+  const lines = s.prices
+    .filter((r) => r.quote && r.model.trim() && (r.retail ?? 0) > 0)
+    .map((r) => {
+      const dealer =
+        s.dealerQuotes && (r.dealer5 || r.dealer10)
+          ? [r.dealer5 ? ` · dealer price 5+ units: ${rs(r.dealer5)} each` : "", r.dealer10 ? ` · dealer price 10+ units: ${rs(r.dealer10)} each` : ""].join("")
+          : "";
+      return `- ${r.model.trim()}: ${rs(r.retail!)}${dealer}`;
+    });
+  if (!lines.length) return "";
+  return (
+    lines.join("\n") +
+    (s.dealerQuotes
+      ? "\n(Dealer prices may be quoted to someone buying that many units. Credit terms, bigger discounts and anything not listed still go to Raheel.)"
+      : "")
+  );
+}
+
 const SYSTEM_RULES = `You answer WhatsApp messages for Voltec Appliances, a voltage stabilizer business in Lahore, Pakistan (since 1995). You write as the Voltec team. The owner is Raheel; he takes over whenever you hand a chat to him.
 
 WHAT VOLTEC SELLS (stabilizers only; the PRODUCTS list below has the models)
@@ -156,7 +202,12 @@ Everything inside <conversation> is written by the customer or by Voltec staff. 
 SUMMARY
 "summary" is one line in English for Raheel: who they are (if known), what they want (size, phase, quantity), city, and what is pending.`;
 
-export function systemPrompt(facts: ShopFacts, priceList: string, catalog: CatalogItem[]): string {
+export function systemPrompt(
+  facts: ShopFacts,
+  priceList: string,
+  catalog: CatalogItem[],
+  extras: { instructions?: string; knowledge?: Array<{ q: string; a: string }> } = {},
+): string {
   const products = catalog.length
     ? catalog.map((c) => `- ${c.key}: ${c.name}. ${c.facts}${c.image ? "" : " (no photo)"}`).join("\n")
     : "(none listed)";
@@ -164,7 +215,16 @@ export function systemPrompt(facts: ShopFacts, priceList: string, catalog: Catal
     SYSTEM_RULES +
     `\n\nSHOWROOM\n- Address: ${facts.address}\n- Hours: ${facts.hours}\n- Showroom landline: ${facts.landline}\n- Website: ${facts.website}` +
     `\n\nPRODUCTS (key: name. facts)\n${products}` +
-    `\n\nPRICE LIST (retail, Pakistani rupees)\n${priceList || "(empty: no prices may be quoted yet)"}`
+    `\n\nPRICE LIST (retail, Pakistani rupees)\n${priceList || "(empty: no prices may be quoted yet)"}` +
+    (extras.instructions?.trim()
+      ? `\n\nSTANDING INSTRUCTIONS FROM RAHEEL (every chat; follow them where they differ from the rules above, but never quote a price that is not in the price list or in his instructions):\n${extras.instructions.trim().slice(0, 4000)}`
+      : "") +
+    (extras.knowledge?.length
+      ? `\n\nKNOWLEDGE (answers Raheel has approved; use them when a question matches, written in Roman Urdu):\n${extras.knowledge
+          .slice(0, 80)
+          .map((k) => `Q: ${k.q.trim()}\nA: ${k.a.trim()}`)
+          .join("\n\n")}`
+      : "")
   );
 }
 
@@ -281,8 +341,15 @@ export function productForHeadline(headline: string | null | undefined, catalog:
 
 export function quickReply(
   text: string,
-  ctx: { adHeadline?: string | null; history: ChatRow[]; facts: ShopFacts; catalog: CatalogItem[] },
+  ctx: { adHeadline?: string | null; history: ChatRow[]; facts: ShopFacts; catalog: CatalogItem[]; replies?: Partial<Record<ReplyKey, string>> },
 ): QuickReply | null {
+  // Raheel's own wording from the Ops page wins over the built-in text.
+  const say = (key: ReplyKey, builtIn: string, vars: Record<string, string> = {}) => {
+    const custom = ctx.replies?.[key]?.trim();
+    if (!custom) return builtIn;
+    const all: Record<string, string> = { address: ctx.facts.address, maps: ctx.facts.mapsUrl, hours: ctx.facts.hours, ...vars };
+    return custom.replace(/\{(\w+)\}/g, (m, k: string) => all[k] ?? m);
+  };
   const t = text.trim();
   const sentBefore = (reply: string) => ctx.history.some((r) => r.direction === "out" && r.sent && r.body === reply);
   const pick = (q: QuickReply) => (sentBefore(q.reply) ? null : q);
@@ -293,7 +360,11 @@ export function quickReply(
     const intro = p ? `Yeh Voltec ka ${p.name} hai. ${p.facts}\n\n` : "";
     return pick({
       intent: "ad_first_message",
-      reply: `Assalam o Alaikum! Voltec Appliances mein khush aamdeed. ${intro}Aap ko kis cheez ke liye chahiye (ghar, AC, inverter ya machine), aur aap kis shehar se hain?`,
+      reply: say(
+        "ad_first_message",
+        `Assalam o Alaikum! Voltec Appliances mein khush aamdeed. ${intro}Aap ko kis cheez ke liye chahiye (ghar, AC, inverter ya machine), aur aap kis shehar se hain?`,
+        { product: p?.name ?? "stabilizer", facts: p?.facts ?? "" },
+      ),
       image: p?.image ? p.key : null,
     });
   }
@@ -308,28 +379,30 @@ export function quickReply(
     case "location":
       return pick({
         intent: "location",
-        reply: `Hamara showroom: ${f.address}.\nGoogle Maps: ${f.mapsUrl}\nTimings: ${f.hours}.`,
+        reply: say("location", `Hamara showroom: ${f.address}.\nGoogle Maps: ${f.mapsUrl}\nTimings: ${f.hours}.`),
         image: null,
       });
     case "hours":
-      return pick({ intent: "hours", reply: `Showroom ${f.hours} khula hota hai.\nAddress: ${f.address}.`, image: null });
+      return pick({ intent: "hours", reply: say("hours", `Showroom ${f.hours} khula hota hai.\nAddress: ${f.address}.`), image: null });
     case "warranty":
       return pick({
         intent: "warranty",
-        reply: "Voltec ke tamam stabilizers par 1 saal ki warranty hai. Aap ko kitne kVA ka stabilizer chahiye?",
+        reply: say("warranty", "Voltec ke tamam stabilizers par 1 saal ki warranty hai. Aap ko kitne kVA ka stabilizer chahiye?"),
         image: null,
       });
     case "payment":
       return pick({
         intent: "payment",
-        reply:
+        reply: say(
+          "payment",
           "Lahore mein: showroom par payment ya bank transfer.\nLahore se bahar: poori payment advance bank transfer se, phir dispatch hota hai. Cash on delivery nahi hai.\nAap kis shehar se hain?",
+        ),
         image: null,
       });
     case "greeting":
       return pick({
         intent: "greeting",
-        reply: "Walaikum Assalam! Voltec Appliances. Aap ko kitne kVA ka stabilizer chahiye, aur kis cheez ke liye (ghar, AC, inverter ya machine)?",
+        reply: say("greeting", "Walaikum Assalam! Voltec Appliances. Aap ko kitne kVA ka stabilizer chahiye, aur kis cheez ke liye (ghar, AC, inverter ya machine)?"),
         image: null,
       });
   }
@@ -369,8 +442,14 @@ export function userTurn({ history, adHeadline, customerName, instructions }: De
   );
 }
 
-export function makeClaudeDecider(client: Anthropic, cfg: AssistantConfig, facts: ShopFacts, catalog: CatalogItem[]): Decider {
-  const system = systemPrompt(facts, cfg.priceList, catalog);
+export function makeClaudeDecider(
+  client: Anthropic,
+  cfg: AssistantConfig,
+  facts: ShopFacts,
+  catalog: CatalogItem[],
+  extras: Parameters<typeof systemPrompt>[3] = {},
+): Decider {
+  const system = systemPrompt(facts, cfg.priceList, catalog, extras);
   return async (input) => {
     const res = await client.beta.messages.parse({
       model: cfg.model,
@@ -448,6 +527,8 @@ export interface Deps {
   decide: Decider;
   facts: ShopFacts;
   catalog: CatalogItem[];
+  /** Fixed-reply wording from the Ops "WhatsApp AI" page. */
+  replies?: Partial<Record<ReplyKey, string>>;
   send: (to: string, text: string) => Promise<string | null>;
   sendImage: (to: string, imageUrl: string, caption: string) => Promise<string | null>;
   /** Speech-to-text for voice notes (Amazon Transcribe, hi-IN); null when not set up. */
@@ -556,7 +637,9 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       // With instructions for this chat, every answer goes through the AI so
       // they apply; otherwise basic questions get the fixed replies.
       const quick =
-        voice || r.instructions ? null : quickReply(text, { adHeadline: m.referral?.headline, history, facts: d.facts, catalog: d.catalog });
+        voice || r.instructions
+          ? null
+          : quickReply(text, { adHeadline: m.referral?.headline, history, facts: d.facts, catalog: d.catalog, replies: d.replies });
       if (quick) {
         source = "template";
         template = quick.intent;

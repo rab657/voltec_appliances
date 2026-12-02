@@ -101,8 +101,14 @@ function fallbackHandoff(why: string): Decision {
   };
 }
 
-export function makeBedrockDecider(client: BedrockRuntimeClient, cfg: AssistantConfig, facts: ShopFacts, catalog: CatalogItem[]): Decider {
-  const system = systemPrompt(facts, cfg.priceList, catalog);
+export function makeBedrockDecider(
+  client: BedrockRuntimeClient,
+  cfg: AssistantConfig,
+  facts: ShopFacts,
+  catalog: CatalogItem[],
+  extras: Parameters<typeof systemPrompt>[3] = {},
+): Decider {
+  const system = systemPrompt(facts, cfg.priceList, catalog, extras);
   return async (input) => {
     const text = userTurn(input);
     const run = (forced: boolean) =>
