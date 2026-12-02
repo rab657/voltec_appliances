@@ -545,7 +545,7 @@ async function live() {
   const which = (process.argv.find((a) => a.startsWith("--provider="))?.split("=")[1] ?? "both").toLowerCase();
   const aws = awsClients(process.env);
   if ((which === "bedrock" || which === "both") && aws) {
-    await liveFor("Ergo on Bedrock", (cfg) => makeBedrockDecider(aws.bedrock, cfg, FACTS, CATALOG), process.env.WHATSAPP_ASSISTANT_MODEL || "us.amazon.ergo-1.0");
+    await liveFor("Bedrock", (cfg) => makeBedrockDecider(aws.bedrock, cfg, FACTS, CATALOG), process.env.WHATSAPP_ASSISTANT_MODEL || "us.amazon.ergo-1.0");
   } else if (which !== "anthropic") console.log("\n--live: Bedrock skipped (no VOLTEC_AWS_* keys)");
   if ((which === "anthropic" || which === "both") && (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN)) {
     const client = new Anthropic();

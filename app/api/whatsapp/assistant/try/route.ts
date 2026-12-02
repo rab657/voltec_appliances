@@ -9,7 +9,7 @@ import { coerceSettings } from "@/lib/whatsapp-assistant-sim";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   if (!opsAuthorised(req)) return Response.json({ error: "unauthorized" }, { status: 401 });

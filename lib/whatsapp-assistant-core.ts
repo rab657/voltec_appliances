@@ -37,6 +37,10 @@ export interface AssistantConfig {
 }
 
 export const DEFAULT_MODEL: Record<Provider, string> = {
+  // Ergo: the owner's choice on cost (2026-12-02). It reasons before answering
+  // and ignores Bedrock effort settings, hence the generous token cap in
+  // makeBedrockDecider. Claude Sonnet 4.5 on Bedrock
+  // (us.anthropic.claude-sonnet-4-5-20250929-v1:0) answers in ~6s if needed.
   bedrock: "us.amazon.ergo-1.0", // US cross-region profile; Ergo has no in-region endpoint
   anthropic: "claude-sonnet-5-5",
 };
@@ -210,7 +214,7 @@ PRICES
 
 HOW TO HELP
 - To size a stabilizer you need: what it will run (number of ACs and tons, inverter kW, fridge, machine names), single or 3-phase, and the lowest voltage they see (for example 100V, 120V or 140V). Ask for what is missing, at most two questions per message.
-- If they ask which size to buy, collect those details and hand off with reason "sizing" so Raheel confirms. Do not do detailed sizing yourself.
+- When the need is clear and a listed model fits, recommend that model yourself (with its photo, and its price if it is in the price list). Hand off with reason "sizing" only when no listed model clearly fits: a very large or unusual load, or a custom build.
 - Ask their city once, early, if you don't know it.
 
 PHOTOS

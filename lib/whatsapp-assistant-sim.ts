@@ -1,7 +1,7 @@
 // Playground for the WhatsApp reply assistant, used by the Ops "WhatsApp AI"
 // page: an AI plays a customer persona against the assistant, and an AI judge
 // scores the assistant's side of the chat. Nothing here touches a real chat
-// or sends anything. Runs on Bedrock (Ergo), like the assistant itself.
+// or sends anything. Runs on Bedrock, with the same model as the assistant.
 
 import { ConverseCommand, type BedrockRuntimeClient, type ConverseCommandInput } from "@aws-sdk/client-bedrock-runtime";
 import { z } from "zod";
@@ -12,6 +12,8 @@ export interface SimTurn {
   text: string;
   /** For Voltec turns: "ai", "template:<intent>", "handoff:<reason>", "ignore". */
   meta?: string;
+  /** For Voltec turns: a product photo went with the message. */
+  photo?: boolean;
 }
 
 type ToolConfig = NonNullable<ConverseCommandInput["toolConfig"]>;
@@ -23,7 +25,7 @@ async function askTool<T>(
   system: string,
   user: string,
   tool: { name: string; description: string; schema: z.ZodType<T>; fill?: (x: Record<string, unknown>) => unknown },
-  maxTokens = 4000,
+  maxTokens = 8192,
 ): Promise<T> {
   const json = z.toJSONSchema(tool.schema) as Record<string, unknown>;
   delete json.$schema;
@@ -56,7 +58,7 @@ function transcript(history: SimTurn[]): string {
     .map((t) => {
       if (t.from === "customer") return `Customer: ${t.text}`;
       const tag = t.meta?.startsWith("handoff") ? ` [handed the chat to Raheel: ${t.meta.split(":")[1] ?? ""}]` : t.meta?.startsWith("template") ? " [fixed reply]" : "";
-      return `Voltec${tag}: ${t.text || "(said nothing)"}`;
+      return `Voltec${tag}${t.photo ? " [sent a product photo]" : ""}: ${t.text || "(said nothing)"}`;
     })
     .join("\n");
 }
@@ -88,7 +90,7 @@ export async function nextCustomerMessage(
     description: "The customer's next message.",
     schema: CustomerSchema,
     fill: (x) => ({ text: typeof x.text === "string" ? x.text : "", done: x.done === true || x.done === "true" }),
-  }, 2000);
+  }, 8192);
   return { text: out.text.trim().slice(0, 1000), done: out.done || !out.text.trim() };
 }
 

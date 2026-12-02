@@ -19,6 +19,7 @@ import {
   type Decider,
   type InboundMessage,
   type Recent,
+  DEFAULT_MODEL,
   EMPTY_SETTINGS,
   formatPriceList,
   quickReply,
@@ -470,7 +471,7 @@ function simClient() {
   if (!aws) throw new Error("VOLTEC_AWS_* keys missing");
   const cfg = readConfig(process.env);
   // The playground always runs on Bedrock; the judge uses the same model as the assistant.
-  const model = cfg.provider === "bedrock" ? cfg.model : "us.amazon.ergo-1.0";
+  const model = cfg.provider === "bedrock" ? cfg.model : DEFAULT_MODEL.bedrock;
   return { bedrock: aws.bedrock, model };
 }
 

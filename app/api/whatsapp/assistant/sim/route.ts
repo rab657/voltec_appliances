@@ -14,10 +14,15 @@ export const maxDuration = 45;
 
 function turns(x: unknown): SimTurn[] {
   if (!Array.isArray(x)) return [];
-  return (x as Array<{ from?: unknown; text?: unknown; meta?: unknown }>)
+  return (x as Array<{ from?: unknown; text?: unknown; meta?: unknown; photo?: unknown }>)
     .filter((t) => (t.from === "customer" || t.from === "voltec") && typeof t.text === "string")
     .slice(-30)
-    .map((t) => ({ from: t.from as SimTurn["from"], text: String(t.text).slice(0, 2000), meta: typeof t.meta === "string" ? t.meta.slice(0, 80) : undefined }));
+    .map((t) => ({
+      from: t.from as SimTurn["from"],
+      text: String(t.text).slice(0, 2000),
+      meta: typeof t.meta === "string" ? t.meta.slice(0, 80) : undefined,
+      photo: Boolean(t.photo),
+    }));
 }
 
 export async function POST(req: Request) {

@@ -111,25 +111,34 @@ export function makeBedrockDecider(
   const system = systemPrompt(facts, cfg.priceList, catalog, extras);
   return async (input) => {
     const text = userTurn(input);
-    const run = (forced: boolean) =>
+    // Ergo always reasons before it answers (it can't be turned down), and the
+    // reasoning alone can use 2,000–7,000 tokens; AWS asks for a cap of at least
+    // 8,192. When it runs out it never writes the decision, so: that cap (billed
+    // only when used) and one retry with double if it still runs out, so a
+    // clear chat isn't dropped as "unclear".
+    const run = (forced: boolean, maxTokens = 8192) =>
       client.send(
         new ConverseCommand({
           modelId: cfg.model,
           // The fixed rules + catalogue come first and are cached between calls.
           system: [{ text: system }, { cachePoint: { type: "default" } }],
           messages: [{ role: "user", content: [{ text }] }],
-          inferenceConfig: { maxTokens: 2000 },
+          inferenceConfig: { maxTokens },
           toolConfig: { tools: [DECIDE_TOOL], toolChoice: forced ? { tool: { name: "decide" } } : { auto: {} } },
         }),
       );
     let res;
+    let forced = true;
     try {
       res = await run(true);
     } catch (e) {
       // Some models refuse a forced tool choice; ask again with "auto".
-      if (e instanceof Error && /toolChoice|tool choice|ValidationException/i.test(`${e.name} ${e.message}`)) res = await run(false);
-      else throw e;
+      if (e instanceof Error && /toolChoice|tool choice|ValidationException/i.test(`${e.name} ${e.message}`)) {
+        forced = false;
+        res = await run(false);
+      } else throw e;
     }
+    if (res.stopReason === "max_tokens") res = await run(forced, 16384);
     const blocks = res.output?.message?.content ?? [];
     const toolInput = blocks.find((b) => b.toolUse?.name === "decide")?.toolUse?.input;
     let parsed = DecisionSchema.safeParse(normaliseDecision(toolInput));
