@@ -85,7 +85,7 @@ async function graphSend(payload: Record<string, unknown>): Promise<string | nul
 
 const sendText = (to: string, body: string) => graphSend({ to, type: "text", text: { body } });
 const sendImage = (to: string, link: string, caption: string) =>
-  graphSend({ to, type: "image", image: { link, caption: caption.slice(0, 1024) } });
+  graphSend({ to, type: "image", image: caption ? { link, caption: caption.slice(0, 1024) } : { link } });
 
 // ── Voice notes → text (Amazon Transcribe; see whatsapp-assistant-aws.ts) ──
 

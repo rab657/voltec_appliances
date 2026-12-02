@@ -36,6 +36,9 @@ export default async function SiteFooter() {
               <li>
                 <Link href="/voltage-stabilizer-price-in-pakistan">Stabilizer price list</Link>
               </li>
+              <li>
+                <Link href="/stabilizer-for-solar-inverter">Stabilizer for solar inverter</Link>
+              </li>
             </ul>
           </div>
           {/* Site-wide internal links to the medical cluster (2026-11-18): Google had not

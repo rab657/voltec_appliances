@@ -508,6 +508,27 @@ test("separate messages on: a live reply goes out as two messages in order, phot
   assert.equal(row.body, "Ji, 10 kVA mil jayega.\n\nAap kis city mein hain?");
 });
 
+test("two-page brochure: page 2 follows page 1 (which carries the text); a failed page 1 sends neither", async () => {
+  const PAGE2 = "https://voltecappliances.com/assets/wa/svc10-brochure-2.jpg";
+  const withBrochure = CATALOG.map((c) => (c.key === "vt-svc-10k" ? { ...c, moreImages: [PAGE2] } : c));
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Yeh 10 kVA hai.", "none", "vt-svc-10k"));
+  h.deps.catalog = withBrochure;
+  await handleMessage(h.deps, h.inbound(ALI, "10 kva hai?"));
+  assert.equal(h.sent.length, 2);
+  assert.equal(h.sent[0].text, "Yeh 10 kVA hai.");
+  assert.ok(h.sent[0].image);
+  assert.equal(h.sent[1].image, PAGE2);
+  assert.equal(h.sent[1].text, "");
+
+  const g = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Yeh 10 kVA hai.", "none", "vt-svc-10k"));
+  g.deps.catalog = withBrochure;
+  g.deps.sendImage = async () => null;
+  await handleMessage(g.deps, g.inbound(ALI, "10 kva hai?"));
+  assert.equal(g.sent.length, 1);
+  assert.equal(g.sent[0].text, "Yeh 10 kVA hai.");
+  assert.equal(g.sent[0].image, undefined);
+});
+
 test("separate messages off: one message, even with a blank line in it", async () => {
   const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Ji.\n\nCity?"));
   await handleMessage(h.deps, h.inbound(ALI, "10 kva hai?"));

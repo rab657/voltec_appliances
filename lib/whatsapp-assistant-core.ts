@@ -106,6 +106,7 @@ export interface CatalogItem {
   phase: "single" | "three";
   facts: string; // one line: tagline + capacity + input range
   image: string | null; // absolute https URL of a JPEG WhatsApp can send
+  moreImages?: string[]; // further pages sent right after the first photo (the 10 kVA brochure's back page)
   lowVoltage?: boolean; // the 30 kVA 60V model
 }
 
@@ -815,10 +816,20 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
     for (let i = 0; i < parts.length; i++) {
       if (i > 0) await d.sleep(1_200);
       let id: string | null = null;
-      if (i === 0 && photo?.image) id = await d.sendImage(waId, photo.image, parts[0]);
+      let photoSent = false;
+      if (i === 0 && photo?.image) photoSent = Boolean((id = await d.sendImage(waId, photo.image, parts[0])));
       if (!id) id = await d.send(waId, parts[i]);
       if (!id) break;
       wamids.push(id);
+      // A two-page brochure: page 2 follows page 1 straight away, with no caption.
+      if (photoSent) {
+        for (const url of photo?.moreImages ?? []) {
+          await d.sleep(800);
+          const more = await d.sendImage(waId, url, "");
+          if (!more) break;
+          wamids.push(more);
+        }
+      }
     }
   }
   const wamid = wamids[0] ?? null;

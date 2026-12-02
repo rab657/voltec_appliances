@@ -307,6 +307,39 @@ export default async function ProductDetailPage({
               specs={product.specs.map(([k, v]) => [lc(k), lc(v)] as [string, string])}
             />
 
+            {/* Product brochure (e.g. the SVC-10KVA (INV) solar brochure): both pages + the PDF */}
+            {product.brochure && (
+              <section className="pp-brochure hyb-brochure" style={{ maxWidth: 900, margin: "0 auto 32px" }}>
+                <div>
+                  <h2 className="med-h2" style={{ fontSize: "clamp(26px,3vw,34px)" }}>The brochure</h2>
+                  <p className="med-body">
+                    Both pages: what it does, where it goes, and the full specifications. Share it with your installer.
+                  </p>
+                  <a href={`/${product.brochure.pdf}`} className="btn btn-ghost" download style={{ marginTop: 14 }}>
+                    Download the brochure (PDF)
+                  </a>
+                </div>
+                <div className="hyb-brochure-pages">
+                  {product.brochure.pages.map((src, i) => (
+                    <a key={src} href={`/${product.brochure!.pdf}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/${src}`} alt={`${product.name} brochure, page ${i + 1}`} loading="lazy" />
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {product.guide && (
+              <Link
+                href={product.guide.href}
+                className="btn-link"
+                style={{ display: "block", maxWidth: 900, margin: "0 auto 28px", fontWeight: 600 }}
+              >
+                {product.guide.label} <span className="arrow">→</span>
+              </Link>
+            )}
+
             <div
               style={{
                 margin: "0 auto 40px",

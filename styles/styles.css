@@ -716,6 +716,111 @@ input, textarea, select { font: inherit; color: inherit; }
   .solar-vs-badge { width: 50px; height: 50px; font-size: 16px; }
 }
 
+/* Stabilizer for hybrid inverter (/stabilizer-for-hybrid-inverter) */
+.hyb-hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.hyb-hero h1 { font-size: clamp(42px, 5.4vw, 80px); }
+.hyb-hero-fig { margin: 0; border: 1px solid var(--rule); border-radius: 18px; background: #fff; padding: 18px 18px 12px; }
+.hyb-hero-fig img { display: block; width: 100%; max-height: 420px; object-fit: contain; }
+.hyb-hero-fig.is-photo { padding: 0; overflow: hidden; }
+.hyb-hero-fig.is-photo img { max-height: 560px; height: auto; object-fit: cover; }
+.hyb-hero-fig.is-photo figcaption { margin: 0; padding: 10px 14px 12px; }
+.hyb-hero-fig figcaption { margin-top: 10px; text-align: center; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.hyb-price-line { display: flex; flex-direction: column; gap: 6px; margin: 20px 0 4px; padding: 14px 18px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; font-size: 15.5px; line-height: 1.45; color: var(--ink); max-width: 60ch; }
+.hyb-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 10px; align-items: stretch; }
+.hyb-flow.is-three { grid-template-columns: 1fr auto 1fr auto 1fr; }
+.hyb-node { display: flex; flex-direction: column; gap: 4px; padding: 18px 16px; border: 1px solid var(--rule); border-radius: 14px; background: #fff; }
+.hyb-node.is-us { border-color: var(--accent); background: var(--accent-soft); }
+.hyb-node-k { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.hyb-node.is-us .hyb-node-k { color: var(--accent-deep); }
+.hyb-node strong { font-family: var(--font-display); font-weight: 400; font-size: 22px; line-height: 1.1; color: var(--ink); }
+.hyb-node span:last-child { font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.hyb-arrow { display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--accent); }
+.hyb-table { width: 100%; border-collapse: collapse; font-size: 15.5px; background: #fff; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.hyb-table th, .hyb-table td { padding: 16px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.hyb-table th { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.hyb-table tr:last-child td { border-bottom: 0; }
+.hyb-table .is-right { text-align: right; }
+.hyb-table td.is-right { white-space: nowrap; line-height: 1.7; }
+.hyb-sub { font-size: 12.5px; color: var(--ink-3); }
+.hyb-small { margin-top: 14px; font-size: 14px; }
+.hyb-units { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.hyb-unit { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 22px; border: 1px solid var(--rule); border-radius: 16px; background: #fff; }
+.hyb-unit img { width: 100%; height: 220px; object-fit: contain; }
+.hyb-unit h3 { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.1; margin: 0 0 6px; }
+.hyb-unit-price { margin: 0 0 14px; font-weight: 700; font-size: 15.5px; color: var(--accent-deep); }
+.hyb-unit-price span { font-weight: 500; font-size: 13px; color: var(--ink-3); }
+.hyb-specs { margin: 0 0 16px; display: grid; gap: 6px; }
+.hyb-specs div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.4; }
+.hyb-specs dt { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
+.hyb-specs dd { margin: 0; color: var(--ink); }
+.hyb-proof { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 40px; align-items: center; }
+.hyb-proof video { width: 100%; border-radius: 16px; background: #000; aspect-ratio: 9 / 16; object-fit: cover; }
+/* "At a glance" fact box, "Why Voltec" grid, brochure pages */
+.hyb-facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; border-top: 2px solid var(--ink); }
+.hyb-facts div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.45; }
+.hyb-facts dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); padding-top: 3px; }
+.hyb-facts dd { margin: 0; color: var(--ink); }
+.hyb-why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.hyb-why > div { padding: 22px; border: 1px solid var(--rule); border-radius: 16px; background: #fff; }
+.hyb-why h3 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.15; margin: 0 0 8px; color: var(--ink); }
+.hyb-why p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.hyb-brochure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: center; }
+.hyb-brochure-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.hyb-brochure-pages img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
+/* Solar overview: the six problems, and the model cards (each links to its product page) */
+.hyb-problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.hyb-problems > div { padding: 22px; border: 1px solid var(--rule); border-radius: 16px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+.hyb-problems h3 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.15; margin: 2px 0 4px; color: var(--ink); }
+.hyb-problems p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.hyb-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.hyb-opt { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--rule); border-radius: 16px; background: #fff; }
+.hyb-opt img { width: 100%; height: 240px; object-fit: contain; margin-bottom: 6px; }
+.hyb-opt .med-vs-tag { align-self: flex-start; }
+.hyb-opt h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.1; margin: 4px 0 2px; }
+.hyb-opt h3 a { color: inherit; text-decoration: none; }
+.hyb-opt-row { margin: 0; font-size: 14.5px; color: var(--ink); }
+.hyb-opt-row span { display: inline-block; width: 64px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.hyb-opt .hyb-unit-price { margin: 6px 0 4px; }
+.hyb-opt-cta { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
+@media (max-width: 1100px) {
+  .hyb-units { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .hyb-hero { grid-template-columns: 1fr; gap: 28px; }
+  .hyb-hero-fig img { max-height: 300px; }
+  .hyb-hero-fig.is-photo img { max-height: 420px; }
+  .hyb-flow, .hyb-flow.is-three { grid-template-columns: 1fr; }
+  .hyb-arrow { transform: rotate(90deg); font-size: 18px; }
+  .hyb-units { grid-template-columns: 1fr; }
+  .hyb-proof { grid-template-columns: 1fr; justify-items: center; gap: 24px; }
+  .hyb-proof video { max-width: 300px; }
+  .hyb-facts { grid-template-columns: 1fr; }
+  .hyb-why { grid-template-columns: 1fr 1fr; }
+  .hyb-brochure { grid-template-columns: 1fr; gap: 24px; }
+  .hyb-problems, .hyb-opts { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .hyb-unit { grid-template-columns: 1fr; }
+  .hyb-unit img { height: 200px; }
+  .hyb-table { font-size: 14.5px; }
+  .hyb-table th, .hyb-table td { padding: 12px 10px; }
+  .hyb-table td.is-right { white-space: normal; }
+  .hyb-table td.is-right b { white-space: nowrap; }
+  .hyb-sub { display: block; }
+  .hyb-facts div { grid-template-columns: 1fr; gap: 4px; }
+  .hyb-why { grid-template-columns: 1fr; }
+  .hyb-problems, .hyb-opts { grid-template-columns: 1fr; }
+  /* model cards on a phone: photo left, details right, buttons full width below */
+  .hyb-opt { display: grid; grid-template-columns: 100px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; padding: 16px; align-items: start; }
+  .hyb-opt img { grid-column: 1; grid-row: 1 / span 5; height: 150px; margin: 0; }
+  .hyb-opt > :not(img):not(.hyb-opt-cta) { grid-column: 2; }
+  .hyb-opt h3 { font-size: 24px; margin: 0; }
+  .hyb-opt-row span { width: 52px; }
+  .hyb-opt-cta { grid-column: 1 / -1; padding-top: 6px; }
+  .hyb-opt-cta > * { flex: 1 1 0; justify-content: center; }
+  .hyb-problems > div { padding: 18px; }
+}
+
 /* ===== Stabilizer selector (guided "which one do I need?") ============== */
 .sel { max-width: 920px; margin: 0 auto; border: 1px solid var(--rule); border-radius: 18px; background: #fff; padding: clamp(24px, 4vw, 44px); box-shadow: 0 24px 60px -38px oklch(20% 0.04 40 / 0.5); }
 .sel-head { text-align: center; max-width: 600px; margin: 0 auto 28px; }

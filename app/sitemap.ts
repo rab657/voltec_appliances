@@ -34,6 +34,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // of the live Google Search campaign. Never drop a real route from this list.
     { url: absUrl("/industrial"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: absUrl("/solar"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    // Owns "stabilizer for solar inverter", hybrid and on-grid (2026-12-02): sizes, the public 10 kVA price, net metering.
+    { url: absUrl("/stabilizer-for-solar-inverter"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: absUrl("/medical"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     ...MEDICAL_PAGES.map((m) => ({ url: absUrl(`/medical/${m.slug}`), lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 })),
     // Pre-order page for the coming-soon solid-state (SCR + IGBT) range.

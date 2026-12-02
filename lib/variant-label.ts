@@ -10,6 +10,8 @@ export function variantLabel(p: Product): string {
     // 30kVA ultra-low-voltage unit works from 60V where the standard one needs
     // 150V. Carry that floor from the name so the two chips stay distinct.
     const floor = p.name.match(/\b(\d{2,3})V\b/);
+    // Solar-inverter editions ("SVC-10KVA (INV)") sit next to the standard model: keep the chips distinct.
+    if (/\(INV\)/i.test(p.name)) return `${kva[1]}kVA INV`;
     return floor ? `${kva[1]}kVA · ${floor[1]}V` : kva[1] + "kVA";
   }
   const cap = (p.specs.find((s) => /capacity/i.test(s[0])) || [])[1];

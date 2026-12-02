@@ -21,12 +21,12 @@ const BENEFITS: string[] = [
   "100% pure copper inside — built to last",
 ];
 
-// Inverter size → the stabilizer that handles it (about 1.5× for headroom on a
-// high-voltage line). Confirmed by the owner.
+// Inverter size → the stabilizer that handles it. Same rule as the WhatsApp
+// assistant (Raheel, 2026-12-02: "go with what the WhatsApp agent does").
 const SIZES: { svc: string; inv: string }[] = [
-  { svc: "10 kVA", inv: "6–8 kVA inverter" },
-  { svc: "15 kVA", inv: "10 kVA inverter" },
-  { svc: "20 kVA", inv: "15 kVA inverter" },
+  { svc: "10 kVA", inv: "6 kW inverter or smaller" },
+  { svc: "15 kVA", inv: "6–10 kW inverter" },
+  { svc: "Ask us", inv: "bigger inverter (over 10 kW)" },
 ];
 
 // Six built-in protections (same icon set as the stabilizer showcase).
@@ -51,7 +51,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What size do I need for my inverter?",
-    a: "It depends on your inverter. A 6–8 kVA inverter needs a 10 kVA stabilizer, a 10 kVA inverter needs a 15 kVA, and a 15 kVA inverter needs a 20 kVA. We stock both single-phase and 3-phase, all imported. Tell us your inverter size on WhatsApp and we'll confirm it — free.",
+    a: "It depends on your inverter. An inverter up to 6 kW needs a 10 kVA stabilizer. Over 6 kW and up to 10 kW needs a 15 kVA. Over 10 kW, send us the size and we'll size it. The 10 kVA is Rs 90,000 (works from 140V) or Rs 95,000 (works from 100V). Tell us your inverter size on WhatsApp and we'll confirm it — free.",
   },
   {
     q: "Is it pure copper?",
@@ -64,7 +64,7 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Solar Inverter Keeps Shutting Down? The Easy Fix | Voltec",
+  title: "Solar Inverter Keeps Shutting Down? The Easy Fix",
   description:
     "Is your solar inverter switching off when the voltage goes high? A Voltec stabilizer keeps the voltage steady so your inverter stays on. Pure copper, 1-year warranty, delivery in Lahore. Message us on WhatsApp.",
   alternates: { canonical: "/solar" },
@@ -230,7 +230,8 @@ export default async function SolarPage() {
           </div>
           <p className="med-scope">
             Single-phase or 3-phase — we stock both, and we&apos;ll match whatever your inverter is. Got a
-            different size? Just ask.
+            different size? Just ask. Sizes, prices and where it goes:{" "}
+            <Link href="/stabilizer-for-solar-inverter">stabilizer for solar inverter (hybrid and on-grid)</Link>.
           </p>
         </div>
       </section>

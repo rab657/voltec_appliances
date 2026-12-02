@@ -175,6 +175,12 @@
 }
 .pp-tabhead.is-active { color: var(--ink); border-color: var(--ink); }
 .pp-details-body { position: relative; overflow: hidden; max-width: 900px; margin: 0 auto; }
+/* The product spec table is always 2 columns: let it fit a phone instead of the 640px
+   minimum the multi-model comparison tables need (stabilizer.css). */
+@media (max-width: 760px) {
+  .pp-details .sb-spec { min-width: 0; }
+  .pp-details .sb-spec td.param { width: 38%; }
+}
 .pp-details-body.is-collapsed::after {
   content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 110px;
   background: linear-gradient(to bottom, transparent, var(--paper));

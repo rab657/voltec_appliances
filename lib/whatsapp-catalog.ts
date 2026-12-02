@@ -13,8 +13,15 @@ const SITE_URL = "https://voltecappliances.com";
 // product gets a new photo.
 const WA_PHOTOS = new Set([
   "svc-stabilizer", "svc10-hero", "svc60-hero", "avr-a25", "avr-a50",
-  "r2_voltec", "r3_voltec", "r4_voltec", "sjw50k-1", "industrial-sjw",
+  "r2_voltec", "r3_voltec", "r4_voltec", "sjw50k-1", "industrial-sjw", "svc15-solar",
 ]);
+
+// Products that send their brochure instead of the website photo, page 1 first.
+// SVC-10KVA and SVC-10KVA (INV): the 2-page solar brochure (creatives/brochures/solar-10kva/out, Raheel 2026-12-03).
+const WA_BROCHURE: Record<string, string[]> = {
+  "vt-svc-10k-inv": ["svc10-brochure-1", "svc10-brochure-2"],
+  "vt-svc-10k": ["svc10-brochure-1", "svc10-brochure-2"],
+};
 
 function waPhoto(image: string | undefined): string | null {
   const base = (image || "").split("/").pop()?.replace(/\.\w+$/, "") ?? "";
@@ -33,7 +40,8 @@ export const CATALOG: CatalogItem[] = PRODUCTS.filter(
     kind: p.categoryId === "industrial" ? "industrial" : p.tech === "AVR" ? "avr" : "servo",
     phase: p.categoryId === "industrial" ? "three" : "single",
     facts: [p.tagline, spec("Capacity"), spec("Input range") && `Input: ${spec("Input range")}`].filter(Boolean).join(" · "),
-    image: waPhoto(p.image),
+    image: WA_BROCHURE[p.id] ? `${SITE_URL}/assets/wa/${WA_BROCHURE[p.id][0]}.jpg` : waPhoto(p.image),
+    moreImages: WA_BROCHURE[p.id]?.slice(1).map((b) => `${SITE_URL}/assets/wa/${b}.jpg`),
     lowVoltage: /60v/i.test(p.id),
   };
 });

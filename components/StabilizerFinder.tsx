@@ -11,9 +11,12 @@ const KVA = ["3", "5", "6", "8", "10", "12", "15", "20+"];
 export default function StabilizerFinder({
   label = "Get my stabilizer now",
   block = false,
+  from = "solar",
 }: {
   label?: string;
   block?: boolean;
+  /** Which page opened the finder, for funnel reporting ("solar", "solar_inverter"). */
+  from?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [kva, setKva] = useState<string | null>(null);
@@ -23,7 +26,7 @@ export default function StabilizerFinder({
     const msg = sized
       ? `Assalam o Alaikum Voltec! Mera solar inverter ${kva} kVA ka hai aur high voltage par trip karta hai. Mujhe SVC servo stabilizer chahiye — please price bata dein.`
       : `Assalam o Alaikum Voltec! Mera solar inverter high voltage par trip karta hai. Mujhe SVC servo stabilizer chahiye — please price bata dein.`;
-    track("lead", { inverter_kva: kva || "unspecified", from: "solar_finder" });
+    track("lead", { inverter_kva: kva || "unspecified", from: from === "solar" ? "solar_finder" : `${from}_finder` });
     window.open(`https://wa.me/${VOLTEC_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     setOpen(false);
   };
@@ -36,7 +39,7 @@ export default function StabilizerFinder({
         style={block ? { display: "inline-flex" } : undefined}
         onClick={() => {
           setOpen(true);
-          track("finder_open", { from: "solar" });
+          track("finder_open", { from });
         }}
       >
         <WhatsAppIcon /> <span>{label}</span>

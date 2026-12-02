@@ -60,10 +60,11 @@ const MENUS: Menu[] = [
   },
   {
     titleKey: "nav.solutions",
-    match: ["/ac", "/solar", "/medical", "/industrial"],
+    match: ["/ac", "/solar", "/stabilizer-for-solar-inverter", "/medical", "/industrial"],
     items: [
       { href: "/ac", key: "ac" },
       { href: "/solar", key: "solar" },
+      { href: "/stabilizer-for-solar-inverter", label: "Stabilizer for solar inverter" },
       { href: "/medical", key: "medical" },
       { href: "/industrial", key: "cat.industrial" },
     ],

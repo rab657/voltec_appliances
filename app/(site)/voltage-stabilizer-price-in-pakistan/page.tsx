@@ -17,20 +17,20 @@ import { getT } from "@/lib/i18n-server";
 // price table. Raheel: "super optimize for this keyword" — focus cities Lahore,
 // Islamabad, Rawalpindi and KPK.
 //
-// NO PRICES ON THIS PAGE (Raheel, 2026-11-11: "for price → inquire. We'll give the
-// price later."). Every row ends in an Inquire link that opens WhatsApp with the
-// model named; the price is quoted there. Do not add rupee figures here or in the
-// Google ad that points at this page. No IGBT/SCR rows — not in stock yet.
+// PRICES: inquiry-only (Raheel, 2026-11-11), EXCEPT the servo 10 kVA, which he made
+// public on 2026-12-02: Rs 90,000 with input from 140V, Rs 95,000 from 100V. Every
+// other row ends in an Inquire link that opens WhatsApp with the model named. Ads
+// still never print a price. No IGBT/SCR rows — not in stock yet.
 
-type Row = { use: string; model: string; handles: string; href: string };
+type Row = { use: string; model: string; handles: string; href: string; price?: string };
 
 const ROWS: Row[] = [
   { use: "One AC (1 or 1.5 ton), voltage drops to 150V", model: "Voltec A-100 R2", handles: "10,000 W, inverter AC", href: "/products/vt-avr-a100-r2" },
   { use: "One AC, voltage drops to 120V", model: "Voltec A-100 R3", handles: "10,000 W, inverter and normal AC", href: "/products/vt-avr-a100-r3" },
   { use: "One AC, voltage drops to 100V", model: "Voltec A-100 R4", handles: "10,000 W, severe low-voltage areas", href: "/products/vt-avr-a100-r4" },
   { use: "TV, computer, router or one fridge", model: "Servo (SVC) 1 kVA", handles: "220V ±1%, single-phase", href: "/products/vt-svc-1k" },
-  { use: "Whole home with two ACs, or a 6–8 kVA solar inverter", model: "Servo (SVC) 10 kVA", handles: "220V ±1%, input range 100–280V chosen at order", href: "/products/vt-svc-10k" },
-  { use: "Large home with two or three ACs, or a 10 kVA inverter", model: "Servo (SVC) 15 kVA", handles: "220V ±1%, single-phase", href: "/products/vt-svc-15k" },
+  { use: "Whole home with two ACs, or a solar inverter up to 6 kW", model: "Servo (SVC) 10 kVA", handles: "220V ±3%, input from 140V (Rs 90,000) or from 100V (Rs 95,000)", href: "/products/vt-svc-10k", price: "Rs 90,000" },
+  { use: "Large home with two or three ACs, or a 6–10 kW solar inverter", model: "Servo (SVC) 15 kVA", handles: "220V ±3%, single-phase", href: "/products/vt-svc-15k" },
   { use: "Very weak line: works from 60V", model: "Servo (SVC) 30 kVA ultra low voltage", handles: "60–250V in, 220V ±3% out, single-phase", href: "/products/vt-svc-30k-60v" },
   { use: "Factory or any three-phase load", model: "SJW 3-phase 50 kVA", handles: "150–260V per phase in, 220V ±2.5% out", href: "/products/vt-ind-50k" },
 ];
@@ -44,7 +44,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the price of a 10 kVA servo stabilizer?",
-    a: "Message us for today's price; it is quoted the same day. The Voltec servo (SVC) 10 kVA is single-phase, holds 220V ±1%, has copper windings, and runs two inverter ACs plus the rest of a home. You choose the input range, from 100V to 280V, when you order.",
+    a: "Rs 90,000 with input from 140V, or Rs 95,000 with input from 100V (December 2026). The Voltec servo (SVC) 10 kVA is single-phase, holds 220V ±3%, has copper windings, and runs two inverter ACs plus the rest of a home, or a solar inverter up to 6 kW. 1-year warranty.",
   },
   {
     q: "What is the price of a stabilizer for a 1.5 ton AC?",
@@ -64,7 +64,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Which size stabilizer do I need?",
-    a: "For one AC, use the A-100. For a home with one inverter AC, a fridge and lights, about 5 kVA. For two ACs and the rest of the house, 10 kVA. For a full home with a geyser, motors and two or three ACs, 15 kVA. For a solar inverter: 10 kVA for a 6–8 kVA inverter, 15 kVA for a 10 kVA inverter. For your exact load, use the free size calculator at voltecappliances.com/stabilizer-size-calculator, or send your appliance list on WhatsApp and we will size it.",
+    a: "For one AC, use the A-100. For a home with one inverter AC, a fridge and lights, about 5 kVA. For two ACs and the rest of the house, 10 kVA. For a full home with a geyser, motors and two or three ACs, 15 kVA. For a solar inverter, hybrid or on-grid: 10 kVA for an inverter up to 6 kW, 15 kVA for 6–10 kW (see voltecappliances.com/stabilizer-for-solar-inverter). For your exact load, use the free size calculator at voltecappliances.com/stabilizer-size-calculator, or send your appliance list on WhatsApp and we will size it.",
   },
   {
     q: "What is a servo stabilizer, and is it better than a relay stabilizer?",
@@ -161,7 +161,14 @@ export default async function StabilizerPricePage() {
                       <span style={{ display: "block", marginTop: 4, fontSize: 13, color: "var(--ink-3)" }}>{r.handles}</span>
                     </td>
                     <td style={{ ...cell, textAlign: "right", whiteSpace: "nowrap" }}>
-                      <InquireLink model={r.model} from="price-page" />
+                      {r.price ? (
+                        <>
+                          <strong>{r.price}</strong>
+                          <span style={{ display: "block", marginTop: 4, fontSize: 12, color: "var(--ink-3)" }}>from 140V</span>
+                        </>
+                      ) : (
+                        <InquireLink model={r.model} from="price-page" />
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -198,7 +205,8 @@ export default async function StabilizerPricePage() {
           <p className="med-body">
             More detail: <Link href="/blog/compare-stabilizer-brands-pakistan">how to compare stabilizer brands</Link>{" "}
             and <Link href="/blog/what-size-stabilizer-pakistan-home">what size your home needs</Link>. Not sure of
-            your size? Use the <Link href="/stabilizer-size-calculator">stabilizer size calculator</Link>.
+            your size? Use the <Link href="/stabilizer-size-calculator">stabilizer size calculator</Link>. For a solar
+            inverter, hybrid or on-grid, see <Link href="/stabilizer-for-solar-inverter">stabilizer for solar inverter</Link>.
           </p>
         </div>
       </section>

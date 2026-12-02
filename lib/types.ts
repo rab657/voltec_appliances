@@ -43,6 +43,11 @@ export interface Product {
   compareAt?: number;
   /** Public datasheet PDF (under /public) — shows a "View datasheet" button. */
   datasheet?: string;
+  /** Product brochure shown as its own block on the product page: the PDF and
+      its page images (under /public, no leading slash). */
+  brochure?: { pdf: string; pages: string[] };
+  /** A guide page to link from the product page, e.g. the solar-inverter overview. */
+  guide?: { href: string; label: string };
   /** Key feature bullets for the description section (Alladin-style PDP). */
   features?: string[];
   /** Packing / logistics info for the packing table. */
