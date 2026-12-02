@@ -86,9 +86,9 @@ const posts = [
       "First check the inverter's input-range setting: a narrow (UPS-type) range trips far more often than a wide (appliance-type) range.",
       "If the grid really goes below or above that window, a stabilizer on the inverter's AC input holds it steady and the trips stop.",
       "A stabilizer will not fix trips caused by overload, battery faults, frequency problems or a loose connection.",
-      "Size the stabilizer above the inverter's AC input load. As a guide, Voltec pairs a 10 kVA servo with a 6–8 kVA inverter and 15 kVA with a 10 kVA inverter.",
+      "Size the stabilizer above the inverter's AC input load. Voltec's rule: an inverter up to 6 kW takes the SVC-10KVA (INV); over 6 kW and up to 10 kW, the SVC-15KVA (INV).",
     ],
-    body: `<div class="callout"><div class="c-label">Quick fix</div><div>1. Set the inverter to its widest AC input range (on many hybrid inverters this is the &ldquo;APL&rdquo; / appliance input mode, not &ldquo;UPS&rdquo;). 2. Check the voltage at the inverter input in the evening. 3. If it still goes below or above the inverter&apos;s range, put a servo stabilizer on the inverter&apos;s AC input &mdash; see the <a href="/voltage-stabilizer-price-in-pakistan">servo stabilizer price in Pakistan</a>.</div></div>
+    body: `<div class="callout"><div class="c-label">Quick fix</div><div>1. Set the inverter to its widest AC input range (on many hybrid inverters this is the &ldquo;APL&rdquo; / appliance input mode, not &ldquo;UPS&rdquo;). 2. Check the voltage at the inverter input in the evening. 3. If it still goes below or above the inverter&apos;s range, put a servo stabilizer on the inverter&apos;s AC input &mdash; see the <a href="/stabilizer-for-solar-inverter">stabilizer for solar inverter</a> models and sizes.</div></div>
 
 <p><strong>Your hybrid solar inverter trips because the grid voltage has gone outside the range it is set to accept, so it disconnects from WAPDA to protect itself and your load.</strong> The fix is to first widen the inverter's input-range setting, and if the grid still goes too low or too high, put a voltage stabilizer on the inverter's AC input so it always sees a steady 220V. A stabilizer will not help if the trip is caused by overload, the battery or a wiring fault.</p>
 
@@ -96,7 +96,7 @@ const posts = [
 <p>Every hybrid inverter — Growatt, Solis, Livoltek, Huawei, GoodWe, Deye, Knox, Inverex, Fronus and similar — watches the grid voltage on its AC input. If the voltage falls below or rises above a set window, it shows a grid fault (often "AC input voltage out of range", "grid voltage low/high" or a fault code), stops charging from the grid and switches to battery. When the voltage comes back, it reconnects. On a weak line this can happen many times an hour. The battery drains, the inverter clicks in and out, and sometimes the load drops for a moment.</p>
 
 <h2>Why does my inverter trip so often in the evening?</h2>
-<p>In many areas of Pakistan, voltage is fine in the morning and falls hard in the evening when everyone runs ACs. Homes at the far end of a long line, or on an overloaded transformer, can see well below 180V. Some areas get the opposite: high voltage late at night, or after load-shedding ends. Both push the inverter out of its window.</p>
+<p>In many areas of Pakistan, voltage is fine in the morning and falls hard in the evening when everyone runs ACs. Homes at the far end of a long line, or on an overloaded transformer, can see well below 180V. Some areas get the opposite: high voltage late at night, on sunny afternoons when many homes on the line export solar, or after load-shedding ends. Both push the inverter out of its window.</p>
 
 <h2>What should I check before buying anything?</h2>
 <ul>
@@ -109,20 +109,20 @@ const posts = [
 <h2>When does a stabilizer fix inverter tripping?</h2>
 <p>When the grid voltage itself goes outside the inverter's window and the setting is already as wide as your load allows. The stabilizer sits between the grid and the inverter's AC input. It takes the swinging grid voltage and gives the inverter a steady 220V, so the inverter stays on grid, keeps charging and stops clicking over.</p>
 
-<div class="callout"><div class="c-label">Stop the tripping for good</div><div>See sizes for home and solar inverters on the <a href="/voltage-stabilizer-price-in-pakistan">voltage stabilizer price list</a>, then send your inverter model on WhatsApp for today&apos;s price.</div></div>
+<div class="callout"><div class="c-label">Stop the tripping for good</div><div>See the models, sizes and prices for hybrid and on-grid inverters on the <a href="/stabilizer-for-solar-inverter">stabilizer for solar inverter</a> page, then send your inverter model on WhatsApp.</div></div>
 
 <h2>Which type of stabilizer is right for a solar inverter?</h2>
 <div class="table-scroll"><table>
 <thead><tr><th>Type</th><th>Output</th><th>Speed</th><th>Good for</th></tr></thead>
 <tbody>
-<tr><td>Servo (SVC)</td><td>220V ±1%</td><td>About 25–30 V per second</td><td>Slow evening sag; larger inverters</td></tr>
+<tr><td>Servo (SVC)</td><td>220V ±3%</td><td>About 25–30 V per second</td><td>Slow evening sag; larger inverters</td></tr>
 <tr><td>SCR (thyristor)</td><td>220V ±5%, stepped</td><td>About 20 ms</td><td>Fast dips; input from 95V</td></tr>
 <tr><td>IGBT (inverter)</td><td>220V ±2%, pure sine</td><td>0 ms rated</td><td>Very low voltage (from 90V); sudden dips</td></tr>
 </tbody></table></div>
 <p>A servo is the common choice for a whole-home inverter. But a servo corrects at about 25–30 volts per second, so a sudden drop from 220V to 160V takes about two seconds to fix — some inverters trip inside that time. If your trips come from sudden dips, a solid-state unit reacts faster. See <a href="/blog/igbt-vs-servo-stabilizer">IGBT vs servo</a> and <a href="/blog/scr-vs-servo-stabilizer">SCR vs servo</a>.</p>
 
 <h2>What size stabilizer do I need for my inverter?</h2>
-<p>Size it above everything the inverter pulls from the grid: the load it passes through plus battery charging. As a guide, Voltec pairs a <strong>10 kVA servo with a 6–8 kVA inverter</strong> and a <strong>15 kVA servo with a 10 kVA inverter</strong>. Check the input range too: a standard servo works from 150V; if your line falls lower, ask for a low-voltage model. See the <a href="/showcase/svc">servo (SVC) range</a> and our guide to <a href="/blog/stabilizer-for-solar-inverter-livoltek-growatt-solis">stabilizers for solar inverters</a>.</p>
+<p>Size it above everything the inverter pulls from the grid: the load it passes through plus battery charging. Voltec's rule: an inverter <strong>up to 6 kW</strong> takes the <a href="/products/vt-svc-10k-inv">SVC-10KVA (INV)</a>; <strong>over 6 kW and up to 10 kW</strong>, the <a href="/products/vt-svc-15k-inv">SVC-15KVA (INV)</a>; over 10 kW or 3-phase, send us the size. Check the input range too: these work from 140V, or from 100V on the low-voltage version, up to 300V. See the <a href="/stabilizer-for-solar-inverter">stabilizer for solar inverter</a> page, the <a href="/showcase/svc">servo (SVC) range</a> and our guide to <a href="/blog/stabilizer-for-solar-inverter-livoltek-growatt-solis">stabilizers for solar inverters</a>.</p>
 
 <h2>When will a stabilizer NOT help?</h2>
 <p>If the trip is from overload, a battery fault, a frequency problem on a generator, or a loose connection, a stabilizer changes nothing. If the grid is completely off, a stabilizer cannot make power. And if your voltage falls below what any stabilizer can work from, the real fix is a complaint to your electricity company about the transformer or the line.</p>
@@ -142,12 +142,12 @@ ${CTA(WA_INVERTER, "Tell us your inverter model and size, and send a photo of th
         a: "Yes, if the trips are caused by grid voltage going out of range. No, if they are caused by overload, a battery fault, generator frequency or a loose connection.",
       },
       {
-        q: "What size stabilizer do I need for a 6 kVA or 10 kVA inverter?",
-        a: "As a guide, Voltec pairs a 10 kVA servo stabilizer with a 6–8 kVA inverter and a 15 kVA servo with a 10 kVA inverter. The exact size depends on your load and battery charging current.",
+        q: "What size stabilizer do I need for a 6 kW or 10 kW inverter?",
+        a: "Up to 6 kW: the Voltec SVC-10KVA (INV). Over 6 kW and up to 10 kW: the SVC-15KVA (INV). Over 10 kW or 3-phase: send the inverter size on WhatsApp and Voltec sizes it.",
       },
       {
         q: "Servo or solid-state stabilizer for an inverter?",
-        a: "A servo (220V ±1%) suits slow evening sag. It corrects at about 25–30 V per second, so a sudden dip can still trip some inverters. SCR (about 20 ms) and IGBT (0 ms rated, from 90V) react faster to sudden dips.",
+        a: "A servo (220V ±3%) suits slow evening sag. It corrects at about 25–30 V per second, so a sudden dip can still trip some inverters. SCR (about 20 ms) and IGBT (0 ms rated, from 90V) react faster to sudden dips.",
       },
       {
         q: "Kya stabilizer lagane se inverter ka low voltage fault khatam ho jaye ga?",
