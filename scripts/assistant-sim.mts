@@ -24,6 +24,8 @@ import {
   formatPriceList,
   quickReply,
   systemPrompt,
+  splitReply,
+  DEFAULT_STYLE,
   EMPTY_SETTINGS,
   type AssistantRepo,
   type CatalogItem,
@@ -391,6 +393,48 @@ test("standing instructions and knowledge go into the AI's instructions", async 
   assert.match(sys, /STANDING INSTRUCTIONS FROM RAHEEL[\s\S]*Jumma 1-3 band\./);
   assert.match(sys, /KNOWLEDGE[\s\S]*Q: Installation\?\nA: Lahore mein Rs 2,000\./);
   assert.doesNotMatch(systemPrompt(FACTS, "", CATALOG), /STANDING INSTRUCTIONS|KNOWLEDGE/);
+});
+
+test("writing style from Ops replaces the built-in style; the protective rules stay", async () => {
+  const base = systemPrompt(FACTS, "", CATALOG);
+  assert.ok(base.includes(DEFAULT_STYLE));
+  assert.doesNotMatch(base, /\{\{STYLE\}\}/);
+  const mine = systemPrompt(FACTS, "", CATALOG, { style: "- Dukaandar ki tarah likho. 'Maazrat' mat likho, 'sorry' likho." });
+  assert.match(mine, /HOW TO WRITE\n- Dukaandar ki tarah likho/);
+  assert.ok(!mine.includes(DEFAULT_STYLE));
+  assert.match(mine, /Never mention other stabilizer brands/);
+  assert.match(mine, /automatic assistant/);
+  assert.match(mine, /\[voice note\]/);
+  assert.doesNotMatch(mine, /separate WhatsApp messages/);
+  assert.match(systemPrompt(FACTS, "", CATALOG, { split: true }), /separate WhatsApp messages/);
+});
+
+test("separate messages: cut at blank lines, at most three", async () => {
+  assert.deepEqual(splitReply("Salam!\n\nKitne kVA?\nAur city?", true), ["Salam!", "Kitne kVA?\nAur city?"]);
+  assert.deepEqual(splitReply("a\n\nb\n \nc\n\nd", true), ["a", "b", "c\n\nd"]);
+  assert.deepEqual(splitReply("a\n\nb", false), ["a\n\nb"]);
+  assert.deepEqual(splitReply("  ", true), []);
+});
+
+test("separate messages on: a live reply goes out as two messages in order, photo with the first", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Ji, 10 kVA mil jayega.\n\nAap kis city mein hain?", "none", "vt-svc-10k"));
+  h.deps.split = true;
+  const o = await handleMessage(h.deps, h.inbound(ALI, "10 kva hai?"));
+  assert.equal(o.status === "done" && o.sent, true);
+  assert.equal(h.sent.length, 2);
+  assert.equal(h.sent[0].text, "Ji, 10 kVA mil jayega.");
+  assert.ok(h.sent[0].image);
+  assert.equal(h.sent[1].text, "Aap kis city mein hain?");
+  assert.equal(h.sent[1].image, undefined);
+  const row = h.rows.find((r) => r.type === "assistant:reply")!;
+  assert.equal(row.body, "Ji, 10 kVA mil jayega.\n\nAap kis city mein hain?");
+});
+
+test("separate messages off: one message, even with a blank line in it", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Ji.\n\nCity?"));
+  await handleMessage(h.deps, h.inbound(ALI, "10 kva hai?"));
+  assert.equal(h.sent.length, 1);
+  assert.equal(h.sent[0].text, "Ji.\n\nCity?");
 });
 
 // ── Hand-over set in the Ops inbox ──────────────────────────────────────────

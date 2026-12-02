@@ -22,6 +22,7 @@ import {
   EMPTY_SETTINGS,
   formatPriceList,
   quickReply,
+  splitReply,
 } from "./whatsapp-assistant-core";
 
 // Server wiring for the WhatsApp reply assistant: Supabase reads/writes, the
@@ -236,6 +237,10 @@ export async function loadAiSettings(): Promise<AiSettings> {
         } else if (row.key === "instructions" && typeof v.text === "string") value.instructions = v.text;
         else if (row.key === "knowledge" && Array.isArray(v.items)) value.knowledge = v.items as AiSettings["knowledge"];
         else if (row.key === "replies" && v.texts && typeof v.texts === "object") value.replies = v.texts as AiSettings["replies"];
+        else if (row.key === "style") {
+          value.style = typeof v.text === "string" ? v.text : "";
+          value.split = Boolean(v.split);
+        }
       }
     }
   }
@@ -250,7 +255,7 @@ function withSettings(cfg: AssistantConfig, ai: AiSettings): AssistantConfig {
 }
 
 function makeDecider(cfg: AssistantConfig, ai: AiSettings, aws: AwsClients | null): Decider | string {
-  const extras = { instructions: ai.instructions, knowledge: ai.knowledge };
+  const extras = { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split };
   if (cfg.provider === "bedrock") {
     if (!aws) return "VOLTEC_AWS_* keys missing";
     return makeBedrockDecider(aws.bedrock, cfg, FACTS, CATALOG, extras);
@@ -284,6 +289,7 @@ export async function runAssistant(body: WaWebhookBody): Promise<void> {
     facts: FACTS,
     catalog: CATALOG,
     replies: ai.replies,
+    split: ai.split,
     send: sendText,
     sendImage,
     transcribe: aws ? (m: InboundMessage) => transcribeWithAws(aws, m) : null,
@@ -326,6 +332,8 @@ export interface Preview {
   model?: string;
   decision: Decision;
   photo: string | null;
+  /** The WhatsApp messages it would send: one, or up to three with "separate messages" on. */
+  parts: string[];
 }
 
 /**
@@ -363,6 +371,7 @@ export async function previewReply(input: {
         source: "template",
         template: quick.intent,
         photo: photoOf(quick.image),
+        parts: splitReply(quick.reply, ai.split),
         decision: {
           action: "reply",
           reply: quick.reply,
@@ -378,7 +387,14 @@ export async function previewReply(input: {
   const decide = makeDecider(cfg, ai, awsClients(process.env));
   if (typeof decide === "string") throw new Error(decide);
   const { decision } = await decide({ history, adHeadline: input.adHeadline ?? null, instructions: input.instructions ?? null });
-  return { source: "ai", model: cfg.model, decision, photo: decision.action === "ignore" ? null : photoOf(decision.image) };
+  const reply = decision.action === "ignore" ? "" : decision.reply;
+  return {
+    source: "ai",
+    model: cfg.model,
+    decision,
+    photo: decision.action === "ignore" ? null : photoOf(decision.image),
+    parts: splitReply(reply, ai.split),
+  };
 }
 
 // ── Raheel's own replies from the phone app (coexistence "message echoes") ──

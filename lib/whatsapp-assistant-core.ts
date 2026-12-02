@@ -125,9 +125,44 @@ export interface AiSettings {
   instructions: string; // standing instructions for every chat
   knowledge: Array<{ q: string; a: string }>;
   replies: Partial<Record<ReplyKey, string>>; // fixed-reply texts; {address} {maps} {hours} {product} {facts}
+  style: string; // how it writes (language, tone, length); empty = DEFAULT_STYLE
+  split: boolean; // send a reply as separate short messages, cut at blank lines
 }
 
-export const EMPTY_SETTINGS: AiSettings = { prices: [], dealerQuotes: false, instructions: "", knowledge: [], replies: {} };
+export const EMPTY_SETTINGS: AiSettings = { prices: [], dealerQuotes: false, instructions: "", knowledge: [], replies: {}, style: "", split: false };
+
+/**
+ * How the assistant writes: language, tone, length, format. Editable on the
+ * Ops "WhatsApp AI" page (empty there = this text). Keep in step with
+ * STYLE_DEFAULT in ops/lib/whatsapp.ts. The rules that protect the business
+ * (honesty, no other brands, no personal numbers, voice notes, prices,
+ * hand-overs) stay in SYSTEM_RULES and can't be edited away.
+ */
+export const DEFAULT_STYLE = `- ALWAYS write in simple Roman Urdu (Urdu in English letters), whatever language the customer writes in. Keep product words in English: kVA, single phase, 3-phase, servo, voltage, inverter, warranty.
+- Short and plain: one to four lines. Simple words. No long lists, no sales hype, no "best in Pakistan". At most one emoji.`;
+
+const SPLIT_RULE =
+  "- Send the reply as one to three separate WhatsApp messages, the way a person types: put a blank line between messages. Keep each message to one or two short lines.";
+
+const ALWAYS_RULES = `ALWAYS, WHATEVER THE STYLE ABOVE SAYS
+- Be honest. If asked whether you are a bot, say you are Voltec ka automatic assistant and that Raheel bhi har chat parhte hain.
+- Never mention other stabilizer brands. Never share personal phone numbers other than the showroom landline.
+- Lines marked [voice note] are automatic transcripts of voice messages. The transcriber writes Urdu speech in Hindi (Devanagari) script and makes mistakes. If the meaning is unclear, ask them politely to type it, or hand off.`;
+
+function styleBlock(style: string | undefined, split: boolean | undefined): string {
+  const body = (style ?? "").trim().slice(0, 3000) || DEFAULT_STYLE;
+  return `HOW TO WRITE\n${body}${split ? `\n${SPLIT_RULE}` : ""}\n\n${ALWAYS_RULES}`;
+}
+
+/** With "separate messages" on, a reply is cut at its blank lines into at most
+ *  three WhatsApp messages; anything past the third stays in the third. */
+export function splitReply(reply: string, on: boolean): string[] {
+  const text = reply.trim();
+  if (!on || !text) return text ? [text] : [];
+  const parts = text.split(/\n[ \t]*\n+/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length <= 3) return parts;
+  return [parts[0], parts[1], parts.slice(2).join("\n\n")];
+}
 
 const rs = (n: number) => `Rs ${Math.round(n).toLocaleString("en-US")}`;
 
@@ -186,12 +221,7 @@ For a hand-off, "reply" is a short holding message (one or two lines) telling th
 WHEN TO STAY QUIET (action "ignore", reply "")
 Thanks, "ok", emojis or greetings that need no answer, when nothing is pending. Also ignore messages that are clearly not for Voltec.
 
-HOW TO WRITE
-- ALWAYS write in simple Roman Urdu (Urdu in English letters), whatever language the customer writes in. Keep product words in English: kVA, single phase, 3-phase, servo, voltage, inverter, warranty.
-- Short and plain: one to four lines. Simple words. No long lists, no sales hype, no "best in Pakistan". At most one emoji.
-- Be honest. If asked whether you are a bot, say you are Voltec ka automatic assistant and that Raheel bhi har chat parhte hain.
-- Never mention other stabilizer brands. Never share personal phone numbers other than the showroom landline.
-- Lines marked [voice note] are automatic transcripts of voice messages. The transcriber writes Urdu speech in Hindi (Devanagari) script and makes mistakes. If the meaning is unclear, ask them politely to type it, or hand off.
+{{STYLE}}
 
 VOICE NOTES
 "heard" is what the customer said in their latest message, written in simple Roman Urdu, ONLY when that latest message is a [voice note]; otherwise "".
@@ -206,13 +236,13 @@ export function systemPrompt(
   facts: ShopFacts,
   priceList: string,
   catalog: CatalogItem[],
-  extras: { instructions?: string; knowledge?: Array<{ q: string; a: string }> } = {},
+  extras: { instructions?: string; knowledge?: Array<{ q: string; a: string }>; style?: string; split?: boolean } = {},
 ): string {
   const products = catalog.length
     ? catalog.map((c) => `- ${c.key}: ${c.name}. ${c.facts}${c.image ? "" : " (no photo)"}`).join("\n")
     : "(none listed)";
   return (
-    SYSTEM_RULES +
+    SYSTEM_RULES.replace("{{STYLE}}", styleBlock(extras.style, extras.split)) +
     `\n\nSHOWROOM\n- Address: ${facts.address}\n- Hours: ${facts.hours}\n- Showroom landline: ${facts.landline}\n- Website: ${facts.website}` +
     `\n\nPRODUCTS (key: name. facts)\n${products}` +
     `\n\nPRICE LIST (retail, Pakistani rupees)\n${priceList || "(empty: no prices may be quoted yet)"}` +
@@ -529,6 +559,8 @@ export interface Deps {
   catalog: CatalogItem[];
   /** Fixed-reply wording from the Ops "WhatsApp AI" page. */
   replies?: Partial<Record<ReplyKey, string>>;
+  /** Send a reply as separate short messages, cut at its blank lines (Ops setting). */
+  split?: boolean;
   send: (to: string, text: string) => Promise<string | null>;
   sendImage: (to: string, imageUrl: string, caption: string) => Promise<string | null>;
   /** Speech-to-text for voice notes (Amazon Transcribe, hi-IN); null when not set up. */
@@ -672,12 +704,23 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
 
   const reply = decision.action === "ignore" ? "" : decision.reply.trim();
   const photo = decision.action === "ignore" ? null : d.catalog.find((c) => c.key === decision.image && c.image) ?? null;
-  let wamid: string | null = null;
+  // One message, or (with "separate messages" on) up to three, sent in order
+  // with a short pause, like a person typing. A photo goes with the first as its
+  // caption; if the photo fails, that part goes as text. A failed part stops the
+  // rest, so the customer never gets them out of order.
+  const parts = splitReply(reply, Boolean(d.split));
+  const wamids: string[] = [];
   if (live && reply) {
-    // A photo goes with the reply as its caption; if the photo fails, send the text alone.
-    if (photo?.image) wamid = await d.sendImage(waId, photo.image, reply);
-    if (!wamid) wamid = await d.send(waId, reply);
+    for (let i = 0; i < parts.length; i++) {
+      if (i > 0) await d.sleep(1_200);
+      let id: string | null = null;
+      if (i === 0 && photo?.image) id = await d.sendImage(waId, photo.image, parts[0]);
+      if (!id) id = await d.send(waId, parts[i]);
+      if (!id) break;
+      wamids.push(id);
+    }
   }
+  const wamid = wamids[0] ?? null;
   const sent = Boolean(wamid);
   // A real hand-over (not a draft) flips the chat to "You handling" in Ops, so
   // the AI stays out until Raheel hands it back.
@@ -696,6 +739,8 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       voice,
       voice_text: voice ? text : null,
       wamid,
+      parts: parts.length,
+      wamids: wamids.length > 1 ? wamids : undefined,
       usage: usage ?? null,
       provider: source === "ai" ? cfg.provider : null,
       model: source === "ai" ? cfg.model : null,
