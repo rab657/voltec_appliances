@@ -12,7 +12,7 @@
 import assert from "node:assert/strict";
 import Anthropic from "@anthropic-ai/sdk";
 import fs from "node:fs";
-import { awsClients, makeBedrockDecider, transcribeVoiceNote } from "../lib/whatsapp-assistant-aws";
+import { awsClients, makeBedrockDecider, normaliseDecision, transcribeVoiceNote } from "../lib/whatsapp-assistant-aws";
 import {
   DEBOUNCE_MS,
   HANDOFF_QUIET_MS,
@@ -25,8 +25,10 @@ import {
   quickReply,
   systemPrompt,
   splitReply,
+  whatsappText,
   DEFAULT_STYLE,
   EMPTY_SETTINGS,
+  NO_LEAD,
   type AssistantRepo,
   type CatalogItem,
   type ChatRow,
@@ -107,7 +109,7 @@ const TESTER = "923009998888";
 const T0 = Date.parse("2026-12-03T07:00:00Z");
 
 function decision(action: Decision["action"], reply = "", reason: Decision["handoff_reason"] = "none", image = "none"): Decision {
-  return { action, reply, image, heard: "", handoff_reason: reason, summary: "test", lead: { size_kva: null, phase: "unknown", quantity: null, city: null, use: null } };
+  return { action, reply, image, heard: "", handoff_reason: reason, summary: "test", lead: NO_LEAD };
 }
 
 function setup(
@@ -374,9 +376,39 @@ test("price list: only rows marked quotable; dealer columns only when allowed", 
   const off = formatPriceList({ ...EMPTY_SETTINGS, prices: rows });
   assert.equal(off, "- SVC 10 kVA single phase: Rs 90,000");
   const on = formatPriceList({ ...EMPTY_SETTINGS, prices: rows, dealerQuotes: true });
-  assert.match(on, /dealer price 5\+ units: Rs 82,000 each/);
-  assert.match(on, /dealer price 10\+ units: Rs 78,000 each/);
+  assert.match(on, /reseller price: Rs 82,000 each/);
+  assert.match(on, /wholesale 10\+ units: Rs 78,000 each/);
   assert.equal(formatPriceList(EMPTY_SETTINGS), "");
+});
+
+test("bargaining: end users open at retail, resellers at their lowest + room; never below the lowest", () => {
+  const rows = [{ model: "SVC 10 kVA 100–300V", retail: 50000, dealer5: 40000, dealer10: null, quote: true }];
+  const on = formatPriceList({ ...EMPTY_SETTINGS, prices: rows, dealerQuotes: true, bargain: 2000 });
+  assert.match(on, /end users say Rs 50,000, lowest Rs 48,000/);
+  assert.match(on, /resellers and solar installers say Rs 42,000, lowest Rs 40,000/);
+  assert.match(on, /BARGAINING/);
+  // Without reseller prices, only the end-user band shows.
+  assert.doesNotMatch(formatPriceList({ ...EMPTY_SETTINGS, prices: rows, bargain: 2000 }), /resellers and solar installers say/);
+  // Room wider than the gap: end users never go below the reseller price, resellers never open above retail.
+  const tight = formatPriceList({ ...EMPTY_SETTINGS, prices: [{ ...rows[0], dealer5: 49000 }], dealerQuotes: true, bargain: 3000 });
+  assert.match(tight, /end users say Rs 50,000, lowest Rs 49,000 · resellers and solar installers say Rs 50,000, lowest Rs 49,000/);
+  // Off: no band, no bargaining rules.
+  assert.doesNotMatch(formatPriceList({ ...EMPTY_SETTINGS, prices: rows, dealerQuotes: true }), /lowest|BARGAINING/);
+});
+
+test("Markdown bold and headings become WhatsApp formatting", () => {
+  assert.equal(whatsappText("## Rate\n**Rate: Rs 12,345/-**"), "Rate\n*Rate: Rs 12,345/-*");
+  assert.deepEqual(splitReply("**A**\n\nB", true), ["*A*", "B"]);
+});
+
+test("lead card: the AI's interest and customer land on the inbox dropdown options", () => {
+  const d = normaliseDecision({ action: "reply", reply: "x", lead: { size_kva: "10", phase: "single", interest: "servo stabilizer", customer: "shop/dealer" } }) as { lead: Record<string, unknown> };
+  assert.equal(d.lead.size_kva, 10);
+  assert.equal(d.lead.interest, "Servo stabilizer");
+  assert.equal(d.lead.customer, "Shop / dealer");
+  const u = normaliseDecision({ action: "reply", reply: "x", lead: { interest: "unknown", customer: "" } }) as { lead: Record<string, unknown> };
+  assert.equal(u.lead.interest, null);
+  assert.equal(u.lead.customer, null);
 });
 
 test("fixed replies use Raheel's wording, with {address} and {product} filled in", async () => {
@@ -386,6 +418,13 @@ test("fixed replies use Raheel's wording, with {address} and {product} filled in
   const ad = quickReply("Hello! Can I get more info on this?", { adHeadline: "Servo Motor Stabilizer 10kVA", history: [], facts: FACTS, catalog: CATALOG, replies });
   assert.equal(ad?.reply, "Shukriya! Yeh SVC Servo Stabilizer — 10kVA hai. Shehar?");
   assert.equal(ad?.image, "vt-svc-10k");
+});
+
+test("after a price is quoted, 'payment kaise?' goes to the AI, not the stock reply", () => {
+  const quoted = [{ direction: "out" as const, type: "assistant:reply", body: "Yeh hamara last price hai: Rs 41,000.", at: "2026-12-02T10:00:00Z", sent: true }];
+  assert.equal(quickReply("kaise payment karun?", { history: quoted, facts: FACTS, catalog: CATALOG }), null);
+  assert.equal(quickReply("kaise payment karun?", { history: [], facts: FACTS, catalog: CATALOG })?.intent, "payment");
+  assert.equal(quickReply("location?", { history: quoted, facts: FACTS, catalog: CATALOG })?.intent, "location");
 });
 
 test("standing instructions and knowledge go into the AI's instructions", async () => {
@@ -413,6 +452,23 @@ test("saved quick replies go into the AI's instructions; none = no section", asy
   const sys = systemPrompt(FACTS, "", CATALOG, { quickReplies: [{ title: "Bank details", text: "Meezan Bank, title Voltec Appliances." }] });
   assert.match(sys, /SAVED REPLIES[\s\S]*\[Bank details\]\nMeezan Bank, title Voltec Appliances\./);
   assert.doesNotMatch(systemPrompt(FACTS, "", CATALOG), /SAVED REPLIES/);
+});
+
+test("a message that arrives while the AI is thinking: the stale answer is dropped, the newer one answers", async () => {
+  let newer: InboundMessage | null = null;
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, (hist) => {
+    // The customer sends "6kva" while the first answer is being decided.
+    if (!newer) newer = h.inbound(ALI, "6kva");
+    return decision("reply", hist.some((r) => r.body === "6kva") ? "6kVA ke liye 10kVA sahi rahega." : "Inverter kitne kW ka hai?");
+  });
+  const first = await handleMessage(h.deps, h.inbound(ALI, "hybrid inverter ke liye chahiye"));
+  assert.deepEqual(first, { status: "skipped", why: "newer-message" });
+  assert.equal(h.sent.length, 0);
+  assert.ok(h.rows.some((r) => r.type === "assistant:superseded"));
+  const second = await handleMessage(h.deps, newer!);
+  assert.equal(second.status, "done");
+  assert.equal(h.sent.length, 1);
+  assert.equal(h.sent[0].text, "6kVA ke liye 10kVA sahi rahega.");
 });
 
 test("separate messages: cut at blank lines, at most three", async () => {

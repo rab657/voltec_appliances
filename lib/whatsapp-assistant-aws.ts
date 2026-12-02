@@ -16,6 +16,8 @@ import {
 import { z } from "zod";
 import {
   DecisionSchema,
+  LEAD_CUSTOMERS,
+  LEAD_INTERESTS,
   NO_LEAD,
   systemPrompt,
   userTurn,
@@ -72,6 +74,12 @@ export function normaliseDecision(x: unknown): unknown {
   const lead = (o.lead && typeof o.lead === "object" ? o.lead : {}) as Record<string, unknown>;
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() && Number.isFinite(Number(v)) ? Number(v) : null);
   const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  // An option from the list, matched loosely ("shop/dealer", "solar installer"); anything else → null.
+  const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const pick = <T extends string>(v: unknown, opts: readonly T[]): T | null => {
+    const s = str(v);
+    return s ? (opts.find((o) => key(o) === key(s)) ?? null) : null;
+  };
   return {
     action: o.action,
     reply: typeof o.reply === "string" ? o.reply : "",
@@ -85,6 +93,8 @@ export function normaliseDecision(x: unknown): unknown {
       quantity: num(lead.quantity),
       city: str(lead.city),
       use: str(lead.use),
+      interest: pick(lead.interest, LEAD_INTERESTS),
+      customer: pick(lead.customer, LEAD_CUSTOMERS),
     },
   };
 }

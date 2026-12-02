@@ -21,6 +21,7 @@ import {
   type Recent,
   DEFAULT_MODEL,
   EMPTY_SETTINGS,
+  NO_LEAD,
   formatPriceList,
   quickReply,
   splitReply,
@@ -237,6 +238,7 @@ export async function loadAiSettings(): Promise<AiSettings> {
         if (row.key === "prices") {
           value.prices = Array.isArray(v.rows) ? (v.rows as AiSettings["prices"]) : [];
           value.dealerQuotes = Boolean(v.dealerQuotes);
+          value.bargain = Number.isFinite(Number(v.bargain)) ? Math.max(0, Math.min(50_000, Math.round(Number(v.bargain)))) : 0;
         } else if (row.key === "instructions" && typeof v.text === "string") value.instructions = v.text;
         else if (row.key === "knowledge" && Array.isArray(v.items)) value.knowledge = v.items as AiSettings["knowledge"];
         else if (row.key === "replies" && v.texts && typeof v.texts === "object") value.replies = v.texts as AiSettings["replies"];
@@ -388,7 +390,7 @@ export async function previewReply(input: {
           heard: "",
           handoff_reason: "none",
           summary: `Fixed reply: ${quick.intent}.`,
-          lead: { size_kva: null, phase: "unknown", quantity: null, city: null, use: null },
+          lead: NO_LEAD,
         },
       };
     }

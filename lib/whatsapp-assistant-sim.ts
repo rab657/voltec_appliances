@@ -189,6 +189,7 @@ export function coerceSettings(x: unknown): AiSettings | null {
     ...EMPTY_SETTINGS,
     prices,
     dealerQuotes: Boolean(o.dealerQuotes),
+    bargain: Math.max(0, Math.min(50_000, num(o.bargain) ?? 0)),
     instructions: str(o.instructions, 4000),
     knowledge,
     replies,
