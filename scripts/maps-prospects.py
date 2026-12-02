@@ -106,6 +106,17 @@ ENTERPRISE_TERMS = [
     "cold storage", "packaging factory", "steel mill", "plastic factory",
 ]
 
+# Solar installer / energy company sweep (2026-12-02, Raheel: "extract the lahore solar
+# installers and energy companies" — the first focused stabilizer test targets them).
+# Installers list themselves many ways; inverter and net-metering shops are in on
+# purpose (they install hybrid systems too). Use with --solar, and --grid 3 for a big city.
+SOLAR_TERMS = [
+    "solar installer", "solar panel installation", "solar system installer",
+    "solar energy company", "solar company", "solar solutions", "solar power system",
+    "net metering solar", "solar inverter dealer", "hybrid inverter", "renewable energy company",
+    "solar EPC contractor",
+]
+
 CITIES = {
     # rough bounding boxes — low/high corners
     "hyderabad":  {"low": {"latitude": 25.30, "longitude": 68.30}, "high": {"latitude": 25.45, "longitude": 68.42}},
@@ -255,9 +266,21 @@ def main():
              else SUPPLIER_TERMS if "--supplier" in sys.argv
              else MEDICAL_TERMS if "--medical" in sys.argv
              else LASER_TERMS if "--laser" in sys.argv
-             else ENTERPRISE_TERMS if "--enterprise" in sys.argv else TERMS)
-    box, found, calls = CITIES[city], {}, 0
-    for term in terms:
+             else ENTERPRISE_TERMS if "--enterprise" in sys.argv
+             else SOLAR_TERMS if "--solar" in sys.argv else TERMS)
+    city_box, found, calls = CITIES[city], {}, 0
+    # --grid N: split the city into N x N tiles and search each one. Text Search
+    # stops at ~60 results a query, so one query over all of Lahore misses most of
+    # a common trade; tiles raise the ceiling to ~60 per tile.
+    n = int(sys.argv[sys.argv.index("--grid") + 1]) if "--grid" in sys.argv else 1
+    lo, hi = city_box["low"], city_box["high"]
+    dlat, dlng = (hi["latitude"] - lo["latitude"]) / n, (hi["longitude"] - lo["longitude"]) / n
+    tiles = [
+        {"low": {"latitude": lo["latitude"] + i * dlat, "longitude": lo["longitude"] + j * dlng},
+         "high": {"latitude": lo["latitude"] + (i + 1) * dlat, "longitude": lo["longitude"] + (j + 1) * dlng}}
+        for i in range(n) for j in range(n)
+    ]
+    for term, box in [(t, b) for t in terms for b in tiles]:
         token, page = None, 0
         while page < 3:                      # Places caps Text Search at ~60 results
             if LEGACY["on"]:
@@ -281,7 +304,8 @@ def main():
             if not token:
                 break
             time.sleep(2)                    # nextPageToken needs a moment to become valid
-        print(f"  {term:32} → {len(found)} unique so far")
+        if box is tiles[-1]:
+            print(f"  {term:32} → {len(found)} unique so far")
 
     if LEGACY["on"] and found:
         # Legacy Text Search omits contact fields — one Details call per place.
