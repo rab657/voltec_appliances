@@ -1,0 +1,190 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voltec Sticker Mockup</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --bg: #F3F4F7; --line: #E1E4EC; --text: #0D193A; --muted: #5A6482; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+  .app { display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+  aside { background: #fff; border-right: 1px solid var(--line); padding: 22px 20px; overflow: auto; }
+  aside h1 { font-size: 19px; font-weight: 800; margin: 0 0 4px; letter-spacing: -.01em; }
+  aside > p { margin: 0 0 18px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .f { margin-bottom: 16px; }
+  .f > label { display: block; font: 600 10.5px "IBM Plex Mono"; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+  select, button { font: 600 13.5px "Plus Jakarta Sans"; color: var(--text); }
+  select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: #EEF0F5; border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { border: 0; background: transparent; padding: 8px 6px; border-radius: 8px; cursor: pointer; }
+  .seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(13,25,58,.14); }
+  .seg button:disabled { opacity: .4; cursor: default; }
+  .chk { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 600; margin: 7px 0; cursor: pointer; }
+  .chk input { width: 16px; height: 16px; accent-color: #16265F; }
+  input[type=range] { width: 100%; accent-color: #16265F; }
+  .read { font: 500 12px "IBM Plex Mono"; color: var(--muted); margin-top: 6px; }
+  .btn { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .note { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  main { position: relative; overflow: auto; display: grid; place-items: center; padding: 24px; }
+  .wrap { position: relative; }
+  .scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 40px rgba(13,25,58,.16); }
+  .scene img.photo { display: block; }
+  .patch, .fx { position: absolute; pointer-events: none; }
+  .stk { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .stk img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+  .stk.drag { cursor: grab; } .stk.drag:active { cursor: grabbing; }
+  .static aside { display: none; }
+  .static .app { display: block; height: auto; }
+  .static main { padding: 0; display: block; }
+  .static .scene { border-radius: 0; box-shadow: none; }
+  @media (max-width: 760px) { .app { grid-template-columns: 1fr; height: auto; } aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style></head>
+<body>
+<div class="app">
+  <aside>
+    <h1>Sticker mockup</h1>
+    <p>Your own cabinet photos. Old screen-print painted out; stickers follow the door's perspective and lighting. Drag the front label, the warranty seal or the high-voltage badge to move them.</p>
+    <div class="f"><label>Cabinet</label><select id="cab"></select></div>
+    <div class="f"><label>Style</label><div class="seg" id="style"><button data-v="A">A · Printed</button><button data-v="B">B · Navy plate</button></div></div>
+    <div class="f"><label>Line</label><div class="seg" id="line"><button data-v="servo">Servo</button><button data-v="solar">Solar inverter</button></div></div>
+    <div class="f"><label>Front label size</label><input type="range" id="size" min="70" max="130" step="5" value="100"><div class="read" id="sizeRead"></div></div>
+    <div class="f"><label>Show</label>
+      <label class="chk"><input type="checkbox" id="tags" checked>Meter tags</label>
+      <label class="chk"><input type="checkbox" id="seal" checked>Warranty seal</label>
+      <label class="chk"><input type="checkbox" id="hv" checked>High-voltage badge</label>
+      <label class="chk"><input type="checkbox" id="cnc">CNC machines badge</label>
+      <label class="chk"><input type="checkbox" id="med">Medical equipment badge</label>
+      <label class="chk"><input type="checkbox" id="before">Before (original print)</label>
+    </div>
+    <button class="btn" id="reset">Reset</button>
+    <div class="note">Door widths are estimated from the photos (shown next to each cabinet), so true scale is approximate.</div>
+  </aside>
+  <main><div class="wrap" id="wrap"><div class="scene" id="scene"></div></div></main>
+</div>
+<script>
+const PH = "../../../public/assets/svc/", CL = "../assets/", PV = "../preview/";
+/* Calibration per photo (pixels). quad = door corners TL,TR,BR,BL. door = estimated door size in mm.
+   erase = old print to paint out: fill colour, or clone (sx,sy) from a clean spot of the same photo.
+   tags = meter-label centres (px) + local px/mm. light = 255 / average door brightness. soft = photo blur. */
+const CABS = {
+  svc10: { name: "SVC-10KVA · studio", src: "svc10-front.webp", w: 1200, h: 1608, model: "10", door: [350, 495],
+    quad: [[152, 172], [1048, 172], [1048, 1440], [152, 1440]], light: 1.2, soft: .25,
+    erase: [{ x: 280, y: 890, w: 560, h: 74, fill: "rgb(212,216,210)" }, { x: 280, y: 958, w: 660, h: 402, fill: "rgb(212,216,210)" },
+            { x: 312, y: 503, w: 186, h: 34, fill: "rgb(213,217,211)" }, { x: 305, y: 719, w: 196, h: 34, fill: "rgb(213,217,211)" }],
+    tags: { k: 2.56, at: [[404, 521], [403, 737]] }, plate: [58, 318], seal: [284, 20], hv: [160, 90] },
+  svc15: { name: "SVC-15KVA · shop", src: "svc15-front.webp", w: 963, h: 1280, model: "15", door: [400, 525],
+    quad: [[75, 82], [952, 88], [937, 1178], [148, 1172]], light: 1.24, soft: .55,
+    erase: [{ x: 185, y: 870, w: 445, h: 258, sx: 185, sy: 590 }, { x: 186, y: 349, w: 166, h: 34, sx: 400, sy: 349 }, { x: 178, y: 512, w: 188, h: 36, sx: 400, sy: 512 }],
+    tags: { k: 2.15, at: [[267, 366], [272, 531]] }, plate: [46, 388], seal: [332, 20], hv: [170, 96] },
+  svc20: { name: "SVC-20KVA · shop", src: "svc20-front.webp", w: 864, h: 1152, model: "20", door: [400, 584],
+    quad: [[97, 72], [797, 66], [790, 1085], [100, 1088]], light: 1.22, soft: .5,
+    erase: [{ x: 240, y: 780, w: 395, h: 222, sx: 240, sy: 540 }, { x: 208, y: 325, w: 76, h: 28, sx: 420, sy: 325 }, { x: 210, y: 498, w: 78, h: 28, sx: 420, sy: 498 }],
+    tags: { k: 1.75, at: [[245, 339], [249, 511]] }, plate: [47, 400], seal: [332, 20], hv: [190, 112] },
+  svc30: { name: "SVC-30KVA · shop", src: "svc30-front.webp", w: 963, h: 1280, model: "30", door: [450, 540],
+    quad: [[115, 420], [785, 422], [770, 1215], [128, 1215]], light: 1.18, soft: .5,
+    erase: [{ x: 228, y: 906, w: 400, h: 142, sx: 228, sy: 600 }, { x: 228, y: 1044, w: 442, h: 82, sx: 228, sy: 740 },
+            { x: 204, y: 330, w: 150, h: 34, sx: 356, sy: 330 }, { x: 545, y: 330, w: 154, h: 34, sx: 390, sy: 330 }],
+    tags: { k: 1.5, at: [[278, 347], [621, 347]] }, plate: [55, 350], seal: [382, 20], hv: [55, 50] },
+};
+const SOLAR_OK = { "10": 1, "15": 1, "20": 1 };
+
+/* ---- projective maths: homography from 4 point pairs, CSS matrix3d ---- */
+function solve(A, b) { const n = b.length; for (let i = 0; i < n; i++) { let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+  [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]]; for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } }
+  const x = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; } return x; }
+function homography(src, dst) { const A = [], b = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+  const h = solve(A, b); return [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]]; }
+const mul = (A, B) => A.map((r) => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0)));
+const apply = (H, [x, y]) => { const w = H[2][0] * x + H[2][1] * y + H[2][2]; return [(H[0][0] * x + H[0][1] * y + H[0][2]) / w, (H[1][0] * x + H[1][1] * y + H[1][2]) / w]; };
+const m3d = (H) => `matrix3d(${H[0][0]},${H[1][0]},0,${H[2][0]},${H[0][1]},${H[1][1]},0,${H[2][1]},0,0,1,0,${H[0][2]},${H[1][2]},0,${H[2][2]})`;
+
+const Q = new URLSearchParams(location.search);
+const S = { cab: Q.get("cab") || "svc10", line: Q.get("line") || "servo", style: (Q.get("style") || "A").toUpperCase(), size: +(Q.get("size") || 100),
+            pos: {}, cur: {}, tags: Q.get("tags") !== "0", seal: Q.get("seal") !== "0", hv: Q.get("hv") !== "0", cnc: Q.get("cnc") === "1", med: Q.get("med") === "1", before: Q.get("before") === "1", plate: null };
+const STATIC = Q.get("static") === "1";
+if (STATIC) document.documentElement.classList.add("static");
+const $ = (id) => document.getElementById(id);
+const RES = 4; // element px per mm before the perspective transform
+
+function render() {
+  const c = CABS[S.cab];
+  const [DW, DH] = c.door;
+  const H = homography([[0, 0], [DW, 0], [DW, DH], [0, DH]], c.quad); // door mm → photo px
+  const solar = S.line === "solar" && SOLAR_OK[c.model];
+  const clean = `${CL}${S.cab}-clean.jpg`;
+  let h = `<img class="photo" src="${S.before ? PH + c.src : clean}" width="${c.w}" height="${c.h}">`;
+  const clips = [];
+  if (!S.before) {
+    // a sticker on the door plane: (x,y,w,h) in door mm, follows the door's perspective
+    const onDoor = (file, x, y, w, hh, round, drag, clear) => {
+      if (drag) S.cur[drag] = [x, y];
+      const M = mul(H, [[1 / RES, 0, x], [0, 1 / RES, y], [0, 0, 1]]);
+      const pts = round ? Array.from({ length: 28 }, (_, i) => { const a = i / 28 * 2 * Math.PI; return [x + w / 2 + w / 2 * Math.cos(a), y + hh / 2 + hh / 2 * Math.sin(a)]; })
+                        : [[x, y], [x + w, y], [x + w, y + hh], [x, y + hh]];
+      if (!clear) clips.push(pts.map((p) => apply(H, p)));
+      return `<div class="stk${drag ? " drag" : ""}" ${drag ? `data-drag="${drag}"` : ""} style="width:${w * RES}px;height:${hh * RES}px;transform:${m3d(M)};filter:blur(${c.soft}px)${clear ? ` brightness(${(1 / c.light * 1.08).toFixed(3)})` : ""}"><img src="${PV + file}.png"></div>`;
+    };
+    if (S.tags) c.tags.at.forEach(([cx, cy], i) => {
+      const w = (i ? 60 : 56) * c.tags.k, hh = 9 * c.tags.k;
+      if (S.style !== "A") clips.push([[cx - w / 2, cy - hh / 2], [cx + w / 2, cy - hh / 2], [cx + w / 2, cy + hh / 2], [cx - w / 2, cy + hh / 2]]);
+      h += `<div class="stk" style="left:${cx - w / 2}px;top:${cy - hh / 2}px;width:${w}px;height:${hh}px;filter:blur(${c.soft}px)"><img src="${PV}tags-${S.style}/${solar ? "solar" : "servo"}-${i ? "output" : "input"}.png"></div>`;
+    });
+    const s = S.size / 100 * (+c.model >= 20 ? 1.2 : 1), A = S.style === "A";
+    const pw = (A ? 230 : 220) * s, ph = (A ? 106 : 104) * s;
+    // c.plate = where the INK starts (aligned with the meters); style A carries a 5 mm clear edge
+    const [px, py] = S.pos.front || [c.plate[0] - (A ? 5 * s : 0), c.plate[1] - (A ? 5 * s : 0)];
+    const file = `front-${S.style}/${solar ? "solar" : "servo"}-${c.model}kva`;
+    h += onDoor(file, px, py, pw, ph, false, "front", A);
+    if (S.seal) { const [x, y] = S.pos.seal || c.seal; h += onDoor(`badges/${solar ? "solar" : "servo"}-warranty`, x, y, 50, 50, true, "seal"); }
+    if (S.hv) { const [x, y] = S.pos.hv || c.hv; h += onDoor(`badges/${solar ? "solar" : "servo"}-hv`, x, y, 130, 52, false, "hv"); }
+    // CNC / medical badges sit under the high-voltage badge by default (drag to move)
+    if (S.cnc) { const [x, y] = S.pos.cnc || [c.hv[0], c.hv[1] + 60]; h += onDoor("badges/cnc", x, y, 130, 52, false, "cnc"); }
+    if (S.med) { const [x, y] = S.pos.med || [c.hv[0], c.hv[1] + (S.cnc ? 120 : 60)]; h += onDoor("badges/medical", x, y, 130, 52, false, "med"); }
+    // light: the photo itself, heavily blurred and normalised, multiplied over the stickers only
+    if (!clips.length) clips.push([[0, 0], [0, 0], [0, 0]]);
+    const path = clips.map((pts) => "M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L") + " Z").join(" ");
+    h += `<div class="fx" style="left:0;top:0;width:${c.w}px;height:${c.h}px;clip-path:path('${path}');mix-blend-mode:multiply"><img src="${clean}" width="${c.w}" height="${c.h}" style="display:block;filter:blur(26px) brightness(${c.light}) saturate(.6)"></div>`;
+    h += `<div class="fx" style="left:0;top:0;width:${c.w}px;height:${c.h}px;clip-path:path('${path}');background:linear-gradient(118deg,rgba(255,255,255,${S.style === "A" ? .03 : .10}),rgba(255,255,255,0) 45%);mix-blend-mode:screen"></div>`;
+    h += `<svg class="fx" width="${c.w}" height="${c.h}" style="left:0;top:0;clip-path:path('${path}');opacity:${S.style === "A" ? .04 : .10};mix-blend-mode:overlay"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`;
+  }
+  const sc = $("scene");
+  sc.innerHTML = h;
+  const main = document.querySelector("main");
+  const z = STATIC ? 1 : Math.min((main.clientWidth - 48) / c.w, (main.clientHeight - 48) / c.h, 1);
+  sc.style.transform = `scale(${z})`; sc.style.width = c.w + "px"; sc.style.height = c.h + "px";
+  $("wrap").style.width = c.w * z + "px"; $("wrap").style.height = c.h * z + "px";
+  sc.dataset.z = z; sc.dataset.k = (c.quad[1][0] - c.quad[0][0]) / DW;
+  if (!STATIC) syncUI();
+}
+
+function syncUI() {
+  $("cab").innerHTML = Object.entries(CABS).map(([k, v]) => `<option value="${k}">${v.name} · door ≈ ${v.door[0]} mm</option>`).join("");
+  $("cab").value = S.cab;
+  document.querySelectorAll("#style button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.style));
+  document.querySelectorAll("#line button").forEach((b) => { b.classList.toggle("on", b.dataset.v === S.line); b.disabled = b.dataset.v === "solar" && !SOLAR_OK[CABS[S.cab].model]; });
+  $("size").value = S.size;
+  const base = (+CABS[S.cab].model >= 20 ? 1.2 : 1) * S.size / 100, A = S.style === "A";
+  $("sizeRead").textContent = `Front label ${Math.round((A ? 230 : 220) * base)} × ${Math.round((A ? 106 : 104) * base)} mm` + (S.size === 100 ? " (print size)" : "");
+  $("tags").checked = S.tags; $("seal").checked = S.seal; $("hv").checked = S.hv; $("cnc").checked = S.cnc; $("med").checked = S.med; $("before").checked = S.before;
+}
+
+if (!STATIC) {
+  $("cab").onchange = (e) => { S.cab = e.target.value; S.pos = {}; if (!SOLAR_OK[CABS[S.cab].model]) S.line = "servo"; render(); };
+  document.querySelectorAll("#line button").forEach((b) => b.onclick = () => { S.line = b.dataset.v; render(); });
+  document.querySelectorAll("#style button").forEach((b) => b.onclick = () => { S.style = b.dataset.v; delete S.pos.front; render(); });
+  $("size").oninput = (e) => { S.size = +e.target.value; render(); };
+  ["tags", "seal", "hv", "cnc", "med", "before"].forEach((id) => $(id).onchange = (e) => { S[id] = e.target.checked; render(); });
+  $("reset").onclick = () => { S.pos = {}; S.size = 100; render(); };
+  let d = null;
+  // drag any sticker (front label, warranty seal, high-voltage badge) — hit-test by its on-screen shape
+  $("scene").addEventListener("pointerdown", (e) => { const el = e.target.closest("[data-drag]"); if (!el) return;
+    const sc = $("scene"), key = el.dataset.drag; d = { key, x0: e.clientX, y0: e.clientY, p: S.cur[key].slice(), z: +sc.dataset.z, k: +sc.dataset.k };
+    sc.setPointerCapture(e.pointerId); e.preventDefault(); });
+  $("scene").addEventListener("pointermove", (e) => { if (!d) return;
+    S.pos[d.key] = [d.p[0] + (e.clientX - d.x0) / d.z / d.k, d.p[1] + (e.clientY - d.y0) / d.z / d.k]; render(); });
+  $("scene").addEventListener("pointerup", () => d = null);
+  addEventListener("resize", render);
+}
+render();
+</script>
+</body></html>

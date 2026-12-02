@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec small labels</title>
+<link rel="stylesheet" href="base.css">
+<script src="common.js"></script>
+<style>
+  /* ?item=input|output  → 50 × 7 mm meter label, navy ink on CLEAR vinyl (no background)
+     ?item=warning       → 70 × 42 mm safety label, white vinyl                           */
+  .meter { display: flex; align-items: center; justify-content: center; gap: 1.6mm; color: var(--navy);
+           font-size: 3mm; font-weight: 800; letter-spacing: .16em; }
+  .meter i { width: 1.4mm; height: 1.4mm; border-radius: 50%; background: var(--accent-solid); display: block; }
+  :root { --accent-solid: var(--red); } .line-solar { --accent-solid: #D69A00; }
+
+  .warning { background: #fff; color: var(--ink); border-radius: 3mm; display: grid; grid-template-columns: 22mm 1fr; overflow: hidden; }
+  .mode-preview .warning { box-shadow: inset 0 0 0 .25mm #D9DDE8; }
+  .mode-print .warning { border-radius: 0; }
+  .warning .y { background: var(--amber); display: grid; place-items: center; }
+  .mode-print .warning .y { margin: -3mm 0 -3mm -3mm; padding-left: 3mm; }
+  .warning .t { padding: 4.2mm 4.4mm 0 4.2mm; display: flex; flex-direction: column; }
+  .warning .t b { font-size: 4.6mm; font-weight: 800; line-height: 1.08; letter-spacing: -.01em; }
+  .warning .t p { margin: 2.2mm 0 0; font-size: 2.55mm; font-weight: 600; line-height: 1.3; }
+  .warning .t .ru { color: #4A5476; font-weight: 500; margin-top: 1.4mm; }
+  .warning .t small { margin-top: auto; margin-bottom: 3.4mm; font-size: 1.7mm; letter-spacing: .14em; color: #6A7390; }
+</style></head>
+<body><div class="page"><div class="label"></div></div>
+<script>
+  const item = Q.get("item") || "input";
+  const lab = document.querySelector(".label");
+  if (item === "warning") {
+    setupPage(70, 42);
+    document.querySelector(".page").style.background = MODE === "print" ? "#fff" : "transparent";
+    lab.classList.add("warning");
+    lab.innerHTML = `<div class="y"><svg viewBox="0 0 28 25" style="width:15mm;height:13.4mm"><path d="M14 1.5 26.6 23.5H1.4z" fill="#F2B713" stroke="#0D193A" stroke-width="1.5" stroke-linejoin="round"/><path d="M15.2 7.6 10.4 15.6h3.9l-.9 5.4 4.9-8.2h-3.9z" fill="#0D193A"/></svg></div>
+      <div class="t"><b>High voltage<br>inside</b>
+        <p>Switch off mains before opening.</p>
+        <p class="ru">Kholne se pehle bijli band karein.</p>
+        <small class="mono">Service by a qualified electrician</small></div>`;
+  } else {
+    setupPage(50, 7);
+    lab.classList.add("meter");
+    lab.innerHTML = `<i></i>${item === "output" ? "OUTPUT VOLTAGE" : "INPUT VOLTAGE"}<i></i>`;
+  }
+</script>
+</body></html>

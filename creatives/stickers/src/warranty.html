@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec warranty seal</title>
+<link rel="stylesheet" href="base.css">
+<script src="common.js"></script>
+<style>
+  /* WARRANTY SEAL — Ø 50 mm, white vinyl. Door, top right. ?line=servo|solar (accent ring red / amber). */
+  .label { border-radius: 50%; }
+  .mode-print .page { background: var(--navy); }
+  svg.s { position: absolute; inset: 0; width: 50mm; height: 50mm; overflow: visible; }
+</style></head>
+<body><div class="page"><div class="label"><svg class="s" viewBox="0 0 100 100"></svg></div></div>
+<script>
+  setupPage(50, 50);
+  const solar = LINE === "solar", acc = solar ? "#F2B713" : "#F2675A";
+  const n = 36, pts = [];
+  for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 43.6 : 46;
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`); }
+  document.querySelector("svg.s").innerHTML = `
+    <defs><path id="st" d="M 16.5,50 A 33.5 33.5 0 0 1 83.5,50"/><path id="sb" d="M 13.2,50 A 36.8 36.8 0 0 0 86.8,50"/></defs>
+    <circle cx="50" cy="50" r="50" fill="#16265F"/>
+    <polygon points="${pts.join(" ")}" fill="none" stroke="${acc}" stroke-width="1.1" stroke-linejoin="round"/>
+    <circle cx="50" cy="50" r="26.5" fill="none" stroke="#FFFFFF" stroke-opacity=".28" stroke-width=".6"/>
+    <text font-family="IBM Plex Mono" font-weight="600" font-size="8" letter-spacing="2.6" fill="#FFFFFF"><textPath href="#st" startOffset="50%" text-anchor="middle">WARRANTY</textPath></text>
+    <text font-family="Plus Jakarta Sans" font-weight="800" font-size="5.5" letter-spacing=".35" fill="#FFFFFF"><textPath href="#sb" startOffset="50%" text-anchor="middle">www.voltecappliances.com</textPath></text>
+    <circle cx="18.8" cy="50" r="1.4" fill="${acc}"/><circle cx="81.2" cy="50" r="1.4" fill="${acc}"/>
+    <text x="50" y="58.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="800" font-size="31" letter-spacing="-1" fill="#FFFFFF">1</text>
+    <text x="50" y="69.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="800" font-size="8.6" letter-spacing=".6" fill="${acc}">YEAR</text>`;
+</script>
+</body></html>

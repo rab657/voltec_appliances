@@ -1,0 +1,53 @@
+@import url("fonts/fonts.css");
+
+:root {
+  --navy: #16265F;
+  --navy-deep: #0D193A;
+  --navy-hi: #1E3278;
+  --red: #A82C28;
+  --coral: #F2675A;      /* red accent that reads on navy */
+  --amber: #F2B713;      /* brand Signal Yellow — the solar accent */
+  --mist: #C4CCE2;
+  --cream: #FBFAF7;
+  --ink: #0D193A;
+  --hair: rgba(255, 255, 255, .16);
+  --accent: var(--coral);
+  --strip: var(--red);
+  --strip-ink: #FFFFFF;
+}
+.line-solar {
+  --accent: var(--amber);
+  --strip: var(--amber);
+  --strip-ink: var(--navy-deep);
+}
+
+* { box-sizing: border-box; }
+body {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+.mono { font-family: "IBM Plex Mono", monospace; font-weight: 600; text-transform: uppercase; }
+
+/* ---- logo lock-up ---- */
+.lockup { display: flex; align-items: center; gap: calc(var(--h) * .30); height: var(--h); }
+.lockup .badge { flex: none; display: block; }
+.lockup .wm { display: flex; flex-direction: column; justify-content: center; line-height: 1; }
+.lockup .wm b {
+  font-family: "Libre Bodoni", serif; font-weight: 700;
+  font-size: calc(var(--h) * .62); letter-spacing: .01em;
+  -webkit-text-stroke: calc(var(--h) * .012) currentColor;
+}
+.lockup .wm span {
+  font-weight: 600; font-size: calc(var(--h) * .175); letter-spacing: .42em;
+  margin-top: calc(var(--h) * .07); padding-left: .06em;
+}
+.lockup.light { color: #FFFFFF; }
+.lockup.light .wm span { color: var(--mist); }
+.lockup.dark { color: var(--navy-deep); }
+.lockup.dark .wm span { color: #5A6482; }
+
+/* preview mode = the sticker as it will look after cutting */
+.mode-preview .label { overflow: hidden; }

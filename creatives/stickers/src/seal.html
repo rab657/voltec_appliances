@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec warranty seal</title>
+<link rel="stylesheet" href="base.css">
+<script src="common.js"></script>
+<style>
+  /* Warranty + QC seal — 40 mm circle. Goes on the front or over a cabinet screw. */
+  .label { border-radius: 50%; }
+  .mode-print .page { background: var(--navy); }
+  svg.s { position: absolute; inset: 0; width: 40mm; height: 40mm; overflow: visible; }
+</style></head>
+<body><div class="page"><div class="label"><svg class="s" viewBox="0 0 400 400"></svg></div></div>
+<script>
+  setupPage(40, 40);
+  const solar = LINE === "solar";
+  const acc = solar ? "#F2B713" : "#F2675A";
+  document.querySelector("svg.s").innerHTML = `
+    <defs>
+      <path id="top" d="M 62,200 A 138 138 0 0 1 338,200"/>
+      <path id="bot" d="M 50,200 A 150 150 0 0 0 350,200"/>
+    </defs>
+    <circle cx="200" cy="200" r="200" fill="#16265F"/>
+    <circle cx="200" cy="200" r="186" fill="none" stroke="${acc}" stroke-width="3"/>
+    <circle cx="200" cy="200" r="112" fill="#FFFFFF"/>
+    <text font-family="IBM Plex Mono" font-weight="600" font-size="25" letter-spacing="5" fill="#FFFFFF">
+      <textPath href="#top" startOffset="50%" text-anchor="middle">QUALITY CHECKED</textPath></text>
+    <text font-family="IBM Plex Mono" font-weight="600" font-size="19" letter-spacing="4" fill="#C4CCE2">
+      <textPath href="#bot" startOffset="50%" text-anchor="middle">${solar ? "FOR SOLAR INVERTERS" : "VOLTEC APPLIANCES"}</textPath></text>
+    <circle cx="66" cy="200" r="6" fill="${acc}"/><circle cx="334" cy="200" r="6" fill="${acc}"/>
+    <circle cx="200" cy="150" r="30" fill="${solar ? "#F2B713" : "#A82C28"}"/>
+    <path d="M186 150l10 10 19-20" fill="none" stroke="${solar ? "#0D193A" : "#FFFFFF"}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="200" y="214" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="800" font-size="34" fill="#0D193A" letter-spacing="-.5">QC PASSED</text>
+    <text x="146" y="262" font-family="IBM Plex Mono" font-weight="600" font-size="17" fill="#6A7390" letter-spacing="2">DATE</text>
+    <line x1="200" y1="262" x2="262" y2="262" stroke="#9AA2B8" stroke-width="2.5"/>
+  `;
+</script>
+</body></html>

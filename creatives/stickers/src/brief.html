@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec sticker samples — printer brief</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  @page { size: 210mm 297mm; margin: 0 }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  .pg { width: 210mm; height: 297mm; padding: 16mm 16mm 14mm; box-sizing: border-box; display: flex; flex-direction: column; }
+  .hd { display: flex; align-items: center; justify-content: space-between; border-bottom: .5mm solid var(--navy); padding-bottom: 5mm; }
+  .hd img { height: 13mm; }
+  .hd .r { text-align: right; font-family: "IBM Plex Mono"; font-weight: 600; font-size: 2.8mm; letter-spacing: .12em; color: #5A6482; line-height: 1.6; }
+  h1 { font-size: 8.4mm; font-weight: 800; letter-spacing: -.02em; margin: 7mm 0 1.5mm; }
+  .lede { font-size: 3.9mm; color: #3A4466; margin: 0 0 6mm; line-height: 1.45; }
+  table { width: 100%; border-collapse: collapse; font-size: 3.3mm; }
+  th { text-align: left; font-family: "IBM Plex Mono"; font-weight: 600; font-size: 2.5mm; letter-spacing: .12em; color: #5A6482; text-transform: uppercase; padding: 0 2mm 2mm 0; border-bottom: .3mm solid #D9DDE8; }
+  td { padding: 2.6mm 2mm 2.6mm 0; border-bottom: .3mm solid #ECEEF3; vertical-align: top; line-height: 1.35; }
+  td b { font-weight: 700; }
+  td code { font-family: "IBM Plex Mono"; font-weight: 600; font-size: 2.7mm; color: var(--navy); }
+  .mat { display: inline-block; font-family: "IBM Plex Mono"; font-weight: 600; font-size: 2.4mm; letter-spacing: .08em; padding: .7mm 1.8mm; border-radius: 1mm; white-space: nowrap; }
+  .clear { background: #E6F0FF; color: #1F5FCC; } .white { background: #F1F3F8; color: #3A4466; }
+  h2 { font-size: 4.6mm; font-weight: 800; margin: 7mm 0 2.5mm; }
+  ul { margin: 0; padding-left: 5mm; font-size: 3.4mm; line-height: 1.55; color: #24305A; }
+  li b { color: var(--ink); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .sw { display: inline-block; width: 3mm; height: 3mm; border-radius: .6mm; vertical-align: -.4mm; margin-right: 1mm; }
+  .foot { margin-top: auto; padding-top: 4mm; border-top: .3mm solid #D9DDE8; display: flex; justify-content: space-between; font-size: 3.2mm; color: #3A4466; }
+  .foot b { color: var(--ink); }
+</style></head>
+<body><div class="pg">
+  <div class="hd"><img src="../../../public/assets/logo.png"><div class="r">STICKER SAMPLES<br>PRINTER BRIEF · DEC 2026</div></div>
+  <h1>Please print 2 samples of each file</h1>
+  <p class="lede">These stickers replace the screen printing on our stabilizer cabinets. Print at <b>100% size, do not scale</b>. Every PDF is the exact size in mm with 3 mm bleed where needed. Each artwork has a matching <code>_CUT</code> file showing the kiss-cut lines in magenta, in the same position.</p>
+  <table>
+    <tr><th style="width:34%">File</th><th>What it is</th><th style="width:22%">Material</th></tr>
+    <tr><td><code>01_front-A_clear.pdf</code><br><code>01_front-A_WHITE-INK.pdf</code></td><td><b>Front label, style A</b> (10 kVA) + control tags. Print <b>white ink</b> where the WHITE-INK file is black (logo + red band), then colour on top.</td><td><span class="mat clear">CLEAR VINYL</span></td></tr>
+    <tr><td><code>02_front-B.pdf</code></td><td><b>Front label, style B</b> (10 kVA, navy plate) + control tags.</td><td><span class="mat white">WHITE VINYL</span></td></tr>
+    <tr><td><code>03_white-sheet.pdf</code></td><td>Warranty seal, high-voltage badge, rating plate, terminal labels, earth, QC seal, safety label.</td><td><span class="mat white">WHITE VINYL</span></td></tr>
+    <tr><td><code>04_solar-front-A_clear.pdf</code><br><code>04_solar-front-A_WHITE-INK.pdf</code></td><td><b>Solar version</b> of style A (amber band). Same white-ink method as 01.</td><td><span class="mat clear">CLEAR VINYL</span></td></tr>
+    <tr><td><code>05_solar-front-B.pdf</code></td><td><b>Solar version</b> of style B.</td><td><span class="mat white">WHITE VINYL</span></td></tr>
+    <tr><td><code>06_cnc-badges.pdf</code><br><code>07_medical-badges.pdf</code></td><td>Optional door badges, 6 per sheet. <b>One sheet of each is enough</b> for samples.</td><td><span class="mat white">WHITE VINYL</span></td></tr>
+  </table>
+  <div class="cols">
+    <div><h2>Material &amp; finish</h2><ul>
+      <li><b>Clear sheets:</b> clear PVC/PP vinyl, white ink underbase, clear laminate.</li>
+      <li><b>White sheets:</b> white PVC vinyl, <b>matte laminate</b> (scratch + fade).</li>
+      <li>Permanent adhesive. Goes on powder-coated steel, indoors.</li>
+      <li>Kiss-cut on the <code>_CUT</code> lines. Rounded corners as drawn.</li>
+    </ul></div>
+    <div><h2>Colours to match</h2><ul>
+      <li><span class="sw" style="background:#16265F"></span><b>Navy</b> #16265F</li>
+      <li><span class="sw" style="background:#A82C28"></span><b>Red</b> #A82C28</li>
+      <li><span class="sw" style="background:#F2B713"></span><b>Amber</b> #F2B713</li>
+      <li>Files are RGB. <b>Send a photo of the proof</b> before the full run.</li>
+    </ul></div>
+  </div>
+  <h2>Please tell us</h2>
+  <ul>
+    <li>Can you print <b>white ink on clear vinyl</b>? If not, we will use style B only.</li>
+    <li>Price per set for <b>100, 500 and 1,000</b> sets (1 front sheet + 1 white sheet = 1 set).</li>
+    <li>Lead time for samples and for the full run.</li>
+  </ul>
+  <div class="foot"><span><b>Voltec Appliances</b> · Abid Market, 8/26 Temple Rd, Lahore</span><span>WhatsApp <b>0321 1644447</b> · voltecappliances.com</span></div>
+</div></body></html>

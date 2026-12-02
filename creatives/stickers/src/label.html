@@ -1,0 +1,99 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec front label</title>
+<link rel="stylesheet" href="base.css">
+<script src="common.js"></script>
+<style>
+  /* FRONT LABEL — logo → model → product name + output/phase → website band.
+     ?style=A  printed look: ink on CLEAR vinyl. Artwork 220 × 96 mm, cut 230 × 106 mm (5 mm clear edge).
+               &layer=white → white-ink underbase (logo disc + band), for the printer.
+     ?style=B  navy plate on white vinyl, 220 × 104 mm.
+     &line=servo|solar &model=1…30 [&phase=3]
+     Sizes: 5–15 kVA ×1 · 20–30 kVA ×1.2 · 1–3 kVA ×0.6
+     Warranty seal and the high-voltage badge are separate stickers (warranty.html, hv.html).      */
+  .label { color: var(--navy); }
+  .art { position: absolute; }
+  .model { position: absolute; left: 0; font-weight: 800; letter-spacing: -.035em; line-height: .8; white-space: nowrap; }
+  .sub { position: absolute; left: 0; font-weight: 700; letter-spacing: -.005em; white-space: nowrap; }
+  .specs { position: absolute; right: 0; display: flex; flex-direction: column; }
+  .spec small { display: block; font-family: "IBM Plex Mono"; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .spec b { display: block; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; line-height: 1; }
+  .foot { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: baseline; }
+  .foot .web { font-weight: 800; letter-spacing: -.005em; }
+  .foot .mk { font-family: "IBM Plex Mono"; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .band { position: absolute; display: flex; align-items: center; justify-content: center; gap: 3mm; font-weight: 800; white-space: nowrap; }
+  .line-servo .band { background: var(--red); color: #fff; letter-spacing: .01em; }
+  .line-solar .band { background: var(--amber); color: var(--navy-deep); letter-spacing: .05em; text-transform: uppercase; }
+
+  /* ---------- A · printed (ink on clear) ---------- */
+  .s-A .art { left: 5mm; top: 5mm; width: 220mm; height: 96mm; }
+  .s-A .model { top: 27.5mm; font-size: 27.5mm; color: var(--navy-deep); }
+  .s-A .sub { top: 52.5mm; font-size: 6.2mm; color: #24305A; }
+  .s-A .specs { top: 27mm; width: 50mm; gap: 4.6mm; }
+  .s-A .spec small { font-size: 2.9mm; color: #4A5476; }
+  .s-A .spec b { font-size: 8.6mm; margin-top: 1.6mm; color: var(--navy-deep); }
+  .s-A .foot { top: 66mm; height: 8mm; }
+  .s-A .foot .web { font-size: 5.6mm; color: var(--navy-deep); }
+  .s-A .foot .mk { font-size: 2.7mm; color: #4A5476; }
+  .s-A .band { left: 0; right: 0; bottom: 0; height: 15mm; border-radius: 2.6mm; }
+  .line-servo.s-A .band { font-size: 7.4mm; }
+  .line-solar.s-A .band { font-size: 6.6mm; }
+
+  /* ---------- B · navy plate ---------- */
+  .s-B .label { color: #fff; border-radius: 4.5mm; background: linear-gradient(165deg, #1B2D6B 0%, var(--navy) 45%, var(--navy-deep) 100%); }
+  .s-B.mode-print .page { background: linear-gradient(165deg, #1B2D6B 0%, var(--navy) 45%, var(--navy-deep) 100%); }
+  .s-B.mode-print .label { border-radius: 0; }
+  .s-B .art { left: 12mm; top: 8mm; right: 12mm; height: 77mm; }
+  .s-B .model { top: 25.5mm; font-size: 24mm; }
+  .s-B .sub { top: 47.5mm; font-size: 5.6mm; color: var(--mist); }
+  .s-B .specs { top: 25mm; width: 46mm; gap: 4mm; }
+  .s-B .spec small { font-size: 2.6mm; color: var(--mist); }
+  .s-B .spec b { font-size: 7.8mm; margin-top: 1.4mm; }
+  .s-B .foot { top: 61mm; height: 8mm; }
+  .s-B .foot .web { font-size: 5.2mm; }
+  .s-B .foot .mk { font-size: 2.4mm; color: var(--mist); }
+  .s-B .band { left: 0; right: 0; bottom: 0; height: 17mm; }
+  .s-B.mode-print .band { left: -3mm; right: -3mm; bottom: -3mm; height: 20mm; padding-bottom: 3mm; }
+  .line-servo.s-B .band { font-size: 7.4mm; }
+  .line-solar.s-B .band { font-size: 6.6mm; }
+  .line-servo .foot .web { display: none; }   /* servo: the website IS the band */
+
+  /* white-ink underbase: logo disc + band (choked 0.2 mm) */
+  .layer-white .label * { visibility: hidden; }
+  .wl-shape { position: absolute; background: #000; }
+</style></head>
+<body><div class="page"><div class="label"><div class="art"></div></div></div>
+<script>
+  const style = (Q.get("style") || "A").toUpperCase();
+  document.documentElement.classList.add("s-" + style);
+  const big = +M.kva >= 20, compact = M.size === "compact";
+  const scale = compact ? 0.6 : big ? 1.2 : 1;
+  if (style === "A") setupPage(230, 106, { scale }); else setupPage(220, 104, { scale });
+  const solar = LINE === "solar", three = Q.get("phase") === "3" || M.phase === "three", A = style === "A";
+  const web = "www.voltecappliances.com";
+  const band = solar ? icon("sun", "6.4mm", 2.4) + "Specially designed for solar inverters"
+                     : icon("globe", "6.6mm", 2) + web;
+  document.querySelector(".art").innerHTML =
+    `${lockup(A ? 22 : 19, A ? "dark" : "light")}
+     <div class="model">${M.code}</div>
+     <div class="sub">Servo Motor Stabilizer</div>
+     <div class="specs"><div class="spec"><small>Output</small><b>220V ±3%</b></div><div class="spec"><small>Phase</small><b>${three ? "3-Phase" : "Single"}</b></div></div>
+     <div class="foot"><span class="web">${web}</span><span class="mk">Manufacturer &amp; Importer · Since 1995</span></div>
+     ${A ? `<div class="band">${band}</div>` : ""}`;
+  if (!A) document.querySelector(".label").insertAdjacentHTML("beforeend", `<div class="band">${band}</div>`);
+
+  // longer codes (SVC-100KVA) shrink to keep a clear gap before the output/phase column
+  document.fonts.ready.then(() => {
+    const mo = document.querySelector(".model"), sp = document.querySelector(".specs");
+    const room = sp.offsetLeft - mo.offsetLeft - 30; // ≈ 8 mm gap
+    if (mo.offsetWidth > room) mo.style.fontSize = (parseFloat(getComputedStyle(mo).fontSize) * room / mo.offsetWidth) + "px";
+  });
+  if (Q.get("layer") === "white") document.fonts.ready.then(() => {
+    document.documentElement.classList.add("layer-white");
+    const k = 25.4 / 96, c = .2, page = document.querySelector(".page");
+    const shape = (el, round) => { const r = el.getBoundingClientRect();
+      page.insertAdjacentHTML("beforeend", `<div class="wl-shape" style="left:${r.left * k + c}mm;top:${r.top * k + c}mm;width:${r.width * k - 2 * c}mm;height:${r.height * k - 2 * c}mm;border-radius:${round ? "50%" : (2.4 * scale) + "mm"}"></div>`); };
+    shape(document.querySelector(".badge"), true);
+    shape(document.querySelector(".band"), false);
+  });
+</script>
+</body></html>

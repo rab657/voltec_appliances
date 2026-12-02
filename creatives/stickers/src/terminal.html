@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec terminal label</title>
+<link rel="stylesheet" href="base.css">
+<script src="common.js"></script>
+<style>
+  /* TERMINAL STRIPS — sit directly above the terminal block, one cell per screw.
+     Colour-coded to Pakistani wiring: L/L1 red · L2 yellow · L3 blue · N black · Earth green.
+     ?set=1p        → INPUT L N | OUTPUT N L   (single phase, 4-way block)
+     ?set=3p-in     → INPUT L1 L2 L3 N
+     ?set=3p-in-n   → INPUT N L1 L2 L3
+     ?set=3p-out    → OUTPUT N L1 L2 L3
+     ?set=earth     → earth cell
+     &pitch=24      → cell width in mm = terminal screw spacing (measure the block!)          */
+  .label { background: #fff; color: var(--ink); border-radius: 2mm; display: flex; gap: 1.2mm; padding: 1.2mm; }
+  .mode-preview .label { box-shadow: inset 0 0 0 .25mm #D9DDE8; }
+  .mode-print .page { background: #fff; }
+  .mode-print .label { border-radius: 0; }
+  .grp { display: flex; flex-direction: column; gap: 1.2mm; }
+  .grp .h { height: 8mm; border-radius: 1.2mm; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 2.4mm; }
+  .grp.out .h { background: var(--strip); color: var(--strip-ink); }
+  .grp .h b { font-size: 3.4mm; font-weight: 800; letter-spacing: .14em; }
+  .grp .h small { font-family: "IBM Plex Mono"; font-weight: 600; font-size: 1.75mm; letter-spacing: .12em; opacity: .85; }
+  .cells { display: flex; gap: 1.2mm; }
+  .cell { border-radius: 1.2mm; background: #F1F3F8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm; }
+  .chip { width: 9mm; height: 9mm; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 3.6mm; letter-spacing: -.02em; }
+  .cell small { font-family: "IBM Plex Mono"; font-weight: 600; font-size: 1.6mm; letter-spacing: .12em; color: #5A6482; }
+  .c-L1, .c-L { background: #C8291F; color: #fff; }
+  .c-L2 { background: #F2B713; color: var(--ink); }
+  .c-L3 { background: #1F5FCC; color: #fff; }
+  .c-N { background: #14161C; color: #fff; }
+  .c-E { background: #1C8A45; color: #fff; }
+</style></head>
+<body><div class="page"><div class="label"></div></div>
+<script>
+  const set = Q.get("set") || "1p", P = +(Q.get("pitch") || 24), solar = LINE === "solar";
+  const CAP = { L: "LIVE", N: "NEUTRAL", L1: "R", L2: "Y", L3: "B", E: "EARTH" };
+  const cellH = 13.4;
+  const cell = (t) => `<div class="cell" style="width:${P - 1.2}mm;height:${cellH}mm"><div class="chip c-${t}">${t === "E" ? '<svg viewBox="0 0 24 24" style="width:5.4mm;height:5.4mm" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8M5 11h14M7.5 15h9M10 19h4"/></svg>' : t}</div><small>${CAP[t]}</small></div>`;
+  const grp = (cls, title, note, list) => `<div class="grp ${cls}"><div class="h"><b>${title}</b><small>${note}</small></div><div class="cells">${list.map(cell).join("")}</div></div>`;
+  const fromGrid = "FROM GRID", toLoad = solar ? "TO INVERTER" : "TO LOAD";
+  let html = "", n = 0;
+  if (set === "1p") { html = grp("in", "INPUT", fromGrid, ["L", "N"]) + grp("out", "OUTPUT", toLoad, ["N", "L"]); n = 4; }
+  if (set === "3p-in") { html = grp("in", "INPUT", fromGrid, ["L1", "L2", "L3", "N"]); n = 4; }
+  if (set === "3p-in-n") { html = grp("in", "INPUT", fromGrid, ["N", "L1", "L2", "L3"]); n = 4; }
+  if (set === "3p-out") { html = grp("out", "OUTPUT", toLoad, ["N", "L1", "L2", "L3"]); n = 4; }
+  if (set === "earth") { html = `<div class="grp"><div class="cells">${cell("E")}</div></div>`; n = 1; }
+  const groups = set === "1p" ? 2 : 1;
+  const H = set === "earth" ? cellH + 2.4 : cellH + 8 + 1.2 + 2.4;
+  setupPage(+(n * P + 1.2).toFixed(1), +H.toFixed(1));
+  document.querySelector(".label").innerHTML = html;
+</script>
+</body></html>

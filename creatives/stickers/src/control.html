@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec control label</title>
+<link rel="stylesheet" href="base.css">
+<script src="common.js"></script>
+<style>
+  /* CONTROL LABELS — ?style=A ink on clear vinyl · ?style=B navy tag. One look for every switch, meter and lamp.
+     ?k=input|output|breaker|bypass|avr|regulator|power|mode  (mode = AVR ◂ ▸ BYPASS selector) */
+  .label { background: var(--navy); color: #fff; border-radius: 1.6mm; display: flex; align-items: center; justify-content: center; gap: 1.8mm;
+           font-weight: 700; font-size: 3.7mm; letter-spacing: .14em; white-space: nowrap; }
+  .mode-print .page { background: var(--navy); }
+  .mode-print .label { border-radius: 0; }
+  .label i { width: 1.6mm; height: 1.6mm; border-radius: 50%; background: var(--accent); display: block; flex: none; }
+  .line-servo .label i { background: #F2675A; }
+  .sel { justify-content: space-between; padding: 0 3mm; }
+  .sel .ico { opacity: .9; }
+  /* style A: ink only, for clear vinyl — matches the printed front label */
+  .st-A .label { background: transparent; color: var(--navy); font-size: 3.9mm; }
+  .st-A.mode-print .page { background: transparent; }
+  .st-A .label i { background: var(--red) !important; }
+  .st-A.line-solar .label i { background: #D29A00 !important; }
+  .st-A .sel small { color: #4A5476; }
+  .sel small { font-family: "IBM Plex Mono"; font-weight: 600; font-size: 2.3mm; letter-spacing: .16em; color: var(--mist); }
+</style></head>
+<body><div class="page"><div class="label"></div></div>
+<script>
+  const K = {
+    input: ["INPUT VOLTAGE", 56], output: ["OUTPUT VOLTAGE", 60], breaker: ["MAIN BREAKER", 52],
+    bypass: ["BYPASS", 33], avr: ["AVR", 22], regulator: ["REGULATOR", 41], power: ["POWER", 30],
+  };
+  const k = Q.get("k") || "input", lab = document.querySelector(".label");
+  document.documentElement.classList.add("st-" + (Q.get("style") || "B").toUpperCase());
+  if (k === "mode") {
+    setupPage(66, 10);
+    lab.classList.add("sel");
+    lab.innerHTML = `<span style="display:flex;align-items:center;gap:1.2mm"><svg class="ico" viewBox="0 0 24 24" style="width:3.6mm;height:3.6mm" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>AVR</span><small>MODE</small><span style="display:flex;align-items:center;gap:1.2mm">BYPASS<svg class="ico" viewBox="0 0 24 24" style="width:3.6mm;height:3.6mm" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>`;
+  } else {
+    const [txt, w] = K[k];
+    setupPage(w, 9);
+    lab.innerHTML = `<i></i>${txt}`;
+  }
+</script>
+</body></html>

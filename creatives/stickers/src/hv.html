@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec door badge</title>
+<link rel="stylesheet" href="base.css">
+<script src="common.js"></script>
+<style>
+  /* DOOR BADGES — 130 × 52 mm, white vinyl, website band at the bottom.
+     ?kind=hv&line=servo|solar   Works on high voltage · Protects from surges   (red / amber, every unit)
+     ?kind=cnc                    For CNC machines                               (tech blue, CNC orders only)
+     ?kind=med                    For sensitive medical equipment                (green, medical orders only) */
+  .label { color: #fff; border-radius: 4.5mm; background: linear-gradient(160deg, #1B2D6B, var(--navy-deep)); }
+  .mode-print .page { background: linear-gradient(160deg, #1B2D6B, var(--navy-deep)); }
+  .mode-print .label { border-radius: 0; }
+  :root { --hv: var(--red); --hv-ink: #fff; --hv-t: #F2675A; }
+  .line-solar { --hv: var(--amber); --hv-ink: var(--navy-deep); --hv-t: var(--amber); }
+  .k-cnc { --hv: #2E7DEE; --hv-ink: #fff; --hv-t: #7FB2FF; }
+  .k-med { --hv: #1FA855; --hv-ink: #fff; --hv-t: #6FE0A0; }
+  .top { position: absolute; left: 5mm; right: 5mm; top: 0; height: 41mm; display: flex; align-items: center; gap: 5mm; }
+  .ic { flex: none; width: 29mm; height: 29mm; border-radius: 50%; display: grid; place-items: center; background: var(--hv); }
+  .ic svg { width: 18.5mm; height: 18.5mm; color: var(--hv-ink); }
+  .t { min-width: 0; }
+  .t .eb { display: block; font-family: "IBM Plex Mono"; font-weight: 600; font-size: 3mm; letter-spacing: .18em; color: var(--hv-t); margin-bottom: 1.6mm; }
+  .t b { display: block; font-size: 7.4mm; font-weight: 800; letter-spacing: -.02em; line-height: 1.08; white-space: nowrap; }
+  .t b.accent { color: var(--hv-t); }
+  .t small { display: block; margin-top: 2.2mm; font-size: 3.3mm; font-weight: 600; color: var(--mist); white-space: nowrap; }
+  .web { position: absolute; left: 0; right: 0; bottom: 0; height: 11mm; background: var(--hv); color: var(--hv-ink);
+         display: flex; align-items: center; justify-content: center; gap: 2.2mm; font-size: 5mm; font-weight: 800; letter-spacing: .01em; }
+  .mode-print .web { left: -3mm; right: -3mm; bottom: -3mm; height: 14mm; padding-bottom: 3mm; }
+</style></head>
+<body><div class="page"><div class="label">
+  <div class="top"><div class="ic"></div><div class="t"></div></div>
+  <div class="web"></div>
+</div></div>
+<script>
+  setupPage(130, 52);
+  const kind = Q.get("kind") || "hv";
+  document.documentElement.classList.add("k-" + kind);
+  // gear for CNC: generated so the teeth are even
+  const gear = (() => { const n = 8, p = [], P = (r, a) => `${(12 + r * Math.cos(a)).toFixed(2)},${(12 + r * Math.sin(a)).toFixed(2)}`;
+    for (let k = 0; k < n; k++) { const t = k * 2 * Math.PI / n; p.push(P(7.4, t - .27), P(9.8, t - .15), P(9.8, t + .15), P(7.4, t + .27)); } return p.join(" "); })();
+  const ICONS = {
+    hv: '<path d="M12 2.6 19.6 5.8v5.6c0 4.7-3.2 8.4-7.6 9.9-4.4-1.5-7.6-5.2-7.6-9.9V5.8z"/><path d="M13.1 6.6 9.2 12.6h3.4l-.9 4.6 4.1-6.2h-3.4z" fill="currentColor"/>',
+    cnc: `<polygon points="${gear}"/><circle cx="12" cy="12" r="3.2"/>`,
+    med: '<path d="M12 20.4s-7.6-4.6-7.6-10.2A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.6 2.6c0 5.6-7.6 10.2-7.6 10.2z"/><path d="M6.4 12.6h3.1l1.4-2.6 2.2 4.6 1.4-2.8h3.1" stroke-width="1.6"/>',
+  };
+  const TEXT = {
+    hv: '<b>Works on high voltage</b><b class="accent">Protects from surges</b><small>High voltage par bhi chalay · surge se bachaye</small>',
+    cnc: '<span class="eb">SPECIALLY FOR</span><b style="font-size:9.6mm">CNC Machines</b><small>Steady 220V ±3% · voltage high ya low, machine chalay 24/7</small>',
+    med: '<span class="eb">SPECIALLY FOR</span><b>Sensitive Medical</b><b>Equipment</b><small>Steady 220V ±3% · lab, clinic &amp; laser machines</small>',
+  };
+  document.querySelector(".ic").innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${ICONS[kind]}</svg>`;
+  document.querySelector(".t").innerHTML = TEXT[kind];
+  fill(".web", icon("globe", "4.8mm", 2.2) + "www.voltecappliances.com");
+  // keep every line inside the badge whatever the font metrics
+  document.fonts.ready.then(() => {
+    const t = document.querySelector(".t"), top = document.querySelector(".top"), ic = document.querySelector(".ic");
+    const room = top.clientWidth - ic.offsetWidth - 19;
+    t.querySelectorAll("b, small").forEach((el) => { const w = el.scrollWidth; if (w > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / w) + "px"; });
+  });
+</script>
+</body></html>

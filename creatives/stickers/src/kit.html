@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec kit sheet</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* KIT SHEETS — what ONE unit needs, ganged on one kiss-cut sheet (A4 landscape, A3 if it doesn't fit).
+     ?sheet=front&style=A|B   front label + control tags   (A → clear vinyl, B → white vinyl)
+     ?sheet=inside            rating plate, terminal strips, earth, QC seal, warning
+     &line=servo|solar &model=10 [&phase=3] [&input=100–280V]
+     &cut=1    → cut lines only (magenta), same positions — for the die / plotter
+     &layer=white → white-ink underbase for the clear sheet (logo discs only)                       */
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  .sheet { position: relative; }
+  iframe { position: absolute; border: 0; overflow: hidden; background: transparent; }
+  .cut { position: absolute; border: .2mm solid #E6007E; box-sizing: border-box; }
+  .cutonly iframe, .cutonly .meta { display: none; }
+  .meta { position: absolute; font: 600 2.4mm "IBM Plex Mono"; letter-spacing: .12em; color: #8A93AD; text-transform: uppercase; }
+  .white .meta { display: none; }
+</style></head>
+<body><div class="sheet" id="s"></div>
+<script>
+  const Q = new URLSearchParams(location.search);
+  const sheet = Q.get("sheet") || "front", style = (Q.get("style") || "A").toUpperCase();
+  const line = Q.get("line") || "servo", m = Q.get("model") || "10", three = Q.get("phase") === "3";
+  const input = Q.get("input"), cut = Q.get("cut") === "1", white = Q.get("layer") === "white";
+  if (cut) document.documentElement.classList.add("cutonly");
+  if (white) document.documentElement.classList.add("white");
+  const compact = m === "1" || m === "3", big = +m >= 20, sc = compact ? .6 : big ? 1.2 : 1;
+  const base = `line=${line}&model=${m}${three ? "&phase=3" : ""}`;
+  const items = []; // [page, query, w, h, radius|"round", whiteLayer?]
+  if (sheet === "extra") {
+    const kind = Q.get("kind") || "cnc";
+    for (let i = 0; i < 6; i++) items.push(["hv.html", `kind=${kind}`, 130, 52, 4.5]);
+  } else if (sheet === "front") {
+    const [fw, fh] = style === "A" ? [230, 106] : [220, 104];
+    items.push(["label.html", `${base}&style=${style}${input ? "&input=" + encodeURIComponent(input) : ""}`, +(fw * sc).toFixed(1), +(fh * sc).toFixed(1), 4 * sc, true]);
+    const tags = [["input", 56, 9], ["output", 60, 9]];
+    if (!compact) tags.push(["breaker", 52, 9], ["mode", 66, 10]);
+    for (const [k, w, h] of tags) items.push(["control.html", `line=${line}&k=${k}&style=${style}`, w, h, 1.6]);
+  } else {
+    items.push(["warranty.html", `line=${line}`, 50, 50, "round"], ["hv.html", `line=${line}`, 130, 52, 4.5],
+               ["plate.html", base, 100, 70, 3], ["small.html", "line=servo&item=warning", 70, 42, 3], ["seal.html", `line=${line}`, 40, 40, "round"]);
+    if (!compact) {
+      if (three) items.push(["terminal.html", "line=servo&set=3p-in", 97.2, 25, 2], ["terminal.html", "line=servo&set=3p-out", 97.2, 25, 2]);
+      else items.push(["terminal.html", `line=${line}&set=1p`, 97.2, 25, 2]);
+      items.push(["terminal.html", "line=servo&set=earth", 25.2, 15.8, 2]);
+    }
+  }
+  // shelf packing, tallest first: 8 mm margins, 6 mm gaps between pieces
+  const pack = (W) => { const out = [], shelves = [];
+    for (const it of [...items].sort((a, b) => b[3] - a[3])) {
+      let s = shelves.find((s) => s.x + it[2] <= W && it[3] <= s.h);
+      if (!s) { const y = shelves.length ? shelves.at(-1).y + shelves.at(-1).h + 6 : 0; s = { x: 0, y, h: it[3] }; shelves.push(s); }
+      out.push({ it, x: s.x, y: s.y }); s.x += it[2] + 6; }
+    const H = shelves.at(-1).y + shelves.at(-1).h; return { out, H }; };
+  const MG = 8;
+  let page = [297, 210], P = pack(page[0] - 2 * MG);
+  if (P.H > page[1] - 2 * MG - 6) { page = [420, 297]; P = pack(page[0] - 2 * MG); }
+  const st = document.createElement("style");
+  st.textContent = `@page{size:${page[0]}mm ${page[1]}mm;margin:0} html,body,.sheet{width:${page[0]}mm;height:${page[1]}mm}`;
+  document.head.appendChild(st);
+  document.getElementById("s").innerHTML = P.out.map(({ it: [p, q, w, h, r, wl], x, y }) => {
+    const X = MG + x, Y = MG + y;
+    if (white && !wl) return "";
+    return `<iframe src="${p}?${q}&mode=preview${white ? "&layer=white" : ""}" scrolling="no" style="left:${X}mm;top:${Y}mm;width:${w}mm;height:${h}mm"></iframe>` +
+      (cut ? `<div class="cut" style="left:${X}mm;top:${Y}mm;width:${w}mm;height:${h}mm;border-radius:${r === "round" ? "50%" : r + "mm"}"></div>` : "");
+  }).join("") + `<div class="meta" style="left:${MG}mm;bottom:4mm">${sheet === "extra" ? `Voltec · ${Q.get("kind") === "med" ? "Sensitive medical equipment" : "CNC machines"} badge × 6 · white vinyl · only for units sold to these customers` : `Voltec · ${line} · SVC-${m}KVA${three ? " 3-phase" : ""} · ${sheet === "front" ? "front sheet " + style + (style === "A" ? " · clear vinyl" : " · white vinyl") : "white sheet · door badges + inside · white vinyl"} · one sheet per unit`}</div>`;
+</script>
+</body></html>

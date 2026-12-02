@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Voltec rating plate</title>
+<link rel="stylesheet" href="base.css">
+<script src="common.js"></script>
+<style>
+  /* Rating plate — 100 × 70 mm, side or back of the cabinet. White (or silver) polyester. */
+  .label { background: #fff; color: var(--ink); border-radius: 3mm; }
+  .mode-print .page { background: #fff; }
+  .mode-print .label { border-radius: 0; }
+  .mode-preview .label { box-shadow: inset 0 0 0 .25mm #D9DDE8; }
+
+  .head { position: absolute; left: 0; right: 0; top: 0; height: 15mm; background: var(--navy); color: #fff;
+          display: flex; align-items: center; justify-content: space-between; padding: 0 5mm; }
+  .mode-print .head { left: -3mm; right: -3mm; top: -3mm; height: 18mm; padding: 3mm 8mm 0; }
+  .head .r { text-align: right; line-height: 1; }
+  .head .r small { display: block; font-size: 1.75mm; letter-spacing: .16em; color: var(--accent); }
+  .head .r b { display: block; font-size: 4.3mm; font-weight: 800; letter-spacing: -.01em; margin-top: 1.1mm; }
+  .bar { position: absolute; left: 0; right: 0; top: 15mm; height: .8mm; background: var(--accent); }
+  .mode-print .bar { left: -3mm; right: -3mm; }
+
+  .grid { position: absolute; left: 5mm; right: 5mm; top: 18.6mm; display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; }
+  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 2mm; height: 5.9mm;
+         border-bottom: .2mm solid #E3E6EE; padding-bottom: .9mm; }
+  .row small { font-size: 1.65mm; letter-spacing: .13em; color: #6A7390; white-space: nowrap; }
+  .row b { font-size: 2.55mm; font-weight: 700; white-space: nowrap; letter-spacing: -.005em; }
+  .write { display: inline-block; width: 7.5mm; border-bottom: .25mm solid #9AA2B8; height: 2.6mm; vertical-align: bottom; }
+  .write.wide { width: 24mm; }
+  .box { display: inline-block; width: 2.3mm; height: 2.3mm; border: .25mm solid var(--ink); border-radius: .4mm; margin: 0 .8mm 0 1.6mm; vertical-align: -.2mm; }
+
+  .warn { position: absolute; left: 5mm; right: 5mm; top: 50.6mm; display: flex; align-items: center; gap: 2.2mm;
+          font-size: 1.85mm; line-height: 1.3; font-weight: 600; color: var(--ink); }
+  .tri { flex: none; width: 5.6mm; height: 5mm; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 11mm; background: #F1F3F8; padding: 2mm 5mm 0;
+          display: grid; grid-template-columns: 1fr auto; row-gap: .9mm; align-content: start; font-size: 1.85mm; color: #3A4466; }
+  .mode-print .foot { left: -3mm; right: -3mm; bottom: -3mm; height: 14mm; padding: 2mm 8mm 3mm; }
+  .foot b { color: var(--ink); font-weight: 800; }
+  .foot .rt { text-align: right; font-weight: 700; color: var(--ink); }
+</style></head>
+<body><div class="page"><div class="label">
+  <div class="head"><div class="lk"></div><div class="r"><small class="mono eb"></small><b class="code"></b></div></div>
+  <div class="bar"></div>
+  <div class="grid"></div>
+  <div class="warn">
+    <svg class="tri" viewBox="0 0 28 25"><path d="M14 1.5 26.6 23.5H1.4z" fill="#F2B713" stroke="#0D193A" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.2 7.6 10.4 15.6h3.9l-.9 5.4 4.9-8.2h-3.9z" fill="#0D193A"/></svg>
+    <div><b>High voltage inside.</b> Switch off mains before opening. Install in a dry, ventilated place — keep vents clear.</div>
+  </div>
+  <div class="foot">
+    <div><b>Voltec Appliances</b> · Manufacturer &amp; Importer · Since 1995</div><div class="rt web"></div>
+    <div class="addr"></div><div class="rt wa"></div>
+  </div>
+</div></div>
+<script>
+  setupPage(100, 70);
+  const solar = LINE === "solar";
+  fill(".lk", lockup(9, "light"));
+  fill(".eb", solar ? "For solar inverters" : "Servo motor stabilizer");
+  fill(".code", M.code);
+  const phase = M.phase === "three" || Q.get("phase") === "3" ? "3-phase" : M.phase === "single" ? "Single phase"
+    : `<span class="box"></span>Single<span class="box"></span>3-phase`;
+  const W = '<span class="write"></span>';
+  const rows = [
+    ["Capacity", `${M.kva} kVA`],
+    ["Efficiency", "> 96%"],
+    ["Phase", phase],
+    ["Frequency", "50 Hz"],
+    ["Input", `${W} V – ${W} V`],
+    ["Warranty", "1 year"],
+    ["Output", "220V ±3%"],
+    ["Serial no.", '<span class="write wide"></span>'],
+    ["Type", "Servo motor"],
+    ["QC date", `${W} / ${W}`],
+  ];
+  fill(".grid", rows.map(([k, v]) => `<div class="row"><small class="mono">${k}</small><b>${v}</b></div>`).join(""));
+  fill(".addr", CONTACT.address);
+  fill(".web", CONTACT.web);
+  fill(".wa", "WhatsApp " + CONTACT.waIntl);
+</script>
+</body></html>
