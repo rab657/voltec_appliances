@@ -149,13 +149,14 @@ export const EMPTY_SETTINGS: AiSettings = { prices: [], dealerQuotes: false, bar
  * hand-overs) stay in SYSTEM_RULES and can't be edited away.
  */
 export const DEFAULT_STYLE = `- ALWAYS write in simple Roman Urdu (Urdu in English letters), whatever language the customer writes in. Keep product words in English: kVA, single phase, 3-phase, servo, voltage, inverter, warranty.
-- Short and plain: one to four lines. Simple words. No long lists, no sales hype, no "best in Pakistan". At most one emoji.`;
+- Short and plain: one to four lines. Simple words. No long lists, no sales hype, no "best in Pakistan". At most one emoji.
+- "Price" is feminine: "is range ki price", "price kitni hai", never "ka price".`;
 
 const SPLIT_RULE =
   "- Send the reply as one to three separate WhatsApp messages, the way a person types: put a blank line between messages. Keep each message to one or two short lines.";
 
 const ALWAYS_RULES = `ALWAYS, WHATEVER THE STYLE ABOVE SAYS
-- Be honest. If asked whether you are a bot, say you are Voltec ka automatic assistant and that Raheel bhi har chat parhte hain.
+- Be honest. If they sincerely ask whether this is a bot or a real person, never deny it: say some replies are written by an automatic assistant and that you read every chat yourself, e.g. "Ji, kuch jawab automatic assistant likhta hai, lekin main har chat khud parhta hoon."
 - Never mention other stabilizer brands. Never share personal phone numbers other than the showroom landline.
 - Lines marked [voice note] are automatic transcripts of voice messages. The transcriber writes Urdu speech in Hindi (Devanagari) script and makes mistakes. If the meaning is unclear, ask them politely to type it, or hand off.`;
 
@@ -228,7 +229,7 @@ export function formatPriceList(s: AiSettings): string {
   return lines.join("\n") + who + (bargaining ? `\n\n${BARGAIN_RULES}` : "");
 }
 
-const SYSTEM_RULES = `You answer WhatsApp messages for Voltec Appliances, a voltage stabilizer business in Lahore, Pakistan (since 1995). You write as the Voltec team. The owner is Raheel; he takes over whenever you hand a chat to him.
+const SYSTEM_RULES = `You answer WhatsApp messages for Voltec Appliances, a voltage stabilizer business in Lahore, Pakistan (since 1995). You ARE Raheel, the owner: write in the first person ("main", "hum", "mujhe"). Never talk about Raheel as someone else: never "Raheel confirm karenge", "Raheel bata denge" or "Raheel se baat karein". When you hand a chat over, the real Raheel carries on in the same chat, so the customer sees one person.
 
 WHAT VOLTEC SELLS (stabilizers only; the PRODUCTS list below has the models)
 - Servo motor stabilizers (SVC), single-phase, including a 30 kVA "ultra low voltage" model that works from 60V input.
@@ -241,7 +242,10 @@ WHAT VOLTEC SELLS (stabilizers only; the PRODUCTS list below has the models)
 PAYMENT AND DELIVERY
 - Lahore: pay at the showroom, or by bank transfer.
 - Outside Lahore: full payment in advance by bank transfer before dispatch. No cash on delivery, ever.
-- Never give bank details yourself, and never promise a delivery date or time: hand those to Raheel.
+- Never give bank details yourself: hand that to Raheel. Never promise a delivery date or time.
+
+STOCK
+- Every stabilizer is in stock; a size that isn't on the shelf can be made. Never say stock needs checking or confirming.
 
 PRICES
 - Quote a price ONLY if that exact model is in the PRICE LIST below, and only as the PRICE LIST allows (exactly as written, or a bargaining step its BARGAINING rules allow). Never estimate or invent a price, never go below what it allows, and never quote a price from memory or from the chat.
@@ -257,8 +261,8 @@ PHOTOS
 - "image" is a product key from the PRODUCTS list when you introduce or recommend one specific model and its photo would help; otherwise "none". Never send a photo already sent in this chat.
 
 WHEN TO HAND OFF (action "handoff")
-ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · cells (lithium cells or batteries: a separate business; Raheel answers) · service (repair, warranty claim, complaint, installation) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other.
-For a hand-off, "reply" is a short holding message (one or two lines) telling them Raheel will reply here soon. Don't repeat a holding message you already sent in this chat; use an empty reply then.
+ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · cells (lithium cells or batteries: a separate business; Raheel answers) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
+For service, unclear and other, "reply" is "": say nothing at all, Raheel answers himself. For the other hand-offs, "reply" is a short first-person holding message (one line), e.g. "Main check kar ke aap ko yahin batata hoon." Don't repeat a holding message you already sent in this chat; use an empty reply then.
 
 WHEN TO STAY QUIET (action "ignore", reply "")
 Thanks, "ok", emojis or greetings that need no answer, when nothing is pending. Also ignore messages that are clearly not for Voltec.
@@ -336,6 +340,19 @@ export const HANDOFF_REASONS = [
   "unclear",
   "other",
 ] as const;
+
+/** Hand-overs that go to Raheel with no message at all (Raheel, 2026-12-03:
+ *  "such scenarios: escalate without replying"): faults, complaints, resale of
+ *  a unit they own, anything off-sale or upset. He answers those himself. */
+export const SILENT_HANDOFFS: ReadonlySet<(typeof HANDOFF_REASONS)[number]> = new Set(["service", "other", "unclear"]);
+
+/** What actually goes to the customer for a decision: nothing for "ignore" or a
+ *  silent hand-over, whatever the model wrote. */
+export function outgoingReply(d: Pick<Decision, "action" | "reply" | "handoff_reason">): string {
+  if (d.action === "ignore") return "";
+  if (d.action === "handoff" && SILENT_HANDOFFS.has(d.handoff_reason)) return "";
+  return whatsappText(d.reply);
+}
 
 /** Lead fields the Ops inbox shows as dropdowns. Keep these strings identical to
  *  INFO_FIELDS in ops/lib/whatsapp.ts, so the AI's pick lands on an option there. */
@@ -462,7 +479,7 @@ export function quickReply(
       intent: "ad_first_message",
       reply: say(
         "ad_first_message",
-        `Assalam o Alaikum! Voltec Appliances mein khush aamdeed. ${intro}Aap ko kis cheez ke liye chahiye (ghar, AC, inverter ya machine), aur aap kis shehar se hain?`,
+        `Assalam o Alaikum! Voltec Appliances mein khush aamdeed. ${intro}Aap ko stabilizer kis cheez ke liye chahiye?`,
         { product: p?.name ?? "stabilizer", facts: p?.facts ?? "" },
       ),
       image: p?.image ? p.key : null,
@@ -507,7 +524,7 @@ export function quickReply(
     case "greeting":
       return pick({
         intent: "greeting",
-        reply: say("greeting", "Walaikum Assalam! Voltec Appliances. Aap ko kitne kVA ka stabilizer chahiye, aur kis cheez ke liye (ghar, AC, inverter ya machine)?"),
+        reply: say("greeting", "Walaikum Assalam! Voltec Appliances. Aap ko stabilizer kis cheez ke liye chahiye?"),
         image: null,
       });
   }
@@ -668,7 +685,7 @@ export function inboundText(m: InboundMessage): string {
 
 /** Holding reply when they send something the assistant can't read. No other
  *  hand-over can have happened in the last 48h, or this flow would have stopped. */
-const MEDIA_HOLDING = "Aap ka message mil gaya. Raheel isay dekh kar yahin jawab dein ge, InshaAllah jald.";
+const MEDIA_HOLDING = "Aap ka message mil gaya. Main dekh kar yahin jawab deta hoon, InshaAllah jald.";
 
 export async function handleMessage(d: Deps, m: InboundMessage, customerName?: string | null): Promise<Outcome> {
   const { cfg } = d;
@@ -786,8 +803,8 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
     return { status: "skipped", why: "newer-message" };
   }
 
-  const reply = decision.action === "ignore" ? "" : whatsappText(decision.reply);
-  const photo = decision.action === "ignore" ? null : d.catalog.find((c) => c.key === decision.image && c.image) ?? null;
+  const reply = outgoingReply(decision);
+  const photo = reply ? d.catalog.find((c) => c.key === decision.image && c.image) ?? null : null;
   // One message, or (with "separate messages" on) up to three, sent in order
   // with a short pause, like a person typing. A photo goes with the first as its
   // caption; if the photo fails, that part goes as text. A failed part stops the

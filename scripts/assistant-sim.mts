@@ -22,6 +22,7 @@ import {
   readConfig,
   transcript,
   formatPriceList,
+  outgoingReply,
   quickReply,
   systemPrompt,
   splitReply,
@@ -199,6 +200,21 @@ test("hand-over: holding message once, then out until Raheel hands it back", asy
   assert.deepEqual(await handleMessage(h.deps, h.inbound(ALI, "10 kva?")), { status: "skipped", why: "human-handling" });
   h.chat.handler = "ai"; // Raheel: "Hand to AI" in the Ops inbox
   assert.equal((await handleMessage(h.deps, h.inbound(ALI, "10 kva?"))).status, "done");
+});
+
+test("service / other / unclear hand-overs go to Raheel with no message, even if the model wrote one", async () => {
+  for (const reason of ["service", "other", "unclear"] as const) {
+    const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "Raheel khud aap ko yahin bata sakenge.", reason, "vt-svc-10k"));
+    const out = await handleMessage(h.deps, h.inbound(ALI, "kit 2 dafa jal gayi, resale value kya hai?"));
+    assert.equal(out.action, "handoff");
+    assert.equal(h.sent.length, 0, reason);
+    assert.equal(h.chat.handler, "human");
+    assert.deepEqual(h.chat.handovers, [reason]);
+    const row = h.rows.find((r) => r.type === "assistant:handoff")!;
+    assert.equal(row.body, "");
+    assert.equal(row.sent, false);
+  }
+  assert.equal(outgoingReply(decision("handoff", "Main check kar ke batata hoon.", "ready_to_buy")), "Main check kar ke batata hoon.");
 });
 
 test("Raheel typing from the phone silences the assistant", async () => {

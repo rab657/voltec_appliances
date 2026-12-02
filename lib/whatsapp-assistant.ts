@@ -23,6 +23,7 @@ import {
   EMPTY_SETTINGS,
   NO_LEAD,
   formatPriceList,
+  outgoingReply,
   quickReply,
   splitReply,
   systemPrompt,
@@ -431,12 +432,12 @@ export async function previewReply(input: {
   const decide = makeDecider(cfg, ai, awsClients(process.env));
   if (typeof decide === "string") throw new Error(decide);
   const { decision } = await decide({ history, adHeadline: input.adHeadline ?? null, instructions: input.instructions ?? null });
-  const reply = decision.action === "ignore" ? "" : decision.reply;
+  const reply = outgoingReply(decision);
   return {
     source: "ai",
     model: cfg.model,
     decision,
-    photo: decision.action === "ignore" ? null : photoOf(decision.image),
+    photo: reply ? photoOf(decision.image) : null,
     parts: splitReply(reply, ai.split),
   };
 }
