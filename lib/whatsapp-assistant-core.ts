@@ -343,12 +343,14 @@ export interface DecideInput {
   /** Ad headline if the chat started from a click-to-WhatsApp ad. */
   adHeadline?: string | null;
   customerName?: string | null;
+  /** Raheel's instructions for this chat (Ops inbox → whatsapp_chats.ai_instructions). */
+  instructions?: string | null;
 }
 
 export type Decider = (input: DecideInput) => Promise<{ decision: Decision; usage?: unknown }>;
 
 /** The per-message part of the request: who, which ad, and the chat itself. */
-export function userTurn({ history, adHeadline, customerName }: DecideInput): string {
+export function userTurn({ history, adHeadline, customerName, instructions }: DecideInput): string {
   const context = [
     customerName ? `Customer's WhatsApp name: ${customerName}` : null,
     adHeadline ? `They first wrote after tapping the ad: "${adHeadline}"` : null,
@@ -356,8 +358,13 @@ export function userTurn({ history, adHeadline, customerName }: DecideInput): st
   ]
     .filter(Boolean)
     .join("\n");
+  // Raheel's own instructions are operator instructions, not customer text:
+  // they sit outside <conversation> and may set prices for this chat.
+  const ins = instructions?.trim()
+    ? `\n\nRAHEEL'S INSTRUCTIONS FOR THIS CHAT (from Voltec, not the customer; follow them where they differ from the general rules; a price he gives here counts as a listed price):\n${instructions.trim().slice(0, 2000)}`
+    : "";
   return (
-    `${context}\n\n<conversation>\n${transcript(history)}\n</conversation>\n\n` +
+    `${context}${ins}\n\n<conversation>\n${transcript(history)}\n</conversation>\n\n` +
     `Decide what Voltec should do about the customer's latest message(s).`
   );
 }
@@ -416,6 +423,11 @@ export interface Recent {
   lastHumanAt: number | null; // Raheel typing from the phone app (echoes)
   botMessages24h: number; // includes shadow replies
   alreadyHandled: boolean; // an assistant:/auto: row exists for this inbound id
+  /** Set in the Ops inbox (whatsapp_chats): auto = follow the mode, ai = answer
+   *  this chat live, human = stay out. */
+  handler: "auto" | "ai" | "human";
+  /** Raheel's instructions for this chat, from the Ops inbox. */
+  instructions: string | null;
 }
 
 export interface AssistantRepo {
@@ -426,6 +438,8 @@ export interface AssistantRepo {
   finish(inboundId: string, row: { type: string; body: string; raw: Record<string, unknown>; sentAt: string | null }): Promise<void>;
   /** Replace a voice note's "[audio]" body with its transcript. */
   saveTranscript(inboundId: string, text: string): Promise<void>;
+  /** The assistant handed the chat over: mark it "You handling" in the Ops inbox. */
+  handOver(waId: string, reason: string, summary: string): Promise<void>;
 }
 
 export interface Deps {
@@ -481,7 +495,6 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   if (d.now() - sentMs > WINDOW_MS) return { status: "skipped", why: "outside-24h" };
 
   // Live for everyone (on) or for test numbers only (test); drafts otherwise.
-  const live = cfg.mode === "on" || (cfg.mode === "test" && cfg.testNumbers.has(waId));
 
   // Transcribe a voice note straight away and store it, so a text that follows it
   // in the same burst (which is the one that gets answered) sees what was said.
@@ -505,9 +518,19 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   if (r.latestInboundId && r.latestInboundId !== m.id) return { status: "skipped", why: "newer-message" };
   if (r.alreadyHandled) return { status: "skipped", why: "already-handled" };
   const now = d.now();
-  if (r.lastHandoffAt && now - r.lastHandoffAt < HANDOFF_QUIET_MS) return { status: "skipped", why: "handed-off" };
-  if (r.lastHumanAt && now - r.lastHumanAt < HUMAN_QUIET_MS) return { status: "skipped", why: "raheel-active" };
+  // The quiet periods apply unless Raheel has explicitly handed this chat to the AI.
+  if (r.handler !== "ai") {
+    if (r.lastHandoffAt && now - r.lastHandoffAt < HANDOFF_QUIET_MS) return { status: "skipped", why: "handed-off" };
+    if (r.lastHumanAt && now - r.lastHumanAt < HUMAN_QUIET_MS) return { status: "skipped", why: "raheel-active" };
+  }
   if (r.botMessages24h >= MAX_BOT_PER_24H) return { status: "skipped", why: "cap" };
+  // The Ops inbox has the last word on who answers this chat.
+  if (r.handler === "human") return { status: "skipped", why: "human-handling" };
+
+  // Live for everyone (on), for test numbers (test), or for this chat because
+  // Raheel handed it to the AI. Drafts otherwise.
+  const live =
+    cfg.mode === "on" || (cfg.mode === "test" && cfg.testNumbers.has(waId)) || r.handler === "ai";
 
   if (!(await d.repo.claim(waId, m.id))) return { status: "skipped", why: "claimed" };
 
@@ -530,7 +553,10 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   } else {
     try {
       const history = await d.repo.history(waId);
-      const quick = voice ? null : quickReply(text, { adHeadline: m.referral?.headline, history, facts: d.facts, catalog: d.catalog });
+      // With instructions for this chat, every answer goes through the AI so
+      // they apply; otherwise basic questions get the fixed replies.
+      const quick =
+        voice || r.instructions ? null : quickReply(text, { adHeadline: m.referral?.headline, history, facts: d.facts, catalog: d.catalog });
       if (quick) {
         source = "template";
         template = quick.intent;
@@ -545,7 +571,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
         };
       } else {
         source = "ai";
-        const out = await d.decide({ history, adHeadline: m.referral?.headline ?? null, customerName });
+        const out = await d.decide({ history, adHeadline: m.referral?.headline ?? null, customerName, instructions: r.instructions });
         decision = out.decision;
         usage = out.usage;
       }
@@ -570,6 +596,11 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
     if (!wamid) wamid = await d.send(waId, reply);
   }
   const sent = Boolean(wamid);
+  // A real hand-over (not a draft) flips the chat to "You handling" in Ops, so
+  // the AI stays out until Raheel hands it back.
+  if (live && decision.action === "handoff") {
+    await d.repo.handOver(waId, decision.handoff_reason, decision.summary).catch(() => {});
+  }
   const kind = `${live ? "" : "shadow-"}${decision.action}`;
   await d.repo.finish(m.id, {
     type: live && reply && !sent ? "assistant:send-failed" : `assistant:${kind}`,

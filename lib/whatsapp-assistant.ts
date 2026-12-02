@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { getSupabaseAdmin } from "./supabase";
 import { SITE } from "./site";
-import { PRODUCTS } from "./products";
+import { CATALOG } from "./whatsapp-catalog";
 import type { WaWebhookBody } from "./whatsapp-leads";
 import { awsClients, makeBedrockDecider, transcribeVoiceNote, type AwsClients } from "./whatsapp-assistant-aws";
 import {
@@ -42,7 +42,6 @@ const TOKEN = process.env.WHATSAPP_TOKEN || "";
 const PHONE_ID = process.env.WHATSAPP_PHONE_ID || "1288197314369130"; // +92 321 1644447
 const GRAPH = "https://graph.facebook.com/v25.0";
 const DAY = 24 * 3_600_000;
-const SITE_URL = "https://voltecappliances.com";
 
 const FACTS = {
   address: SITE.addressDisplay,
@@ -51,37 +50,6 @@ const FACTS = {
   website: "voltecappliances.com",
   mapsUrl: SITE.directionsUrl,
 };
-
-// ── Catalogue: stabilizers on sale now, with a WhatsApp-sendable photo ──────
-// WhatsApp sends only JPEG/PNG images, so public/assets/wa/ holds JPEG copies
-// of the product photos (white background, ≤1200px). Add a file there when a
-// product gets a new photo.
-const WA_PHOTOS = new Set([
-  "svc-stabilizer", "svc10-hero", "svc60-hero", "avr-a25", "avr-a50",
-  "r2_voltec", "r3_voltec", "r4_voltec", "sjw50k-1", "industrial-sjw",
-]);
-
-function waPhoto(image: string | undefined): string | null {
-  const base = (image || "").split("/").pop()?.replace(/\.\w+$/, "") ?? "";
-  return WA_PHOTOS.has(base) ? `${SITE_URL}/assets/wa/${base}.jpg` : null;
-}
-
-const CATALOG: CatalogItem[] = PRODUCTS.filter(
-  (p) => !p.hidden && (p.tech === "SVC" || p.tech === "AVR") && (p.categoryId === "stabilizers" || p.categoryId === "industrial"),
-).map((p) => {
-  const spec = (label: string) => p.specs.find(([k]) => k === label)?.[1];
-  const kva = Number(p.name.match(/(\d+(?:\.\d+)?)\s*kVA/i)?.[1] ?? NaN);
-  return {
-    key: p.id,
-    name: p.name,
-    kva: Number.isFinite(kva) ? kva : null,
-    kind: p.categoryId === "industrial" ? "industrial" : p.tech === "AVR" ? "avr" : "servo",
-    phase: p.categoryId === "industrial" ? "three" : "single",
-    facts: [p.tagline, spec("Capacity"), spec("Input range") && `Input: ${spec("Input range")}`].filter(Boolean).join(" · "),
-    image: waPhoto(p.image),
-    lowVoltage: /60v/i.test(p.id),
-  };
-});
 
 // ── WhatsApp sends ──────────────────────────────────────────────────────────
 
@@ -141,7 +109,7 @@ function supabaseRepo(): AssistantRepo | null {
   return {
     async recent(waId, inboundId): Promise<Recent> {
       const since = new Date(Date.now() - 2 * DAY).toISOString();
-      const [latest, outs] = await Promise.all([
+      const [latest, outs, chat] = await Promise.all([
         db
           .from("whatsapp_messages")
           .select("message_id")
@@ -156,8 +124,11 @@ function supabaseRepo(): AssistantRepo | null {
           .eq("wa_id", waId)
           .eq("direction", "out")
           .gte("created_at", since),
+        // Hand-over and instructions set in the Ops inbox. A missing table or row = "auto".
+        db.from("whatsapp_chats").select("handler,ai_instructions").eq("wa_id", waId).maybeSingle(),
       ]);
       if (latest.error || outs.error) throw new Error(latest.error?.message || outs.error?.message);
+      const handler = chat.data?.handler === "ai" || chat.data?.handler === "human" ? chat.data.handler : "auto";
       const rows = (outs.data ?? []) as Array<{ message_id: string; type: string | null; created_at: string }>;
       const t = (r: { created_at: string }) => Date.parse(r.created_at);
       const newest = (pred: (type: string) => boolean) =>
@@ -170,6 +141,8 @@ function supabaseRepo(): AssistantRepo | null {
           (r) => /^assistant:(shadow-)?(reply|handoff)$/.test(r.type || "") && Date.now() - t(r) < DAY,
         ).length,
         alreadyHandled: rows.some((r) => r.message_id === `auto:${inboundId}` || r.message_id === `assistant:${inboundId}`),
+        handler,
+        instructions: (chat.data?.ai_instructions as string | null | undefined) ?? null,
       };
     },
 
@@ -213,6 +186,14 @@ function supabaseRepo(): AssistantRepo | null {
         .update({ type: row.type, body: row.body, raw: row.raw, sent_at: row.sentAt })
         .eq("message_id", `assistant:${inboundId}`);
       if (error) console.error(`[whatsapp-assistant] log write failed: ${error.message}`);
+    },
+
+    async handOver(waId, reason, summary) {
+      const { data } = await db.from("whatsapp_chats").select("handler").eq("wa_id", waId).maybeSingle();
+      const from = (data?.handler as string | undefined) ?? "auto";
+      if (from === "human") return;
+      await db.from("whatsapp_chats").upsert({ wa_id: waId, handler: "human", updated_by: "assistant", updated_at: new Date().toISOString() }, { onConflict: "wa_id" });
+      await db.from("whatsapp_chat_events").insert({ wa_id: waId, kind: "handler", detail: { from, to: "human", reason, summary }, by: "assistant" });
     },
 
     async saveTranscript(inboundId, text) {

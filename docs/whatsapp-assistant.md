@@ -48,6 +48,22 @@ Every decision is logged in `whatsapp_messages` (message id `assistant:<customer
 - whether it was a fixed reply or Claude;
 - a one-line note for Raheel on every hand-over.
 
+## Hand-over from the Ops inbox
+
+Each chat has a "who replies" setting, chosen in the Ops inbox (`ops/` → `/inbox`) and stored in the `whatsapp_chats` table (SQL: `scripts/whatsapp-chats.sql`):
+
+| Setting | What the assistant does in that chat |
+|---|---|
+| **Bot setting** (default) | Follows `WHATSAPP_ASSISTANT`: off, drafts only, test numbers, or live. |
+| **AI handling** | Answers live in this chat, even while everything else is drafts only. Your instructions for the chat go into its prompt; a price you give there counts as a listed price. The quiet periods don't apply. Nothing happens if `WHATSAPP_ASSISTANT=off`. |
+| **You handling** | Stays out completely until you hand the chat back. |
+
+- Replying from the inbox sets the chat to **You handling**.
+- A live hand-over by the assistant does the same, and leaves its note in the thread.
+- With instructions set, even basic questions go through the AI, so the instructions apply.
+
+**Delivery ticks.** The webhook records WhatsApp's sent, delivered, read and failed updates on every message Voltec sends, from the inbox, the assistant or the phone (`lib/whatsapp-status.ts`). The inbox shows them under each message.
+
 ## Product photos
 
 WhatsApp sends only JPEG or PNG, so `public/assets/wa/` holds JPEG copies of the product photos (white background, at most 1200px). When a product gets a new photo:
@@ -102,7 +118,7 @@ Vercel applies changed variables on the next deploy, so redeploy after changing 
 - `lib/whatsapp-assistant.ts`: catalogue from `lib/products.ts`, Supabase, WhatsApp text and image sends, the voice-note download, recording your phone-app replies.
 - `app/api/whatsapp/webhook/route.ts`: runs the assistant after the 200 response (`maxDuration` 60s).
 - `app/admin/whatsapp/page.tsx` + `app/api/admin/whatsapp/route.ts`: the review page. It fails closed without `ADMIN_PASSWORD`.
-- `scripts/assistant-sim.mts`: `npx tsx scripts/assistant-sim.mts` runs 28 offline tests.
-  - `--live [--provider=bedrock|anthropic|both]` asks the real AI about 12 sample chats. It costs a few cents and sends nothing.
+- `scripts/assistant-sim.mts`: `npx tsx scripts/assistant-sim.mts` runs 35 offline tests.
+  - `--live [--provider=bedrock|anthropic|both]` asks the real AI about 13 sample chats. It costs a few cents and sends nothing.
   - `--voice file.ogg` transcribes a local voice note.
   - Load the keys from `.env.local` into the shell first.

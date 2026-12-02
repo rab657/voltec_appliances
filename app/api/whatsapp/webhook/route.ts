@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { ingestWhatsappWebhook, type WaWebhookBody } from "@/lib/whatsapp-leads";
 import { autoReply } from "@/lib/whatsapp-autoreply";
 import { hasEchoes, recordEchoes, runAssistant } from "@/lib/whatsapp-assistant";
+import { hasStatuses, recordStatuses } from "@/lib/whatsapp-status";
 
 // WhatsApp Cloud API webhook.
 //
@@ -93,6 +94,12 @@ export async function POST(req: Request) {
       });
       // AI reply assistant — OFF unless WHATSAPP_ASSISTANT is set (see lib/whatsapp-assistant.ts).
       after(() => runAssistant(body));
+    }
+    // Delivery receipts (sent / delivered / read / failed) for messages we sent.
+    if (hasStatuses(body)) {
+      after(async () => {
+        await recordStatuses(body);
+      });
     }
     // Raheel's own replies from the phone app (needs the smb_message_echoes field).
     if (hasEchoes(body)) {
