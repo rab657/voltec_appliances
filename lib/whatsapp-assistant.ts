@@ -274,24 +274,19 @@ function makeDecider(cfg: AssistantConfig, ai: AiSettings, aws: AwsClients | nul
 }
 
 /** Run after the webhook has stored the inbound messages. Never throws. */
-export async function runAssistant(body: WaWebhookBody): Promise<void> {
+/** Everything handleMessage needs, or why the assistant can't run. */
+async function assistantDeps(): Promise<Parameters<typeof handleMessage>[0] | string> {
   const base = readConfig(process.env);
-  if (base.mode === "off") return;
+  if (base.mode === "off") return "off";
   const repo = supabaseRepo();
-  if (!repo) return;
-  if (base.mode !== "shadow" && !TOKEN) {
-    console.error("[whatsapp-assistant] WHATSAPP_TOKEN missing; nothing can be sent");
-    return;
-  }
+  if (!repo) return "no database";
+  if (base.mode !== "shadow" && !TOKEN) return "WHATSAPP_TOKEN missing; nothing can be sent";
   const ai = await loadAiSettings();
   const cfg = withSettings(base, ai);
   const aws = awsClients(process.env);
   const decide = makeDecider(cfg, ai, aws);
-  if (typeof decide === "string") {
-    console.error(`[whatsapp-assistant] ${decide}; assistant idle`);
-    return;
-  }
-  const deps = {
+  if (typeof decide === "string") return decide;
+  return {
     cfg,
     repo,
     decide,
@@ -305,6 +300,14 @@ export async function runAssistant(body: WaWebhookBody): Promise<void> {
     sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
     now: () => Date.now(),
   };
+}
+
+export async function runAssistant(body: WaWebhookBody): Promise<void> {
+  const deps = await assistantDeps();
+  if (typeof deps === "string") {
+    if (deps !== "off" && deps !== "no database") console.error(`[whatsapp-assistant] ${deps}; assistant idle`);
+    return;
+  }
 
   const jobs: Promise<void>[] = [];
   for (const entry of body.entry ?? []) {
@@ -331,6 +334,36 @@ export async function runAssistant(body: WaWebhookBody): Promise<void> {
     }
   }
   await Promise.all(jobs);
+}
+
+// ── Raheel hands a chat to the AI in Ops: answer the customer if they're waiting ──
+
+export type WaitingOutcome = { status: "answered" | "skipped"; why?: string; action?: string };
+
+/** The customer's latest message, if nobody has answered it yet, goes through
+ *  the normal flow now (no burst wait). The AI may still decide no reply is
+ *  needed ("ok", "thanks"); the usual 24-hour window and caps apply. */
+export async function answerWaiting(waIdRaw: string): Promise<WaitingOutcome> {
+  const waId = normaliseWaId(waIdRaw);
+  const db = getSupabaseAdmin();
+  if (!waId || !db) return { status: "skipped", why: "no-chat" };
+  const { data, error } = await db
+    .from("whatsapp_messages")
+    .select("direction,type,raw,created_at")
+    .eq("wa_id", waId)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) throw new Error(error.message);
+  const rows = (data ?? []) as Array<{ direction: string; type: string | null; raw: Record<string, unknown> | null; created_at: string }>;
+  const lastIn = rows.find((r) => r.direction === "in");
+  if (!lastIn?.raw) return { status: "skipped", why: "no-customer-message" };
+  // Raheel already answered it himself (Ops or the phone): nobody is waiting.
+  if (rows.some((r) => r.direction === "out" && (r.type ?? "").startsWith("human:") && r.created_at > lastIn.created_at))
+    return { status: "skipped", why: "you-replied" };
+  const deps = await assistantDeps();
+  if (typeof deps === "string") return { status: "skipped", why: deps };
+  const o = await handleMessage({ ...deps, sleep: async () => {} }, lastIn.raw as unknown as InboundMessage);
+  return o.status === "done" ? { status: "answered", action: o.action } : { status: "skipped", why: o.why };
 }
 
 // ── "Try it" on the Ops page: what would the assistant say? Sends nothing ──
