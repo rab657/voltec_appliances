@@ -29,7 +29,7 @@ for line in (pathlib.Path(__file__).resolve().parent.parent / ".env.local").read
     if line and "=" in line and not line.startswith("#"):
         k, v = line.split("=", 1); CFG[k.strip()] = v.strip().strip('"').strip("'")
 CID = CFG["GOOGLE_ADS_CUSTOMER_ID"]
-API = "https://googleads.googleapis.com/v22"
+API = "https://googleads.googleapis.com/v24"
 
 # ad id -> {old headline: new headline}. Keys include the 2026-09-18 first-pass interim
 # texts so a re-run converges on the final copy (plan() only touches exact matches).

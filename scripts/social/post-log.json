@@ -1,4 +1,26 @@
 {
   "_comment": "Append-only record of every group post attempt. Written by social.py log. Never edit by hand except to correct a mistake.",
-  "posts": []
+  "posts": [
+    {
+      "date": "2026-11-18T01:38:14",
+      "group_url": "https://www.facebook.com/groups/1072686101412318/",
+      "variant": "cnc-A",
+      "post_url": "https://www.facebook.com/100063904936235/posts/1659358669537615/",
+      "status": "ok"
+    },
+    {
+      "date": "2026-11-18T02:16:04",
+      "group_url": "https://www.facebook.com/groups/452129779029382/",
+      "variant": "medical-B",
+      "post_url": "https://www.facebook.com/100063904936235/posts/1659361629537319/",
+      "status": "ok"
+    },
+    {
+      "date": "2026-11-18T03:08:04",
+      "group_url": "https://www.facebook.com/groups/542850029993975/",
+      "variant": "medical-C",
+      "post_url": "https://www.facebook.com/100063904936235/posts/1659361629537319/",
+      "status": "ok"
+    }
+  ]
 }

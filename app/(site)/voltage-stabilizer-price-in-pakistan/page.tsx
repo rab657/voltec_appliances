@@ -64,7 +64,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Which size stabilizer do I need?",
-    a: "For one AC, use the A-100. For a home with one inverter AC, a fridge and lights, about 5 kVA. For two ACs and the rest of the house, 10 kVA. For a full home with a geyser, motors and two or three ACs, 15 kVA. For a solar inverter: 10 kVA for a 6–8 kVA inverter, 15 kVA for a 10 kVA inverter. If you are not sure, send your appliance list on WhatsApp and we will size it.",
+    a: "For one AC, use the A-100. For a home with one inverter AC, a fridge and lights, about 5 kVA. For two ACs and the rest of the house, 10 kVA. For a full home with a geyser, motors and two or three ACs, 15 kVA. For a solar inverter: 10 kVA for a 6–8 kVA inverter, 15 kVA for a 10 kVA inverter. For your exact load, use the free size calculator at voltecappliances.com/stabilizer-size-calculator, or send your appliance list on WhatsApp and we will size it.",
   },
   {
     q: "What is a servo stabilizer, and is it better than a relay stabilizer?",
@@ -197,7 +197,8 @@ export default async function StabilizerPricePage() {
           </p>
           <p className="med-body">
             More detail: <Link href="/blog/compare-stabilizer-brands-pakistan">how to compare stabilizer brands</Link>{" "}
-            and <Link href="/blog/what-size-stabilizer-pakistan-home">what size your home needs</Link>.
+            and <Link href="/blog/what-size-stabilizer-pakistan-home">what size your home needs</Link>. Not sure of
+            your size? Use the <Link href="/stabilizer-size-calculator">stabilizer size calculator</Link>.
           </p>
         </div>
       </section>

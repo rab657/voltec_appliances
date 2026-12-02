@@ -4,6 +4,7 @@ import { PRODUCTS } from "@/lib/products";
 import { FAMILIES, isProductInHiddenFamily } from "@/lib/showcase-data";
 import { getPublishedPosts } from "@/lib/blog";
 import { absUrl } from "@/lib/site";
+import { SIZING_PRESETS } from "@/lib/sizing-presets";
 
 // A sitemap.ts is a Route Handler and is CACHED AT BUILD TIME by default. Blog
 // posts are seeded straight into Supabase (see scripts/seed-*.mts) and go live
@@ -24,6 +25,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absUrl("/products"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     // The dated price list — owns "voltage stabilizer price in pakistan".
     { url: absUrl("/voltage-stabilizer-price-in-pakistan"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    // Sizing calculator + worked answers (2026-11-13) — the pages answer engines quote.
+    { url: absUrl("/stabilizer-size-calculator"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+    { url: absUrl("/stabilizer-size"), lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: absUrl("/ac"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     // ⚠️ /industrial was omitted here until 2026-09-21 and had 0 organic impressions in
     // 28 days as a result — it is the bulk / tender / importer page and the destination
@@ -65,5 +69,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticPages, ...productPages, ...showcasePages, ...blogPages];
+  const sizingPages: MetadataRoute.Sitemap = SIZING_PRESETS.map((p) => ({
+    url: absUrl(`/stabilizer-size/${p.slug}`),
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.75,
+  }));
+
+  return [...staticPages, ...sizingPages, ...productPages, ...showcasePages, ...blogPages];
 }

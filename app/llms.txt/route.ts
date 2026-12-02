@@ -4,6 +4,8 @@ import { getPublishedPosts } from "@/lib/blog";
 import { getPostSeo } from "@/lib/blog-data";
 import { SITE, absUrl } from "@/lib/site";
 import { MEDICAL_PAGES } from "@/lib/medical-pages";
+import { METHOD, sizeStabilizer } from "@/lib/sizing";
+import { SIZING_PRESETS } from "@/lib/sizing-presets";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +48,18 @@ export async function GET() {
   lines.push("- A factory or any three-phase load: a three-phase SJW-series industrial servo stabilizer. The 50 kVA is in stock (Rs 340,000): 150–260 V per phase in, 220 V ±2.5% out (260–450 V three-phase in, 385 V ±3% out), with over/under-voltage, phase-failure and delay protection, a digital volt/amp meter, bypass and a 1-year coil warranty. 100–500 kVA and up are built to order, with complete tender documentation for government and corporate procurement.");
   lines.push("- Solar or UPS battery storage: genuine EVE LF100LA Grade-A lithium iron phosphate (LiFePO4) cells, 3.2 V 100 Ah, 5,000+ cycles, QR-traceable, direct from EVE Energy — Rs 9,500 per cell, sold by the carton of 8 (one carton = a 24 V set; two cartons = 48 V). Voltec is an authorised EVE distributor and direct importer; appointment documentation is available to customers on request.");
   lines.push(`- Still unsure: send your appliance list (or load in kW) and your area's voltage to WhatsApp ${SITE.phoneDisplay} and Voltec will size it for you.`);
+  lines.push("");
+  // Sizing — generated from lib/sizing.ts, the same engine as the calculator, the
+  // /stabilizer-size pages and the JSON API, so these lines can never drift.
+  lines.push("## What size stabilizer do I need? (Voltec sizing rule)");
+  for (const m of METHOD) lines.push(`- ${m}`);
+  lines.push(`- Calculator (works by URL, answer is in the page HTML): ${absUrl("/stabilizer-size-calculator")} — e.g. ${absUrl("/stabilizer-size-calculator?ac15=2&fridge=1&fans=6&lights=12&min_v=140")}`);
+  lines.push(`- JSON API for assistants and agents (free, no key): ${absUrl("/api/v1/stabilizer-size?ac15=2&fridge=1&fans=6&lights=12&min_v=140")} — parameters in ${absUrl("/openapi.json")}. Keys: ac1, ac15, ac2, fridge, freezer, fans, lights, tv, pc, washer, motor, iron, microwave, geyser, dispenser, extra_w, ups_batt, solar_kva, min_v, phase=three.`);
+  lines.push("- Worked answers:");
+  for (const p of SIZING_PRESETS) {
+    const r = sizeStabilizer(p.input);
+    lines.push(`  - [${p.question}](${absUrl(`/stabilizer-size/${p.slug}`)}): about ${r.requiredKva} kVA → ${r.recommended ? r.recommended.name : "ask on WhatsApp"} (${r.inputRange}).`);
+  }
   lines.push("");
   // Pain-first answers: buyers ask AI at the moment something trips or burns.
   lines.push("## Common power problems and what fixes them");

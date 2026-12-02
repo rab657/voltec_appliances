@@ -55,13 +55,67 @@ LITHIUM_TERMS = [
     "lithium battery manufacturer", "lithium solar battery", "battery BMS",
 ]
 
+# Stabilizer wholesale / dealer sweep (2026-10-01, 10kVA SVC wholesaler push).
+# Servo stabilizers move through electrical wholesale bazaars (Karachi's Saddar /
+# Bolton Market belt, Lahore's Hall Road + Brandreth Road), so "electrical
+# wholesaler" is in on purpose — those shops are the dealers. Use with --stabilizer.
+STABILIZER_TERMS = [
+    "voltage stabilizer", "stabilizer shop", "stabilizer dealer",
+    "stabilizer wholesaler", "servo stabilizer", "servo motor stabilizer",
+    "electrical wholesaler",
+]
+
+# Installer / electrical-services / trader / importer sweep (2026-10-01, same push:
+# "focus on solar installers, electric services providers, traders ... even
+# importers"). Use with --trade.
+TRADE_TERMS = [
+    "solar installer", "solar energy company", "electrical contractor",
+    "electrical services", "electrical traders", "electrical goods importer",
+    "importer",
+]
+
+# Supply-side sweep (2026-10-01, Raheel: "push on the pedal and find core suppliers"):
+# the distributors / manufacturers / wholesale suppliers that stock other dealers.
+# Use with --supplier.
+SUPPLIER_TERMS = [
+    "stabilizer manufacturer", "stabilizer distributor", "stabilizer supplier",
+    "voltage stabilizer wholesale", "electrical goods distributor",
+    "electrical supplier", "UPS and stabilizer wholesale",
+]
+
+# Medical sweep (2026-10-22, Raheel: "include medical devices companies, dealers").
+# Hospitals/labs/imaging centres run sensitive equipment = IGBT/servo buyers; the
+# equipment dealers resell protection with every machine. Use with --medical.
+MEDICAL_TERMS = [
+    "medical equipment supplier", "medical equipment dealer", "surgical instruments supplier",
+    "hospital", "diagnostic center", "medical laboratory", "imaging center", "dialysis center",
+]
+
+# Laser / aesthetic sweep (2026-11-16, Raheel: laser machines are where 10 kVA sells most —
+# derma laser clinics + laser/medical equipment importers and sellers). Use with --laser.
+LASER_TERMS = [
+    "laser clinic", "dermatology clinic", "skin care clinic", "aesthetic clinic",
+    "laser hair removal", "aesthetic laser machine supplier", "beauty equipment supplier",
+    "medical equipment importer", "medical equipment supplier", "cosmetic surgery clinic",
+]
+
+# Large-company sweep (2026-10-22, Raheel: "hit bigger companies like K&N's, PEL —
+# bigger contracts"). Plants that buy 3-phase 30-500 kVA. Use with --enterprise.
+ENTERPRISE_TERMS = [
+    "textile mill", "pharmaceutical company", "food processing plant", "poultry processing plant",
+    "cold storage", "packaging factory", "steel mill", "plastic factory",
+]
+
 CITIES = {
     # rough bounding boxes — low/high corners
+    "hyderabad":  {"low": {"latitude": 25.30, "longitude": 68.30}, "high": {"latitude": 25.45, "longitude": 68.42}},
+    "karachi":    {"low": {"latitude": 24.78, "longitude": 66.90}, "high": {"latitude": 25.10, "longitude": 67.30}},
     "lahore":     {"low": {"latitude": 31.35, "longitude": 74.15}, "high": {"latitude": 31.68, "longitude": 74.55}},
     "faisalabad": {"low": {"latitude": 31.30, "longitude": 72.95}, "high": {"latitude": 31.53, "longitude": 73.20}},
     "gujranwala": {"low": {"latitude": 32.10, "longitude": 74.10}, "high": {"latitude": 32.24, "longitude": 74.25}},
     "multan":     {"low": {"latitude": 30.10, "longitude": 71.35}, "high": {"latitude": 30.29, "longitude": 71.55}},
     "rawalpindi": {"low": {"latitude": 33.50, "longitude": 72.98}, "high": {"latitude": 33.68, "longitude": 73.15}},
+    "islamabad":  {"low": {"latitude": 33.62, "longitude": 72.95}, "high": {"latitude": 33.78, "longitude": 73.20}},
     "peshawar":   {"low": {"latitude": 33.94, "longitude": 71.40}, "high": {"latitude": 34.05, "longitude": 71.63}},
     # Punjab secondary cities (added 2026-08-05 for the assembler push).
     "sialkot":      {"low": {"latitude": 32.44, "longitude": 74.46}, "high": {"latitude": 32.56, "longitude": 74.60}},
@@ -195,7 +249,13 @@ def main():
     outp = ROOT / out
     outp.parent.mkdir(parents=True, exist_ok=True)
 
-    terms = LITHIUM_TERMS if "--lithium" in sys.argv else TERMS
+    terms = (LITHIUM_TERMS if "--lithium" in sys.argv
+             else STABILIZER_TERMS if "--stabilizer" in sys.argv
+             else TRADE_TERMS if "--trade" in sys.argv
+             else SUPPLIER_TERMS if "--supplier" in sys.argv
+             else MEDICAL_TERMS if "--medical" in sys.argv
+             else LASER_TERMS if "--laser" in sys.argv
+             else ENTERPRISE_TERMS if "--enterprise" in sys.argv else TERMS)
     box, found, calls = CITIES[city], {}, 0
     for term in terms:
         token, page = None, 0

@@ -2,7 +2,7 @@
   "_comment": "Registry of Facebook groups, from the Voltec Appliances PAGE profile (not a personal profile). Verified state as of 2026-07-27.",
   "_schema": {
     "url": "canonical https://www.facebook.com/groups/<id-or-slug>/",
-    "promo_ok": "true | false | 'admin_discretion' — from pinned rules AND observed practice",
+    "promo_ok": "true | false | 'admin_discretion' \u2014 from pinned rules AND observed practice",
     "shares_ok": "whether shared Page posts are allowed/perform (trade groups favour native photo posts)",
     "posting_gate": "anything blocking a first post (admin review, participant questions, etc.)",
     "cadence_days": "minimum days between our posts here",
@@ -28,7 +28,7 @@
       "relevance": "high",
       "last_posted": null,
       "last_variant": null,
-      "notes": "Biggest by far. Loosely moderated — saw a completely off-topic UV-DTF printing ad in the feed, so promo is clearly tolerated. Lower signal-to-noise; post quality matters less here than frequency."
+      "notes": "Biggest by far. Loosely moderated \u2014 saw a completely off-topic UV-DTF printing ad in the feed, so promo is clearly tolerated. Lower signal-to-noise; post quality matters less here than frequency."
     },
     {
       "url": "https://www.facebook.com/groups/336884726453195/",
@@ -42,7 +42,7 @@
       "relevance": "medium",
       "last_posted": null,
       "last_variant": null,
-      "notes": "INTERNATIONAL, not Pakistan-specific (top post was a Europe trip). We can't deliver to most of this audience — lower priority, and lead with Punjab/KPK delivery so we don't waste replies."
+      "notes": "INTERNATIONAL, not Pakistan-specific (top post was a Europe trip). We can't deliver to most of this audience \u2014 lower priority, and lead with Punjab/KPK delivery so we don't waste replies."
     },
     {
       "url": "https://www.facebook.com/groups/5573572429408163/",
@@ -56,7 +56,7 @@
       "relevance": "high",
       "last_posted": null,
       "last_variant": null,
-      "notes": "Excellent fit — actual PK dealers posting phone-number trade ads (Multan, solar brands). Native idiom is photo + number + delivery area. One of the best targets."
+      "notes": "Excellent fit \u2014 actual PK dealers posting phone-number trade ads (Multan, solar brands). Native idiom is photo + number + delivery area. One of the best targets."
     },
     {
       "url": "https://www.facebook.com/groups/2077712005780089/",
@@ -65,7 +65,7 @@
       "activity": "10+ posts/day",
       "promo_ok": "admin_discretion",
       "shares_ok": false,
-      "posting_gate": "PARTICIPANT QUESTION UNANSWERED — admins review every member before their first post/comment, and the form asks a bot-check maths question. Raheel must answer it himself; Claude must not (bot-detection). Until then we CANNOT post here.",
+      "posting_gate": "PARTICIPANT QUESTION UNANSWERED \u2014 admins review every member before their first post/comment, and the form asks a bot-check maths question. Raheel must answer it himself; Claude must not (bot-detection). Until then we CANNOT post here.",
       "cadence_days": 14,
       "relevance": "high",
       "last_posted": null,
@@ -84,7 +84,7 @@
       "relevance": "high",
       "last_posted": null,
       "last_variant": null,
-      "notes": "About says 'For Lithium Battery Supplier and Buyers' — explicitly a trade group."
+      "notes": "About says 'For Lithium Battery Supplier and Buyers' \u2014 explicitly a trade group."
     },
     {
       "url": "https://www.facebook.com/groups/1287011386032403/",
@@ -112,21 +112,162 @@
       "last_posted": null,
       "last_variant": null,
       "notes": "Irrelevant to Voltec. Never post here."
+    },
+    {
+      "url": "https://www.facebook.com/groups/1035728733873097/",
+      "name": "ups inverter stabilizer experts..",
+      "members": 18300,
+      "activity": "~11 posts/day (345/month), +144 members/week",
+      "promo_ok": true,
+      "shares_ok": true,
+      "posting_gate": null,
+      "cadence_days": 14,
+      "relevance": "high",
+      "last_posted": null,
+      "last_variant": null,
+      "notes": "STABILIZER group, not cells \u2014 use for SVC/SCR/IGBT dealer + technician posts, not EVE cell posts. Joined as the Voltec Appliances Page (checked 2026-10-24). Hall Road Lahore trade group (about lists only two Hall Road phone numbers, no written rules). Members are repair technicians, small UPS/inverter makers and parts sellers (IGBTs, MOSFETs, IPM modules, adapters). Observed practice: sellers post product photos with a phone number freely, so promotion is tolerated. Few end buyers ask for anything, and posts get 0-20 reactions, so treat it as dealer/technician recruitment and market intel, not direct retail sales. Intel seen: used Universal A-70 7kW resold at Rs 23,500-26,000 (Karachi), IBH-Tech 15kVA double-servo, repair shops advertising all-brand stabilizer repair. Showroom is 1.5 km from Hall Road."
+    },
+    {
+      "name": "PAKISTAN CNC MACHINERY IMPORTERS, BUYERS & SELLERS",
+      "url": "https://www.facebook.com/groups/1072686101412318/",
+      "members": 3956,
+      "relevance": "high",
+      "promo_ok": true,
+      "shares_ok": true,
+      "cadence_days": 7,
+      "topic": "cnc",
+      "notes": "No rules listed (2026-11-18). Joined instantly.",
+      "last_posted": "2026-11-18",
+      "last_variant": "cnc-A"
+    },
+    {
+      "name": "Laboratory equipment, New&Refurbished sale&purchase Group Pakistan",
+      "url": "https://www.facebook.com/groups/452129779029382/",
+      "members": 24739,
+      "relevance": "high",
+      "promo_ok": true,
+      "shares_ok": true,
+      "cadence_days": 7,
+      "topic": "medical",
+      "notes": "No rules listed; 130 posts/day. Joined 2026-11-18.",
+      "last_posted": "2026-11-18",
+      "last_variant": "medical-B"
+    },
+    {
+      "name": "Medical Equipments Trading Pakistan",
+      "url": "https://www.facebook.com/groups/542850029993975/",
+      "members": 6553,
+      "relevance": "high",
+      "promo_ok": true,
+      "shares_ok": true,
+      "cadence_days": 7,
+      "topic": "medical",
+      "notes": "No rules listed. Joined 2026-11-18 (by Raheel).",
+      "last_posted": "2026-11-18",
+      "last_variant": "medical-C"
     }
   ],
   "candidates": [
-    { "name": "Rechargeable Batteties-Lithium cells", "members": 40200, "activity": "20+/day", "relevance": "high", "url": "https://www.facebook.com/groups/620499445045385/" },
-    { "name": "Pakistan Lithium Battery Market", "members": 29700, "activity": "90+/day", "relevance": "high", "url": "https://www.facebook.com/groups/lithiumbatteryindustry/" },
-    { "name": "BATTERY WORLD", "members": 15700, "activity": "30/day", "relevance": "high", "url": "https://www.facebook.com/groups/1541629292814542/", "notes": "About: 'Batteries, Inverters & Solar Group'. Run by Everon." },
-    { "name": "Lithium battery information sharing group", "members": 10100, "activity": "10+/day", "relevance": "medium", "url": "https://www.facebook.com/groups/1217308475273306/" },
-    { "name": "Battery Traders Pakistan", "members": 9300, "activity": "10+/day", "relevance": "high", "url": "https://www.facebook.com/groups/183947305288701/", "notes": "Run by Tribal Batteries." },
-    { "name": "Lithium Battery in pakistan", "members": 8200, "activity": "40+/day", "relevance": "high", "url": "https://www.facebook.com/groups/1317733819473714/" },
-    { "name": "Lithium Battery Pakistan", "members": 7000, "activity": "20+/day", "relevance": "high", "url": "https://www.facebook.com/groups/438134847641188/" },
-    { "name": "online ups solar plates inverter lithium and dry batteries Fsd Pakistan", "members": 5700, "activity": "20+/day", "relevance": "high", "url": "https://www.facebook.com/groups/710947727910100/", "notes": "Faisalabad-focused." },
-    { "name": "Lithium cells and batteries Pakistan", "members": 4000, "activity": "20+/day", "relevance": "high", "url": "https://www.facebook.com/groups/1251495363398843/" },
-    { "name": "Battery Dealers in Pakistan 🇵🇰", "members": 2400, "activity": null, "relevance": "high", "url": "https://www.facebook.com/groups/530520149129547/" },
-    { "name": "Lithium Iron Phosphate Batteries Pakistan", "members": 2000, "activity": "9/day", "relevance": "high", "url": "https://www.facebook.com/groups/2708623139320337/" },
-    { "name": "Lithium Batteries Lahore", "members": 1900, "activity": "10+/day", "relevance": "high", "url": "https://www.facebook.com/groups/2531961143822530/", "notes": "Local to Lahore — high value despite small size." },
-    { "name": "Lithium Ion batteries in Pakistan", "members": 639, "activity": "6/day", "relevance": "medium", "url": "https://www.facebook.com/groups/758785093657669/" }
+    {
+      "name": "Rechargeable Batteties-Lithium cells",
+      "members": 40200,
+      "activity": "20+/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/620499445045385/"
+    },
+    {
+      "name": "Pakistan Lithium Battery Market",
+      "members": 29700,
+      "activity": "90+/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/lithiumbatteryindustry/"
+    },
+    {
+      "name": "BATTERY WORLD",
+      "members": 15700,
+      "activity": "30/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/1541629292814542/",
+      "notes": "About: 'Batteries, Inverters & Solar Group'. Run by Everon."
+    },
+    {
+      "name": "Lithium battery information sharing group",
+      "members": 10100,
+      "activity": "10+/day",
+      "relevance": "medium",
+      "url": "https://www.facebook.com/groups/1217308475273306/"
+    },
+    {
+      "name": "Battery Traders Pakistan",
+      "members": 9300,
+      "activity": "10+/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/183947305288701/",
+      "notes": "Run by Tribal Batteries."
+    },
+    {
+      "name": "Lithium Battery in pakistan",
+      "members": 8200,
+      "activity": "40+/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/1317733819473714/"
+    },
+    {
+      "name": "Lithium Battery Pakistan",
+      "members": 7000,
+      "activity": "20+/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/438134847641188/"
+    },
+    {
+      "name": "online ups solar plates inverter lithium and dry batteries Fsd Pakistan",
+      "members": 5700,
+      "activity": "20+/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/710947727910100/",
+      "notes": "Faisalabad-focused."
+    },
+    {
+      "name": "Lithium cells and batteries Pakistan",
+      "members": 4000,
+      "activity": "20+/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/1251495363398843/"
+    },
+    {
+      "name": "Battery Dealers in Pakistan \ud83c\uddf5\ud83c\uddf0",
+      "members": 2400,
+      "activity": null,
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/530520149129547/"
+    },
+    {
+      "name": "Lithium Iron Phosphate Batteries Pakistan",
+      "members": 2000,
+      "activity": "9/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/2708623139320337/"
+    },
+    {
+      "name": "Lithium Batteries Lahore",
+      "members": 1900,
+      "activity": "10+/day",
+      "relevance": "high",
+      "url": "https://www.facebook.com/groups/2531961143822530/",
+      "notes": "Local to Lahore \u2014 high value despite small size."
+    },
+    {
+      "name": "Lithium Ion batteries in Pakistan",
+      "members": 639,
+      "activity": "6/day",
+      "relevance": "medium",
+      "url": "https://www.facebook.com/groups/758785093657669/"
+    },
+    {
+      "name": "Pakistan CNC Machinist Community",
+      "url": "https://www.facebook.com/groups/3474889972552893/",
+      "members": 110224,
+      "notes": "SKIP: rule 'only approve sales posts which list the price' + 3 join questions \u2014 conflicts with no-price rule."
+    }
   ]
 }
