@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:oklch(21% 0.012 30);--accent:oklch(46% 0.092 30);--sun:oklch(72% 0.13 72);--paper:oklch(98.5% 0.003 60);--wa:#1FA855}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:"Inter Tight",sans-serif;color:var(--ink);background:#eee}
+  .bg{position:absolute;left:0;top:-110px;width:1080px;height:1446px;object-fit:cover}
+  .top-wash{position:absolute;top:0;left:0;right:0;height:560px;background:linear-gradient(to bottom,rgba(250,248,245,.93),rgba(250,248,245,.75) 60%,transparent)}
+  .z{position:relative;z-index:2}
+  .logochip{position:absolute;top:52px;left:60px;display:flex;align-items:center}
+  .logochip img{height:52px}
+  .head{position:absolute;top:140px;left:60px;right:60px}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:82px;line-height:.98;letter-spacing:-.01em;margin-top:16px}
+  h1 em{font-style:italic;color:var(--accent)}
+  .sub{font-weight:600;font-size:27px;line-height:1.3;margin-top:22px;color:oklch(30% 0.012 30)}
+  .prod{position:absolute;left:40px;bottom:150px;width:400px;z-index:2}
+  .shadow{position:absolute;left:70px;bottom:138px;width:350px;height:40px;z-index:1;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent)}
+  .tag{position:absolute;left:470px;bottom:330px;z-index:3;background:rgba(255,255,255,.92);border-radius:14px;padding:16px 20px;box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:22px;font-weight:600;line-height:1.45}
+  .tag div::before{content:"✓ ";color:var(--wa);font-weight:800}
+  .foot{position:absolute;left:0;right:0;bottom:0;height:120px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 60px;z-index:3}
+  .prodname{font-family:"Instrument Serif",serif;font-size:36px;color:#fff;line-height:1}
+  .prodname b{font-weight:400;font-style:italic;color:var(--sun)}
+  .pill{background:var(--wa);color:#fff;font-weight:700;font-size:25px;border-radius:999px;padding:16px 28px;display:inline-flex;align-items:center;gap:12px}
+  .pill svg{width:26px;height:26px}
+</style>
+</head>
+<body>
+  <img class="bg" src="../assets/laser-clinic-scene.png" alt="" />
+  <div class="top-wash"></div>
+  <div class="logochip z"><img src="../assets/voltec-logo.png" alt="Voltec Appliances" /></div>
+  <div class="head z">
+    <div class="eyebrow">Laser clinics · Medical equipment</div>
+    <h1>Lakhon ki laser machine —<br/><em>voltage</em> ke ek jhatke se band?</h1>
+    <div class="sub">Voltec Servo Motor Stabilizer machine ko har waqt steady 220V deta hai — low ho ya high voltage.</div>
+  </div>
+  <div class="shadow"></div>
+  <canvas class="prod" id="prod"></canvas>
+  <script>
+  (function(){const im=new Image();im.onload=function(){const c=document.getElementById('prod');c.width=im.width;c.height=im.height;
+   const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data,W=c.width,H=c.height;
+   const seen=new Uint8Array(W*H),st=[];const white=i=>a[i*4]>232&&a[i*4+1]>232&&a[i*4+2]>232;
+   for(let X=0;X<W;X++){st.push(X,(H-1)*W+X)}for(let Y=0;Y<H;Y++){st.push(Y*W,Y*W+W-1)}
+   while(st.length){const i=st.pop();if(seen[i]||!white(i))continue;seen[i]=1;a[i*4+3]=0;const X=i%W,Y=(i/W)|0;
+     if(X>0)st.push(i-1);if(X<W-1)st.push(i+1);if(Y>0)st.push(i-W);if(Y<H-1)st.push(i+W);}
+   for(let i=0;i<W*H;i++){if(seen[i])continue;const X=i%W,Y=(i/W)|0;let n=0;
+     for(const j of [i-1,i+1,i-W,i+W]){if(j>=0&&j<W*H&&seen[j])n++}if(n){const v=(a[i*4]+a[i*4+1]+a[i*4+2])/3;if(v>215)a[i*4+3]=120}}
+   x.putImageData(d,0,0);};im.src="../assets/svc10-front.png";})();
+  </script>
+  <div class="tag">
+    <div>Steady 220V output</div>
+    <div>Low &amp; high voltage protection</div>
+    <div>Imported · 1 saal warranty</div>
+  </div>
+  <div class="foot">
+    <div class="prodname"><b>Voltec</b> Servo Motor Stabilizer<br/><span style="font-size:24px;font-family:'Inter Tight';color:rgba(255,255,255,.75)">Since 1995</span></div>
+    <div class="pill"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3C9 3 3.5 8.5 3.5 15.5c0 2.4.7 4.6 1.8 6.5L3 29l7.2-2.3c1.8 1 3.9 1.5 5.8 1.5 7 0 12.5-5.5 12.5-12.5S23 3 16 3z"/></svg>WhatsApp karein</div>
+  </div>
+</body>
+</html>
