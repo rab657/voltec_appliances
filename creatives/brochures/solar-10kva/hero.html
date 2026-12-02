@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>SVC-10KVA Solar Hero Composite</title>
+<!--
+  Hero photo for the brochure: the REAL SVC-10KVA (studio photo + clear-vinyl style A stickers, rendered by
+  ../../stickers/src/mockup.html?cab=svc10&line=solar&style=A&static=1&hvAt=58,16&sealAt=228,17 → assets/svc10-solar-A.png)
+  standing in an AI-made verandah with an empty floor under the inverter (assets/scene-empty.jpg, Higgsfield nano_banana_pro).
+  All numbers are scene px (2528 × 1696). Rendered by render.sh → assets/hero-composite.jpg.
+  Size: cabinet ≈ same width as the inverter and ~1.1× its height (real unit ≈ 36 cm wide, 58 cm tall with wheels).
+-->
+<style>
+  html, body { margin: 0; width: 2528px; height: 1696px; overflow: hidden; background: #000; }
+  .wrap { position: relative; width: 2528px; height: 1696px; }
+  .wrap > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .abs { position: absolute; }
+  /* cabinet: studio image box placed so its lid top = y 1072, wheel bottom = y 1542, centred under the inverter pipes */
+  .cab { position: absolute; left: 1641.7px; top: 1046.9px; width: 388.56px; height: 520.67px; }
+  .cab img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* lid + body + hinges, opaque. Polygon in studio-image px (2400 × 3216) as % */
+  .cab .body { clip-path: polygon(12.583% 5.193%, 13.083% 4.820%, 87.208% 4.820%, 87.708% 5.193%, 87.708% 10.261%, 87.500% 10.417%,
+      87.500% 89.708%, 12.708% 89.708%, 12.708% 75.218%, 11.667% 75.218%, 11.667% 67.537%, 12.708% 67.537%, 12.708% 26.648%,
+      11.667% 26.648%, 11.667% 19.061%, 12.708% 19.061%, 12.708% 10.417%, 12.583% 10.261%);
+    filter: sepia(.05) brightness(.95) contrast(1.02); }
+  /* soft shading over the cabinet: warm light from the left archway, a little darker towards the floor */
+  .cab .shade { position: absolute; inset: 0; clip-path: inherit; mix-blend-mode: multiply;
+    background: linear-gradient(to right, rgba(255,250,244,0) 0%, rgba(150,130,110,.10) 100%), linear-gradient(to bottom, rgba(0,0,0,0) 40%, rgba(110,90,70,.12) 100%); }
+  /* wheels + studio floor shadow, multiplied so the white studio floor disappears and the shadow lands on the terrazzo */
+  .cab .wheels { clip-path: inset(89.55% 14.5% 2.1% 15%); mix-blend-mode: multiply; filter: sepia(.1) brightness(.98); }
+  .shadow-wall { left: 1730px; top: 1090px; width: 292px; height: 430px; background: rgba(86,64,44,.26); filter: blur(24px); border-radius: 8px; }
+  .shadow-floor { left: 1668px; top: 1522px; width: 334px; height: 40px; background: rgba(48,34,22,.38); filter: blur(10px); border-radius: 50%; }
+  .shadow-under { left: 1700px; top: 1508px; width: 276px; height: 30px; background: rgba(40,28,18,.30); filter: blur(7px); }
+</style></head>
+<body><div class="wrap">
+  <img class="bg" src="assets/scene-empty.jpg" alt="">
+  <div class="abs shadow-wall"></div>
+  <div class="abs shadow-floor"></div>
+  <div class="abs shadow-under"></div>
+  <div class="cab">
+    <img class="wheels" src="assets/svc10-solar-A.png" alt="">
+    <img class="body" src="assets/svc10-solar-A.png" alt="">
+    <div class="shade" style="clip-path: polygon(13.083% 4.820%, 87.208% 4.820%, 87.708% 5.193%, 87.708% 10.261%, 87.500% 10.417%, 87.500% 89.708%, 12.708% 89.708%, 12.708% 10.417%, 12.583% 10.261%, 12.583% 5.193%)"></div>
+  </div>
+</div></body></html>

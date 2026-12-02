@@ -1,0 +1,9 @@
+# Raw Higgsfield scenes, references and job logs (large, regenerable). The final scene is assets/scene-empty.jpg.
+assets/scene-*.png
+assets/*-ref.jpg
+assets/gen*.json
+assets/gen*.err
+assets/svc10-solar-B.png
+assets/svc10-solar-scene.jpg
+# Rebuilt by render.sh
+assets/hero-composite.png

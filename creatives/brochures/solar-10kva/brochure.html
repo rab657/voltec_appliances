@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Voltec SVC-10KVA Solar Brochure</title>
+<meta name="viewport" content="width=794">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=block" rel="stylesheet">
+<!--
+  Voltec SVC-10KVA Solar Edition, 2-page A4 brochure (front + back).
+  Same build as the NEXcell 12.8V brochure, in the Voltec brand system (navy / Newsreader / Plus Jakarta / Plex Mono).
+  Render: ./render.sh  →  out/Voltec-SVC-10KVA-Solar-Brochure.pdf + out/Front.png + out/Back.png
+  ?only=front | ?only=back shows one page (used for the PNGs).
+  Facts used (owner-confirmed): output 220V ±3% · input 140–300V, 100–300V version · 2 transformers (buck-boost) ·
+  6 protections · 1-year warranty · sizing ≤6 kW inverter → 10 kVA (Raheel, 2 Dec 2026). No price, by rule.
+-->
+<style>
+  :root {
+    --navy: #16265F; --deep: #0D193A; --red: #A82C28; --amber: #F2B713; --amber-ink: #8A5A00;
+    --green: #1FA855; --blue: #2E7DEE; --mist: #C4CCE2;
+    --ink: #16265F; --ink-2: #3D4766; --ink-3: #6A7390; --rule: #DDE1EB; --tint: #EEF1F7; --tint-2: #F6F7FB;
+    --serif: "Newsreader", Georgia, serif; --sans: "Plus Jakarta Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; color: var(--ink); font-family: var(--sans);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; width: 794px; height: 1123px; overflow: hidden; background: #fff; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .only-front .page.back, .only-back .page.front { display: none; }
+
+  .pad { padding: 0 56px; }
+  .eyebrow { font: 600 11.5px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+
+  /* ---------- top bar ---------- */
+  .top { position: absolute; left: 56px; right: 56px; top: 44px; display: flex; align-items: center; justify-content: space-between; z-index: 3; }
+  .logo { height: 40px; display: block; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; background: var(--navy); color: #fff; border-radius: 8px;
+    padding: 9px 14px; font: 600 12.5px/1 var(--mono); letter-spacing: .1em; }
+  .chip .sun { width: 14px; height: 14px; color: var(--amber); }
+  .model-plain { font: 600 12.5px/1 var(--mono); letter-spacing: .1em; color: var(--navy); }
+
+  /* ---------- footer ---------- */
+  .foot { position: absolute; left: 56px; right: 56px; bottom: 40px; border-top: 2px solid var(--navy); padding-top: 16px;
+    display: flex; justify-content: space-between; align-items: flex-end; }
+  .contact { font: 700 13.5px/1.6 var(--sans); color: var(--navy); }
+  .contact span { color: var(--ink-3); font-weight: 600; }
+  .contact .wa { display: inline-flex; align-items: center; gap: 7px; }
+  .contact .wa svg { width: 15px; height: 15px; color: var(--green); }
+  .brandline { text-align: right; }
+  .brandline .eyebrow { color: var(--ink-3); font-size: 10.5px; letter-spacing: .16em; }
+  .brandline .addr { margin-top: 8px; font: 600 12.5px/1.45 var(--sans); color: var(--ink-2); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: var(--green); color: #fff; border-radius: 999px;
+    padding: 9px 16px 9px 13px; font: 800 13px/1 var(--sans); letter-spacing: .01em; }
+  .pill svg { width: 16px; height: 16px; }
+
+  /* =================== FRONT =================== */
+  /* Hero = hero.html composite: the REAL cabinet photo (clear-vinyl style A stickers) in an AI verandah, at true size. */
+  .hero { position: absolute; left: 0; right: 0; top: 0; height: 516px; overflow: hidden; background: var(--tint); }
+  .scene { position: absolute; left: 0; top: -8px; width: 794px; height: 532.7px; }
+  .scene > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene .stk { position: absolute; display: block; filter: saturate(.9) brightness(.95); }
+  .front .top .logo-chip { background: #fff; border-radius: 10px; padding: 7px 12px 7px 9px; display: inline-flex; }
+  .flowcard { position: absolute; left: 56px; bottom: 22px; z-index: 2; display: flex; align-items: center; gap: 14px;
+    background: #fff; border: 1px solid #DDE2EE; border-radius: 14px; padding: 11px 16px 12px; } /* no box-shadow: Chrome's PDF draws it as a grey box */
+  .flowcard .eyebrow { font-size: 9px; color: var(--ink-3); letter-spacing: .16em; }
+  .flowcard b { display: block; margin-top: 6px; font: 600 26px/1 var(--serif); letter-spacing: -.01em; }
+  .flowcard .in b { color: var(--red); } .flowcard .out b { color: var(--blue); }
+  .flowcard svg { width: 18px; height: 18px; color: #9AA6C4; margin-top: 12px; }
+  .hero .note { position: absolute; right: 10px; bottom: 9px; z-index: 2; font: 600 8px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    color: #fff; background: rgba(13,25,58,.5); padding: 4px 7px; border-radius: 5px; }
+
+  .f-body { position: absolute; left: 56px; right: 56px; top: 546px; }
+  .f-body .eyebrow { color: var(--navy); display: flex; align-items: center; gap: 10px; }
+  .f-body .eyebrow i { width: 22px; height: 2px; background: var(--amber); display: inline-block; }
+  h1 { margin: 14px 0 0; font: 600 58px/1.02 var(--serif); letter-spacing: -.022em; color: var(--navy); }
+  h1 em { font-style: italic; color: var(--red); }
+  .lede { margin: 16px 0 0; max-width: 600px; font: 500 16px/1.55 var(--sans); color: var(--ink-2); }
+  .ru { margin: 8px 0 0; font: 600 14px/1.4 var(--sans); font-style: italic; color: var(--ink-3); }
+
+  .stats { margin-top: 24px; border-top: 2px solid var(--navy); padding-top: 18px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .stat b { display: block; font: 600 38px/1 var(--serif); letter-spacing: -.02em; color: var(--navy); }
+  .stat b sub { font: 600 15px/1 var(--sans); vertical-align: baseline; margin-left: 3px; color: var(--ink-3); letter-spacing: 0; }
+  .stat span { display: block; margin-top: 8px; font: 500 13px/1.3 var(--sans); color: var(--ink-3); }
+
+  .badges { margin-top: 22px; display: flex; gap: 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 9px; border-radius: 999px; padding: 8px 14px 8px 10px; font: 600 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  .badge svg { width: 16px; height: 16px; }
+  .badge.solar { background: #FFF6D9; color: var(--amber-ink); } .badge.solar svg { color: #D99A00; }
+  .badge.shield { background: #E9F0FD; color: #1E56B0; } .badge.shield svg { color: var(--blue); }
+
+  /* =================== BACK =================== */
+  .b-body { position: absolute; left: 56px; right: 56px; top: 106px; }
+  h2 { margin: 0; font: 600 44px/1.02 var(--serif); letter-spacing: -.022em; color: var(--navy); }
+  h2 em { font-style: italic; color: var(--red); }
+  .cols { margin-top: 22px; display: grid; grid-template-columns: 1fr 236px; gap: 34px; }
+  .feat { display: grid; grid-template-columns: 40px 1fr; gap: 16px; margin-bottom: 13px; }
+  .feat:last-child { margin-bottom: 0; }
+  .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--tint); display: grid; place-items: center; color: var(--navy); }
+  .ic svg { width: 20px; height: 20px; }
+  .feat h3 { margin: 1px 0 0; font: 800 16px/1.25 var(--sans); color: var(--navy); letter-spacing: -.005em; }
+  .feat p { margin: 3px 0 0; font: 500 13.5px/1.42 var(--sans); color: var(--ink-2); }
+  .photo { border-radius: 16px; overflow: hidden; background: var(--tint); position: relative; height: 100%; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  .photo .cap { position: absolute; left: 10px; right: 10px; top: 10px; background: rgba(13,25,58,.88); color: #fff; border-radius: 10px; padding: 8px 11px 9px; }
+  .photo .cap .eyebrow { font-size: 9px; color: var(--amber); letter-spacing: .16em; }
+  .photo .cap div { margin-top: 5px; font: 600 11.5px/1.35 var(--sans); }
+
+  .flow { margin-top: 20px; background: var(--tint-2); border: 1px solid #E5E8F0; border-radius: 16px; padding: 14px 16px 16px; }
+  .flow-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .flow-head .eyebrow { color: var(--navy); }
+  .flow-head small { font: 600 12px/1 var(--sans); color: var(--ink-3); }
+  .steps { margin-top: 12px; display: grid; grid-template-columns: 1fr 20px 1fr 20px 1fr 20px 1fr; align-items: center; }
+  .step { background: #fff; border: 1px solid #E1E5EE; border-radius: 12px; padding: 0 11px; display: flex; gap: 9px; align-items: center; height: 54px; }
+  .step svg { width: 22px; height: 22px; flex: none; }
+  .step b { display: block; font: 800 12.5px/1.2 var(--sans); color: var(--navy); }
+  .step span { display: block; margin-top: 3px; font: 600 11px/1.2 var(--sans); color: var(--ink-3); }
+  .step.grid svg { color: var(--red); } .step.grid span { color: var(--red); }
+  .step.us { background: var(--navy); border-color: var(--navy); } .step.us b { color: #fff; } .step.us span { color: var(--amber); } .step.us svg { color: var(--amber); }
+  .step.inv svg, .step.home svg { color: var(--blue); }
+  .sep { color: #A3AECB; display: grid; place-items: center; } .sep svg { width: 14px; height: 14px; }
+
+  .specs { margin-top: 20px; }
+  .specs h4 { margin: 0; font: 600 24px/1 var(--serif); letter-spacing: -.015em; color: var(--navy); }
+  .tbl { margin-top: 10px; border-top: 2px solid var(--navy); display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 13.5px; line-height: 1.3; }
+  .row span { color: var(--ink-3); font-weight: 500; }
+  .row b { color: var(--navy); font-weight: 700; text-align: right; }
+</style></head>
+<body>
+<script>
+  const only = new URLSearchParams(location.search).get("only");
+  if (only) document.body.classList.add("only-" + only);
+</script>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></symbol>
+    <symbol id="i-coil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M8 9.6v8.2M12 10v8.5M16 9.6v8.2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14.2-1.5 7.3 5-2.5 5 2.5-1.5-7.3"/><path d="M12 6.5v5M10 8h1.6"/></symbol>
+    <symbol id="i-tower" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22 12 3l4 19"/><path d="M5 8h14M6.5 13h11M9.2 16.5l5.6 0M9.6 19.5 14 13M14.4 19.5 10 13"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="1.5"/><rect x="8" y="6" width="5" height="3"/><rect x="8" y="11" width="5" height="3"/><path d="M8 18h8"/></symbol>
+    <symbol id="i-inv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7.5" y="6" width="9" height="5" rx="1"/><path d="m10.5 14-1.5 3h3l-1.5 3"/><path d="M14.5 15.5h2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M9 21v-6h6v6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-5"/></symbol>
+  </defs>
+</svg>
+
+<!-- =========================== FRONT =========================== -->
+<section class="page front">
+  <div class="hero">
+    <div class="scene" id="scene">
+      <img class="bg" src="assets/hero-composite.jpg" alt="Voltec SVC-10KVA servo motor stabilizer connected to a solar inverter in a home">
+    </div>
+    <div class="flowcard">
+      <div class="in"><div class="eyebrow">Grid goes up to</div><b>300V</b></div>
+      <svg><use href="#i-arrow"/></svg>
+      <div class="out"><div class="eyebrow">Inverter gets</div><b>220V</b></div>
+    </div>
+    <span class="note">Illustration</span>
+  </div>
+  <div class="top">
+    <span class="logo-chip"><img class="logo" src="assets/voltec-logo.png" alt="Voltec Appliances"></span>
+    <span class="chip"><svg class="sun"><use href="#i-sun"/></svg>SVC-10KVA</span>
+  </div>
+
+  <div class="f-body">
+    <div class="eyebrow"><i></i>SVC-10KVA · 10 kVA · single phase</div>
+    <h1>Servo Motor Stabilizer<br><em>for Solar Inverter</em></h1>
+    <p class="lede">When grid voltage goes high, your solar inverter trips. This stabilizer gives it a steady 220V, so it keeps running and your appliances stay safe.</p>
+    <p class="ru">High voltage par bhi inverter trip nahi hoga.</p>
+
+    <div class="stats">
+      <div class="stat"><b>10<sub>kVA</sub></b><span>Capacity</span></div>
+      <div class="stat"><b>300<sub>V</sub></b><span>Max input</span></div>
+      <div class="stat"><b>220<sub>V</sub></b><span>Steady output (±3%)</span></div>
+      <div class="stat"><b>1<sub>year</sub></b><span>Warranty</span></div>
+    </div>
+
+    <div class="badges">
+      <span class="badge solar"><svg><use href="#i-sun"/></svg>Specially designed for solar inverters</span>
+      <span class="badge shield"><svg><use href="#i-inv"/></svg>Hybrid and on-grid inverters</span>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="contact">
+      <div class="wa"><svg><use href="#i-wa"/></svg>0321 1644447 <span>· WhatsApp</span></div>
+      <div>042 3636 8601 <span>· Showroom</span></div>
+      <div>voltecappliances@hotmail.com</div>
+      <div>www.voltecappliances.com</div>
+    </div>
+    <div class="brandline">
+      <div class="eyebrow">Manufacturer &amp; importer · Since 1995</div>
+      <div class="addr">Abid Market, 8/26 Temple Road, Lahore</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================== BACK =========================== -->
+<section class="page back">
+  <div class="top">
+    <img class="logo" src="assets/voltec-logo.png" alt="Voltec Appliances">
+    <span class="model-plain">SVC-10KVA · SOLAR</span>
+  </div>
+
+  <div class="b-body">
+    <h2>Made for solar. <em>Built to last.</em></h2>
+
+    <div class="cols">
+      <div>
+        <div class="feat"><div class="ic"><svg><use href="#i-bolt"/></svg></div>
+          <div><h3>Stops high-voltage trips</h3><p>Your solar inverter keeps running, even when the grid goes up to 300V.</p></div></div>
+        <div class="feat"><div class="ic"><svg><use href="#i-plug"/></svg></div>
+          <div><h3>Appliances stay safe</h3><p>When the inverter switches to the grid, your TV, fridge and ACs still get a steady 220V.</p></div></div>
+        <div class="feat"><div class="ic"><svg><use href="#i-coil"/></svg></div>
+          <div><h3>Smooth servo correction</h3><p>Two transformers (buck-boost). A servo motor adjusts the voltage smoothly, with no sudden jumps.</p></div></div>
+        <div class="feat"><div class="ic"><svg><use href="#i-shield"/></svg></div>
+          <div><h3>Six built-in protections</h3><p>High and low voltage, overload, short circuit, over-heat and a start-up delay.</p></div></div>
+        <div class="feat"><div class="ic"><svg><use href="#i-award"/></svg></div>
+          <div><h3>1-year warranty</h3><p>Every unit is covered for one full year. From Voltec, trusted since 1995.</p></div></div>
+      </div>
+      <div class="photo">
+        <img src="assets/svc10-inside-crop.jpg" alt="Inside the SVC-10KVA: two transformers">
+        <div class="cap"><div class="eyebrow">Inside the SVC-10KVA</div><div>Servo-driven coil on top, booster transformer below.</div></div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="flow-head"><div class="eyebrow">Where it goes</div><small>On the inverter's grid (AC) input</small></div>
+      <div class="steps">
+        <div class="step grid"><svg><use href="#i-tower"/></svg><div><b>Grid</b><span>up to 300V</span></div></div>
+        <div class="sep"><svg><use href="#i-arrow"/></svg></div>
+        <div class="step us"><svg><use href="#i-box"/></svg><div><b>SVC-10KVA</b><span>steady 220V</span></div></div>
+        <div class="sep"><svg><use href="#i-arrow"/></svg></div>
+        <div class="step inv"><svg><use href="#i-inv"/></svg><div><b>Solar inverter</b><span>stays on</span></div></div>
+        <div class="sep"><svg><use href="#i-arrow"/></svg></div>
+        <div class="step home"><svg><use href="#i-home"/></svg><div><b>Your home</b><span>appliances safe</span></div></div>
+      </div>
+    </div>
+
+    <div class="specs">
+      <h4>Specifications</h4>
+      <div class="tbl">
+        <div>
+          <div class="row"><span>Model</span><b>SVC-10KVA</b></div>
+          <div class="row"><span>Capacity</span><b>10 kVA</b></div>
+          <div class="row"><span>Phase</span><b>Single</b></div>
+          <div class="row"><span>Type</span><b>Servo motor</b></div>
+          <div class="row"><span>Input range</span><b>140–300V</b></div>
+          <div class="row"><span>Low-voltage version</span><b>100–300V</b></div>
+        </div>
+        <div>
+          <div class="row"><span>Output</span><b>220V ±3%</b></div>
+          <div class="row"><span>Transformers</span><b>2 (buck-boost)</b></div>
+          <div class="row"><span>Display</span><b>Digital input + output</b></div>
+          <div class="row"><span>Protections</span><b>6 built-in</b></div>
+          <div class="row"><span>Best for</span><b>Solar inverters up to 6 kW</b></div>
+          <div class="row"><span>Warranty</span><b>1 year</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="contact">
+      <div class="wa"><svg><use href="#i-wa"/></svg>0321 1644447 <span>· WhatsApp</span></div>
+      <div>042 3636 8601 <span>· Showroom</span></div>
+      <div>voltecappliances@hotmail.com</div>
+      <div>www.voltecappliances.com</div>
+    </div>
+    <div class="brandline">
+      <div class="eyebrow">Manufacturer &amp; importer · Since 1995</div>
+      <span class="pill"><svg><use href="#i-wa"/></svg>Send your inverter size on WhatsApp</span>
+    </div>
+  </div>
+</section>
+</body></html>
