@@ -23,7 +23,9 @@ import {
   formatPriceList,
   quickReply,
   splitReply,
+  systemPrompt,
 } from "./whatsapp-assistant-core";
+import { judgeChat, nextCustomerMessage, type SimTurn } from "./whatsapp-assistant-sim";
 
 // Server wiring for the WhatsApp reply assistant: Supabase reads/writes, the
 // Graph API sends (text and product photos), voice-note transcription, and env.
@@ -347,9 +349,11 @@ export async function previewReply(input: {
   history?: Array<{ from: "customer" | "voltec"; text: string }>;
   adHeadline?: string | null;
   instructions?: string | null;
+  /** Unsaved settings from the Ops page; the saved ones when absent. */
+  settings?: AiSettings | null;
 }): Promise<Preview> {
   settingsCache = null;
-  const ai = await loadAiSettings();
+  const ai = input.settings ?? (await loadAiSettings());
   const cfg = withSettings(readConfig(process.env), ai);
   const t0 = Date.now() - ((input.history?.length ?? 0) + 1) * 60_000;
   const history: ChatRow[] = [
@@ -453,4 +457,29 @@ export async function recordEchoes(body: WaWebhookBody): Promise<number> {
     }
   }
   return n;
+}
+
+// ── Playground: an AI customer and an AI judge (Ops "WhatsApp AI" page) ─────
+
+function simClient() {
+  const aws = awsClients(process.env);
+  if (!aws) throw new Error("VOLTEC_AWS_* keys missing");
+  const cfg = readConfig(process.env);
+  // The playground always runs on Bedrock; the judge uses the same model as the assistant.
+  const model = cfg.provider === "bedrock" ? cfg.model : "us.amazon.ergo-1.0";
+  return { bedrock: aws.bedrock, model };
+}
+
+export async function simCustomer(input: { persona: string; history: SimTurn[]; adHeadline?: string | null }) {
+  const { bedrock, model } = simClient();
+  return nextCustomerMessage(bedrock, model, input);
+}
+
+/** Judge a chat against exactly the rules the assistant had (saved or unsaved settings). */
+export async function simJudge(input: { history: SimTurn[]; persona?: string | null; expect?: string | null; settings?: AiSettings | null }) {
+  const { bedrock, model } = simClient();
+  const ai = input.settings ?? (await loadAiSettings());
+  const cfg = withSettings(readConfig(process.env), ai);
+  const rules = systemPrompt(FACTS, cfg.priceList, CATALOG, { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split });
+  return judgeChat(bedrock, model, { history: input.history, persona: input.persona, expect: input.expect, rules });
 }

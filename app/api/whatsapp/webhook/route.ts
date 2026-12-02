@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { ingestWhatsappWebhook, type WaWebhookBody } from "@/lib/whatsapp-leads";
 import { autoReply } from "@/lib/whatsapp-autoreply";
 import { hasEchoes, recordEchoes, runAssistant } from "@/lib/whatsapp-assistant";
+import { hasMedia, persistMedia } from "@/lib/whatsapp-media-store";
 import { hasStatuses, recordStatuses } from "@/lib/whatsapp-status";
 
 // WhatsApp Cloud API webhook.
@@ -99,6 +100,14 @@ export async function POST(req: Request) {
     if (hasStatuses(body)) {
       after(async () => {
         await recordStatuses(body);
+      });
+    }
+    // Keep our own copy of photos, videos, voice notes and documents: WhatsApp
+    // deletes them after about 30 days (lib/whatsapp-media-store.ts).
+    if (hasMedia(body)) {
+      after(async () => {
+        const n = await persistMedia(body);
+        if (n > 0) console.log(`[whatsapp] kept ${n} media file(s)`);
       });
     }
     // Raheel's own replies from the phone app (needs the smb_message_echoes field).
