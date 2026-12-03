@@ -4,7 +4,7 @@
 .sh { z-index: 80; color: #fff; font-family: var(--font-ui); }
 .sh.is-overlay { position: absolute; top: 0; inset-inline: 0; }
 .sh.is-solid { position: sticky; top: 0; background: var(--sh-night); border-bottom: 1px solid rgba(255,255,255,.08); }
-.sh-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--sh-g); }
+.sh-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--sh-g); max-width: var(--maxw); margin-inline: auto; }
 .sh.is-overlay .sh-in { padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
 .sh-chip { background: #fff; border-radius: 12px; padding: 6px 10px; display: flex; flex: none; }
 .sh-chip img { height: 34px; width: auto; display: block; }

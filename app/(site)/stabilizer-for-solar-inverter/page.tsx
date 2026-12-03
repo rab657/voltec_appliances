@@ -89,7 +89,7 @@ const OPTIONS: { model: string; href?: string; img: string; inv: string; input: 
   {
     model: "SVC-15KVA (INV)",
     href: INV15,
-    img: "/assets/solar/svc15-solar.jpg",
+    img: "/assets/cards/svc15-inv-studio.webp",
     inv: "Inverter 6–10 kW",
     input: "From 140V or 100V, up to 300V",
     price: <>Price on WhatsApp, same day</>,

@@ -86,7 +86,7 @@ const SLIDES: Slide[] = [
       alt: "Voltec SJW-60KVA three-phase stabilizer in a CNC workshop",
     },
     href: "/products/vt-ind-60k",
-    thumb: "/assets/industrial/sjw60k-1.webp",
+    thumb: "/assets/cards/sjw60-studio.webp",
     thumbAlt: "Voltec SJW-60KVA three-phase stabilizer",
     product: "SJW-60KVA three-phase stabilizer for CNC machines",
   },

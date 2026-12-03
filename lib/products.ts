@@ -503,8 +503,6 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-svc-15k",
     short: "For the whole home",
-    // Studio card photo (AI-cleaned from the real unit, 2026-12-03).
-    cardImage: "assets/cards/svc15-studio.webp",
     name: "SVC Servo Stabilizer — 15kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -513,7 +511,8 @@ export const PRODUCTS: Product[] = [
     highlight: ["15kVA", "whole-home"],
     description:
       "Smooth, steady voltage the moment your mains acts up. This servo motor (SVC type) stabilizer moves a carbon-brush slider across an autotransformer, not a stepped relay. So your AC, motors, and electronics get steady 220V even when WAPDA gives you 150V or 270V. It has copper windings, large contacts, and a thermal-cutoff controller. This design has run in Pakistani homes and shops for over 15 years.",
-    image: "assets/svc-stabilizer.png",
+    // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
+    image: "assets/cards/svc15-studio.webp",
     specs: [
       ["Technology", "SVC — servo motor"],
       ["Capacity", "15kVA, single-phase"],
@@ -528,8 +527,6 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-svc-15k-inv",
     short: "Solar inverters, 6–10 kW",
-    // Studio card photo (AI-cleaned from the real unit, 2026-12-03).
-    cardImage: "assets/cards/svc15-inv-studio.webp",
     name: "SVC-15KVA (INV) — Servo Stabilizer for Solar Inverter",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -540,8 +537,9 @@ export const PRODUCTS: Product[] = [
     highlight: ["300V", "max input"],
     description:
       "The SVC-15KVA (INV) is the servo motor stabilizer for a bigger solar inverter, from 6 up to 10 kW, hybrid or on-grid. It goes on the grid side and gives the inverter a steady 220V, so it stops tripping on high or low voltage, and it keeps working up to 300V. A 100V version is available for very low voltage. It works with net metering and has a 1-year warranty. Send your inverter size on WhatsApp for the price, the same day.",
-    image: "assets/solar/svc15-solar.jpg",
-    images: ["assets/solar/svc15-solar.jpg", "assets/solar/svc10-solar-inverter.jpg"],
+    // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
+    image: "assets/cards/svc15-inv-studio.webp",
+    images: ["assets/cards/svc15-inv-studio.webp", "assets/solar/svc10-solar-inverter.jpg"],
     guide: { href: "/stabilizer-for-solar-inverter", label: "Stabilizer for solar inverter: all models and sizes" },
     features: [
       "Stops high-voltage trips: keeps correcting up to 300V",
@@ -610,8 +608,6 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-svc-30k-60v",
     short: "Works from 60V",
-    // Studio card photo (AI-cleaned from the real unit, 2026-12-03); the cover is a campaign poster.
-    cardImage: "assets/cards/tnd30-studio.webp",
     name: "SVC Servo Stabilizer — 30kVA Ultra Low Voltage (60V)",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -625,11 +621,12 @@ export const PRODUCTS: Product[] = [
       "Most stabilizers cut off below 150V. This one starts working at 60V. It is a 30kVA single-phase servo stabilizer for the weakest lines in the country — the factory areas of Faisalabad, Karachi and Lahore, Peshawar, Swabi and Mardan, and Gilgit and Skardu, where voltage drops all day and machines stall. A servo motor sweeps a slider across a high-quality copper autotransformer and holds a steady 220V from 60V all the way up to 250V. Built from excellent quality raw materials. This is a single-phase unit, not three-phase.",
     // Cover is the campaign creative, minus its baked-in phone CTA — the page has
     // its own WhatsApp/call buttons, and the printed number was a digit short.
-    image: "assets/svc-60v/svc60-hero.webp",
+    // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
+    image: "assets/cards/tnd30-studio.webp",
     images: [
+      "assets/cards/tnd30-studio.webp",
       "assets/svc-60v/svc60-hero.webp",
       "assets/svc-60v/svc60-cover.webp",
-      "assets/svc-60v/svc60-unit.webp",
       "assets/svc-60v/svc60-260v.webp",
     ],
     videos: [
@@ -780,8 +777,6 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-ind-50k",
     short: "Factories and cold storage",
-    // Studio card photo (AI-cleaned from the real unit, 2026-12-03).
-    cardImage: "assets/cards/sjw50-studio.webp",
     name: "Voltec 3-Phase SJW Industrial Stabilizer — 50kVA",
     category: "3-Phase Industrial Stabilizers",
     categoryId: "industrial",
@@ -793,8 +788,9 @@ export const PRODUCTS: Product[] = [
     price: 340000,
     description:
       "Voltage swings burn motors and stop machines, and the repair costs far more than protection. This imported SJW 50kVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so your whole setup keeps running on stable power. It holds 220V per phase from 150V to 260V input, and cuts off on over- or under-voltage and on phase failure before damage reaches the load. Built for factories, workshops, cold storage, commercial buildings, clinics and plazas.",
-    image: "assets/industrial/sjw50k-1.webp",
-    images: ["assets/industrial/sjw50k-1.webp"],
+    // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
+    image: "assets/cards/sjw50-studio.webp",
+    images: ["assets/cards/sjw50-studio.webp"],
     features: [
       "Per phase: 150V – 260V input → 220V ±2.5% output",
       "Three phase: 260V – 450V input → 385V ±3% output",
@@ -823,8 +819,6 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-ind-60k",
     short: "Factory lines, laser machines",
-    // Studio card photo (AI-cleaned from the real unit, 2026-12-03).
-    cardImage: "assets/cards/sjw60-studio.webp",
     name: "Voltec 3-Phase SJW Industrial Stabilizer — 60kVA",
     category: "3-Phase Industrial Stabilizers",
     categoryId: "industrial",
@@ -835,8 +829,9 @@ export const PRODUCTS: Product[] = [
     highlight: ["60kVA", "3-phase"],
     description:
       "Laser and CNC machines stop, or get damaged, when the voltage swings. This imported SJW 60kVA three-phase servo stabilizer uses buck & boost with a double transformer: it boosts low voltage and cuts high voltage, and holds the output at 380V ±3% from 220V to 470V input. It cuts off on over- or under-voltage and on phase failure, and waits a set delay before it reconnects the load. The video shows one running a laser-machine production line.",
-    image: "assets/industrial/sjw60k-1.webp",
-    images: ["assets/industrial/sjw60k-1.webp"],
+    // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
+    image: "assets/cards/sjw60-studio.webp",
+    images: ["assets/cards/sjw60-studio.webp"],
     videos: ["assets/industrial/sjw60k-laser.mp4"],
     features: [
       "Three phase: 220V – 470V input → 380V ±3% output (adjustable)",
