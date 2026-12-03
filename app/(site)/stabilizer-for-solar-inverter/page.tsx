@@ -84,7 +84,7 @@ const OPTIONS: { model: string; href?: string; img: string; inv: string; input: 
         Starts from {rs(PRICE_140)} <span>· {rs(PRICE_100)} for the 100V version</span>
       </>
     ),
-    wa: "Assalam o Alaikum Voltec! Solar inverter ke liye SVC-10KVA (INV) chahiye. Inverter: hybrid / on-grid, ___ kW. City: ___",
+    wa: "Hi Voltec! Solar inverter ke liye SVC-10KVA (INV) chahiye. Inverter: hybrid / on-grid, ___ kW. City: ___",
   },
   {
     model: "SVC-15KVA (INV)",
@@ -93,7 +93,7 @@ const OPTIONS: { model: string; href?: string; img: string; inv: string; input: 
     inv: "Inverter 6–10 kW",
     input: "From 140V or 100V, up to 300V",
     price: <>Price on WhatsApp, same day</>,
-    wa: "Assalam o Alaikum Voltec! Solar inverter ke liye SVC-15KVA (INV) ka price chahiye. Inverter: hybrid / on-grid, ___ kW. City: ___",
+    wa: "Hi Voltec! Solar inverter ke liye SVC-15KVA (INV) ka price chahiye. Inverter: hybrid / on-grid, ___ kW. City: ___",
   },
   {
     model: "Bigger or 3-phase",
@@ -101,7 +101,7 @@ const OPTIONS: { model: string; href?: string; img: string; inv: string; input: 
     inv: "Over 10 kW or 3-phase",
     input: "Sized to your inverter",
     price: <>Sized and priced on WhatsApp</>,
-    wa: "Assalam o Alaikum Voltec! Solar inverter ke liye bara / 3-phase stabilizer chahiye. Inverter: ___ kW, single / 3-phase. City: ___",
+    wa: "Hi Voltec! Solar inverter ke liye bara / 3-phase stabilizer chahiye. Inverter: ___ kW, single / 3-phase. City: ___",
   },
 ];
 
@@ -509,7 +509,7 @@ export default async function SolarInverterStabilizerPage() {
               lead
               from="solar-inverter-installer"
               productName="special price for installers"
-              message="Assalam o Alaikum Voltec! Main solar installer / company hoon. Special price chahiye. Inverter sizes: ___ Quantity: ___"
+              message="Hi Voltec! Main solar installer / company hoon. Special price chahiye. Inverter sizes: ___ Quantity: ___"
             >
               Get the special price
             </WhatsAppButton>

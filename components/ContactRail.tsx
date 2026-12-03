@@ -5,6 +5,7 @@ import { whatsappLink } from "@/lib/wa-link";
 import { SITE } from "@/lib/site";
 import { WhatsAppIcon, PhoneIcon, PinIcon, MailIcon, QrIcon } from "./icons";
 import { track } from "@/lib/analytics";
+import { adParams, getAdRef } from "@/lib/ad-ref";
 import { useI18n } from "./I18nProvider";
 
 // Persistent right-edge contact rail — one tap to reach Voltec by every channel:
@@ -21,7 +22,8 @@ export default function ContactRail() {
   // can optimize toward it and the ad report counts it. The rail is where nearly
   // all landing-page contacts actually happen (people take the 1-tap rail over
   // the in-page picker), so this is the fix that makes those leads measurable.
-  const isLanding = /^\/(solar|ac)(\/|$)/.test(pathname);
+  // + /stabilizer-for-solar-inverter, the solar ads' landing page (2026-12-04).
+  const isLanding = /^\/(solar|ac|stabilizer-for-solar-inverter)(\/|$)/.test(pathname);
   const waEvent = isLanding ? "lead" : "whatsapp_click";
   const from = isLanding ? pathname.split("/")[1] : "";
   // Product pages carry their own phone bar (Call + WhatsApp for that product).
@@ -53,7 +55,13 @@ export default function ContactRail() {
       subkey: "rail.wa.sub",
       /** Phone bar label ("WhatsApp us"); the desktop rail keeps the short one. */
       mkey: "p2.waUs",
-      onClick: () => track(waEvent, { product: "rail", channel: "whatsapp", from }),
+      onClick: () =>
+        track(waEvent === "lead" || getAdRef() ? "lead" : "whatsapp_click", {
+          product: "rail",
+          channel: "whatsapp",
+          from,
+          ...adParams(),
+        }),
     },
     {
       key: "email",

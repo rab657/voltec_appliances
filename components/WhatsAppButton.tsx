@@ -2,6 +2,7 @@
 import { whatsappLink } from "@/lib/wa-link";
 import { WhatsAppIcon } from "./icons";
 import { track } from "@/lib/analytics";
+import { adParams, getAdRef } from "@/lib/ad-ref";
 
 export default function WhatsAppButton({
   productName,
@@ -34,10 +35,12 @@ export default function WhatsAppButton({
       rel="noopener"
       className={`btn ${cls} ${className}`}
       onClick={() =>
-        track(lead ? "lead" : "whatsapp_click", {
+        // A tap from someone who came from an ad is a lead too (lib/ad-ref.ts).
+        track(lead || getAdRef() ? "lead" : "whatsapp_click", {
           product: productName || "general",
           channel: "whatsapp",
           ...(from ? { from } : {}),
+          ...adParams(),
         })
       }
     >
