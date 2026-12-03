@@ -1179,8 +1179,8 @@ export const PRODUCTS: Product[] = [
     tagline: "Buck & boost 3-phase servo stabilizer with a double transformer, for factory lines and laser machines.",
     useFor: "A factory line, laser or CNC machines, or a plaza on a 3-phase line",
     highlight: ["60kVA", "3-phase"],
-    // Public price (Raheel, 2026-12-04: "all prices can go public"). Same as the WhatsApp price list.
-    price: 425000,
+    // Public price (Raheel, 2026-12-04: "make this Rs.450,000"; was 425,000).
+    price: 450000,
     description:
       "Laser and CNC machines stop, or get damaged, when the voltage swings. This imported SJW 60kVA three-phase servo stabilizer uses buck & boost with a double transformer: it boosts low voltage and cuts high voltage, and holds the output at 380V ±3% from 220V to 470V input. It cuts off on over- or under-voltage and on phase failure, and waits a set delay before it reconnects the load. The video shows one running a laser-machine production line.",
     // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").

@@ -35,7 +35,7 @@ const ROWS: Row[] = [
   { use: "Loads of 6–10 kW: a 6–10 kW solar inverter, CNC or laser machine", model: "Servo (SVC) 15 kVA", handles: "220V ±3%, input from 140V (Rs 95,000) or from 100V (Rs 120,000)", href: "/products/vt-svc-15k", price: "Rs 95,000", note: "from 140V" },
   { use: "Very weak line: works from 60V", model: "Servo (SVC) 30 kVA ultra low voltage", handles: "60–250V in, 220V ±3% out, single-phase", href: "/products/vt-svc-30k-60v", price: "Rs 220,000" },
   { use: "Factory or any three-phase load", model: "SJW 3-phase 50 kVA", handles: "150–260V per phase in, 220V ±2.5% out", href: "/products/vt-ind-50k", price: "Rs 340,000" },
-  { use: "Laser or CNC machines, a factory line on three-phase", model: "SJW 3-phase 60 kVA", handles: "220–470V in, 380V ±3% out, buck & boost, double transformer", href: "/products/vt-ind-60k", price: "Rs 425,000" },
+  { use: "Laser or CNC machines, a factory line on three-phase", model: "SJW 3-phase 60 kVA", handles: "220–470V in, 380V ±3% out, buck & boost, double transformer", href: "/products/vt-ind-60k", price: "Rs 450,000" },
 ];
 
 const QUOTED = "5, 7 and 20 kVA servo, three-phase 100, 200 and 500 kVA, and the A-25 and A-50 for a fridge or small AC";
@@ -43,7 +43,7 @@ const QUOTED = "5, 7 and 20 kVA servo, three-phase 100, 200 and 500 kVA, and the
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What is the price of a voltage stabilizer in Pakistan?",
-    a: "Voltec prices (December 2026, 1-year warranty on all): Servo (SVC) 1 kVA Rs 14,000. AC stabilizers A-100 R2 Rs 24,000, R3 Rs 29,000, R4 Rs 32,000. Servo (SVC) 10 kVA Rs 90,000 (input from 140V) or Rs 95,000 (from 100V). Servo 15 kVA Rs 95,000 (from 140V) or Rs 120,000 (from 100V). Servo 30 kVA for very low voltage (works from 60V) Rs 220,000. Three-phase SJW 50 kVA Rs 340,000 and 60 kVA Rs 425,000. Other sizes: send the size and your city on WhatsApp and we reply the same day.",
+    a: "Voltec prices (December 2026, 1-year warranty on all): Servo (SVC) 1 kVA Rs 14,000. AC stabilizers A-100 R2 Rs 24,000, R3 Rs 29,000, R4 Rs 32,000. Servo (SVC) 10 kVA Rs 90,000 (input from 140V) or Rs 95,000 (from 100V). Servo 15 kVA Rs 95,000 (from 140V) or Rs 120,000 (from 100V). Servo 30 kVA for very low voltage (works from 60V) Rs 220,000. Three-phase SJW 50 kVA Rs 340,000 and 60 kVA Rs 450,000. Other sizes: send the size and your city on WhatsApp and we reply the same day.",
   },
   {
     q: "Why is a Voltec stabilizer worth its price?",
@@ -79,7 +79,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the servo motor stabilizer price in Pakistan?",
-    a: "Voltec servo motor stabilizers (December 2026): 1 kVA Rs 14,000; 10 kVA Rs 90,000 with input from 140V or Rs 95,000 from 100V; 15 kVA Rs 95,000 from 140V or Rs 120,000 from 100V; 30 kVA for very low voltage (from 60V) Rs 220,000; three-phase SJW 50 kVA Rs 340,000 and 60 kVA Rs 425,000. Every Voltec servo stabilizer has a 1-year warranty. For other sizes, WhatsApp +92 321 1644447 with your load and lowest voltage.",
+    a: "Voltec servo motor stabilizers (December 2026): 1 kVA Rs 14,000; 10 kVA Rs 90,000 with input from 140V or Rs 95,000 from 100V; 15 kVA Rs 95,000 from 140V or Rs 120,000 from 100V; 30 kVA for very low voltage (from 60V) Rs 220,000; three-phase SJW 50 kVA Rs 340,000 and 60 kVA Rs 450,000. Every Voltec servo stabilizer has a 1-year warranty. For other sizes, WhatsApp +92 321 1644447 with your load and lowest voltage.",
   },
   {
     q: "Does a servo stabilizer protect from high voltage too?",
