@@ -21,6 +21,8 @@ export interface Product {
   /** Slug of a dedicated showcase landing page family, e.g. "stabilizer". */
   showcase?: string;
   tagline: string;
+  /** 3–4 word line for listing cards (Raheel, 2026-12-03: "3-4 words"). */
+  short?: string;
   highlight?: [string, string];
   description: string;
   image: string;

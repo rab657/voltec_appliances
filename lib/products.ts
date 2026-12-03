@@ -320,6 +320,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-1k",
+    short: "For TV and fridge",
     name: "SVC Servo Stabilizer — 1kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -341,6 +342,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-3k",
+    short: "For a single AC",
     name: "SVC Servo Stabilizer — 3kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -362,6 +364,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-5k",
+    short: "For a small home",
     name: "SVC Servo Stabilizer — 5kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -385,6 +388,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-7k",
+    short: "For 1–2 ACs",
     name: "SVC Servo Stabilizer — 7kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -406,6 +410,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-10k",
+    short: "Two ACs, whole house",
     // Clean product photo for listing cards (the cover is a campaign poster).
     cardImage: "assets/svc/svc10-front.webp",
     name: "SVC Servo Stabilizer — 10kVA",
@@ -446,6 +451,7 @@ export const PRODUCTS: Product[] = [
   // No copper claim (Raheel removed it from the brochure). Overview page: /stabilizer-for-solar-inverter.
   {
     id: "vt-svc-10k-inv",
+    short: "Solar inverters, 6 kW",
     name: "SVC-10KVA (INV) — Servo Stabilizer for Solar Inverter",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -496,6 +502,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-15k",
+    short: "For the whole home",
     name: "SVC Servo Stabilizer — 15kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -518,6 +525,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-15k-inv",
+    short: "Solar inverters, 6–10 kW",
     name: "SVC-15KVA (INV) — Servo Stabilizer for Solar Inverter",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -551,6 +559,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-20k",
+    short: "Large home or shop",
     name: "SVC Servo Stabilizer — 20kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -572,6 +581,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-30k",
+    short: "Shops and commercial loads",
     name: "SVC Servo Stabilizer — 30kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -595,6 +605,7 @@ export const PRODUCTS: Product[] = [
   // its input range is genuinely different (60V, not 150V) — see CLAUDE.md.
   {
     id: "vt-svc-30k-60v",
+    short: "Works from 60V",
     // Clean product photo for listing cards (the cover is a campaign poster).
     cardImage: "assets/svc-60v/svc60-unit.webp",
     name: "SVC Servo Stabilizer — 30kVA Ultra Low Voltage (60V)",
@@ -647,6 +658,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-avr-a25",
+    short: "Fridges and deep freezers",
     name: "Voltec A-25 — Refrigerator Stabilizer (2500W)",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -670,6 +682,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-avr-a50",
+    short: "For 1–1.5 ton ACs",
     name: "Voltec A-50 — Split AC Stabilizer (5000W)",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -692,6 +705,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-avr-a100-r2",
+    short: "For ACs, from 150V",
     name: "Voltec A-100 R2 — AC Stabilizer",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -713,6 +727,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-avr-a100-r3",
+    short: "For ACs, from 120V",
     name: "Voltec A-100 R3 — AC Stabilizer",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -734,6 +749,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-avr-a100-r4",
+    short: "For ACs, from 100V",
     name: "Voltec A-100 R4 — AC Stabilizer",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -759,6 +775,7 @@ export const PRODUCTS: Product[] = [
   // 385V ±3% — the 100/200/500kVA entries below say 400V ±1%; unconfirmed which is right.
   {
     id: "vt-ind-50k",
+    short: "Factories and cold storage",
     name: "Voltec 3-Phase SJW Industrial Stabilizer — 50kVA",
     category: "3-Phase Industrial Stabilizers",
     categoryId: "industrial",
@@ -799,6 +816,7 @@ export const PRODUCTS: Product[] = [
   // their OK). The price stays on WhatsApp, where the assistant quotes it.
   {
     id: "vt-ind-60k",
+    short: "Factory lines, laser machines",
     name: "Voltec 3-Phase SJW Industrial Stabilizer — 60kVA",
     category: "3-Phase Industrial Stabilizers",
     categoryId: "industrial",
@@ -833,6 +851,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-ind-100k",
+    short: "Factories and mills",
     name: "Voltec 3-Phase SJW Industrial Stabilizer — 100kVA",
     category: "3-Phase Industrial Stabilizers",
     categoryId: "industrial",
@@ -856,6 +875,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-ind-200k",
+    short: "Heavy industrial lines",
     name: "Voltec 3-Phase SJW Industrial Stabilizer — 200kVA",
     category: "3-Phase Industrial Stabilizers",
     categoryId: "industrial",
@@ -879,6 +899,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-ind-500k",
+    short: "For very large plants",
     name: "Voltec 3-Phase SJW Industrial Stabilizer — 500kVA",
     category: "3-Phase Industrial Stabilizers",
     categoryId: "industrial",
@@ -903,6 +924,7 @@ export const PRODUCTS: Product[] = [
   // ===== LITHIUM CELLS =====
   {
     id: "vt-eve-lf100",
+    short: "Original EVE, Grade A",
     // Clean product photo for listing cards (the cover is a campaign poster).
     cardImage: "assets/cells/cell-2.webp",
     name: "EVE LF100LA — 3.2V 100Ah LFP Cell",
@@ -978,6 +1000,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-relay-t73",
+    short: "PCB relay, 10A",
     name: "Wirell T73 PCB Relay — 5A/7A/10A",
     category: "Electric Parts",
     categoryId: "parts",
@@ -1003,6 +1026,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-relay-t90",
+    short: "PCB relay, 40A",
     name: "Wirell T90 PCB Relay — 20A/30A/40A",
     category: "Electric Parts",
     categoryId: "parts",
@@ -1030,6 +1054,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-led-5630",
+    short: "7-segment LED display",
     name: "7-Segment LED Display — 5630",
     category: "Electric Parts",
     categoryId: "parts",
@@ -1049,6 +1074,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-led-4630",
+    short: "Small 7-segment display",
     name: "7-Segment LED Display — 4630",
     category: "Electric Parts",
     categoryId: "parts",
