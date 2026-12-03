@@ -1,7 +1,11 @@
 /* Map next/font self-hosted families onto the design-system font variables.
    Loaded AFTER styles.css so these :root declarations win. */
 :root {
-  --font-display: var(--f-display), "Times New Roman", serif;
-  --font-ui: var(--f-ui), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--f-outfit), "Helvetica Neue", Arial, sans-serif;
+  --font-ui: var(--f-outfit), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--f-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
+
+/* Outfit has no italic. Headings used Instrument Serif italic for the one emphasis
+   word; keep the accent colour but drop the faux slant. */
+:is(h1, h2, h3, h4) em { font-style: normal !important; }

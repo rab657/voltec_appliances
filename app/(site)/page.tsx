@@ -1,28 +1,18 @@
 import Link from "next/link";
-import { getImageProps } from "next/image";
 import { PRODUCTS } from "@/lib/products";
 import { getPublishedPosts } from "@/lib/blog";
-import { FAMILIES, membersOf, leadOf, isProductInHiddenFamily } from "@/lib/showcase-data";
+import { isProductInHiddenFamily } from "@/lib/showcase-data";
 import EcomCard from "@/components/EcomCard";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import HeroSlider from "@/components/HeroSlider";
+import HomeHero from "@/components/home/HomeHero";
+import HomeRange from "@/components/home/HomeRange";
 import JsonLd from "@/components/JsonLd";
 import ShowroomMap from "@/components/ShowroomMap";
 import { getT, getContent } from "@/lib/i18n-server";
-import { getMediaMap, applyMedia, type MediaMap } from "@/lib/product-media";
+import { getMediaMap, applyMedia } from "@/lib/product-media";
+import "@/styles/home.css";
 
 const FEATURED_IDS = ["vt-eve-lf100", "vt-ind-200k", "vt-svc-5k"];
-
-// Stabilizer slides that rotate after the EVE cells in the hero feature. Copy
-// lives in the i18n dictionary (home.slide.<key>.{badge,title,sub,link}).
-const HERO_STAB_SLIDES = [
-  { key: "svc", href: "/products/vt-svc-10k", img: "/assets/svc/svc10-front.webp", fit: "contain", tech: "SVC",
-    alt: "Voltec SVC-10KVA servo voltage stabilizer, front view" },
-  { key: "ulv", href: "/products/vt-svc-30k-60v", img: "/assets/svc-60v/svc60-slide.webp", fit: "cover", tech: "SVC",
-    alt: "Voltec 30kVA ultra-low-voltage single-phase servo stabilizer cabinet" },
-  { key: "ind", href: "/products?range=industrial", img: "/assets/industrial-sjw.png", fit: "contain", tech: "SVC",
-    alt: "Three-phase SJW industrial servo voltage stabilizer cabinet" },
-] as const;
 
 // Each card's copy lives in the i18n dictionary (serve.<key>.{t,d,tag}).
 const SERVE_KEYS = ["med", "ind", "gov", "home"];
@@ -56,86 +46,6 @@ const HOME_FAQS: { q: string; a: string }[] = [
   },
 ];
 
-// Single, non-redundant navigation: the real Voltec product lines. The three
-// stabilizer series (SVC / AVR / IGBT) plus Industrial, Cells and Accessories.
-// Each band opens PRODUCT pages, never the showcase (user, 2026-08-19): a line
-// with one model goes straight to that model's page, a multi-model line to its
-// range collection on /products.
-const norm = (s: string) =>
-  s.startsWith("/") || s.startsWith("http") ? s : `/${s}`;
-
-// Range band art is often a full-size admin upload (the SVC and AVR covers were
-// 1.9 MB and 1.3 MB PNGs). Route it through the image optimiser for a sized WebP
-// srcset, but keep a plain <img> so the existing .range-band-media CSS still
-// controls fit. Hosts outside next.config's remotePatterns are passed through.
-const OPTIMISABLE = "https://wgkcchloqinvhfqmxrnh.supabase.co/storage/v1/object/public/product-images/";
-function bandImg(src: string, alt: string) {
-  if (!src.startsWith("/") && !src.startsWith(OPTIMISABLE)) return { src, alt };
-  const { props } = getImageProps({
-    src,
-    alt,
-    width: 1200,
-    height: 900,
-    sizes: "(max-width: 860px) 100vw, 50vw",
-  });
-  return props;
-}
-
-function buildRange(mediaMap: MediaMap) {
-  const fam = (slug: string) => FAMILIES.find((f) => f.slug === slug)!;
-  const tile = (slug: string) => {
-    const f = fam(slug);
-    const merged = membersOf(f).map((p) => applyMedia(p, mediaMap));
-    const visible = merged.filter((p) => !p.hidden);
-    const lead = leadOf(visible.length ? visible : merged);
-    const n = visible.length;
-    // Admin-uploaded category cover (admin/products → "Homepage images") wins.
-    const cover = mediaMap[`homecover-${f.key}`]?.images?.[0];
-    return {
-      href: n === 1 && lead ? `/products/${lead.id}` : `/products?range=${f.slug}`,
-      // Priority: admin category cover → curated band art → lead model's admin
-      // photo → family fallback. A category gets a bespoke band image without
-      // losing the upload-to-update behaviour for those that don't set one.
-      img: norm(cover || f.bandImage || lead?.image || f.image),
-      // A deliberate cover image (admin upload or curated art) is full-bleed
-      // (cover); a product-photo fallback is shown whole, padded (contain).
-      art: Boolean(cover || f.bandImage),
-      name: f.name,
-      blurb: f.blurb,
-      meta: `${n} model${n === 1 ? "" : "s"}`,
-      tag: f.tag,
-      catId: f.categoryId,
-    };
-  };
-  // A line drops out entirely when it's flagged hidden (e.g. not-yet-launched
-  // IGBT/SCR) OR when every one of its models is hidden — matching the catalog,
-  // so an all-hidden line never shows an empty "0 models" band.
-  const hasVisibleModels = (slug: string) =>
-    membersOf(fam(slug)).map((p) => applyMedia(p, mediaMap)).some((p) => !p.hidden);
-  const famSlugs = [
-    "smart-inverter-voltage-stabilizer",
-    "cells",
-    "industrial",
-    "svc",
-    "scr",
-    "avr",
-  ].filter((slug) => !fam(slug).hidden && hasVisibleModels(slug));
-  const partsCover = mediaMap["homecover-parts"]?.images?.[0];
-  return [
-    ...famSlugs.map(tile),
-    {
-      href: "/products?cat=parts",
-      img: partsCover ? norm(partsCover) : "/assets/prod-relay.jpg",
-      art: Boolean(partsCover),
-      name: "Electric Parts",
-      blurb: "Wirell PCB relays (T73 / T90) and 7-segment LED displays (5630 / 4630) — the electronics our engineers keep in stock.",
-      meta: "Relays · LED",
-      tag: undefined as string | undefined,
-      catId: "parts" as const,
-    },
-  ];
-}
-
 export default async function HomePage() {
   const t = await getT();
   const { lc } = await getContent();
@@ -145,88 +55,40 @@ export default async function HomePage() {
     .map((p) => applyMedia(p, mediaMap))
     .filter((p) => !p.hidden && !isProductInHiddenFamily(p));
   const posts = (await getPublishedPosts()).slice(0, 3);
-  const range = buildRange(mediaMap);
-  // Admin-settable hero image (Homepage images → Hero); falls back to the EVE
-  // cell hero — the in-stock, best-converting product we feature in the hero.
-  const heroCover = mediaMap["homecover-hero"]?.images?.[0];
-  const heroImg = heroCover ? norm(heroCover) : "/assets/cells/cell-hero.webp";
-
   return (
     <main>
-      {/* Hero */}
-      <section className="vhero">
-        <div className="container vhero-grid">
-          <div className="vhero-copy">
-            <div className="vhero-eyebrow">
-              <span className="live-dot"></span> {t("home.eyebrow")}
+      {/* Hero: one brand slide + product slides (home redesign, 2026-12-03) */}
+      <HomeHero />
+
+      {/* Trust band: the page's one H1, the numbers and customer logos */}
+      <section className="hm-trust">
+        <div className="container hm-trust-in">
+          <h1 dangerouslySetInnerHTML={{ __html: t("home.h1") }}></h1>
+          <div className="hm-stats">
+            <div>
+              <strong>40+</strong>
+              <span>{t("trust.years")}</span>
             </div>
-            <h1 dangerouslySetInnerHTML={{ __html: t("home.h1") }}></h1>
-            <p>{t("home.sub")}</p>
-            <div className="vhero-cta">
-              <Link href="/products" className="btn btn-primary">
-                {t("cta.shop")} <span className="arrow">→</span>
-              </Link>
-              <WhatsAppButton>{t("cta.whatsapp")}</WhatsAppButton>
+            <div>
+              <strong>10,000+</strong>
+              <span>{t("trust.customers")}</span>
             </div>
-            <a href="#dealers" className="vhero-dealer">
-              <span className="vhero-dealer-tag">{t("home.dealer.tag")}</span>
-              {t("home.dealer.hint")} <span className="arrow">→</span>
-            </a>
-            <div className="vtrust">
-              <div className="vtrust-item">
-                <strong>40+</strong>
-                <span>{t("trust.years")}</span>
-              </div>
-              <div className="vtrust-item">
-                <strong>10,000+</strong>
-                <span>{t("trust.customers")}</span>
-              </div>
-              <div className="vtrust-item">
-                <strong>24/7</strong>
-                <span>{t("trust.warranty")}</span>
-              </div>
+            <div>
+              <strong>24/7</strong>
+              <span>{t("hm.trust.wa")}</span>
             </div>
           </div>
-          <HeroSlider
-            labels={{ prev: t("home.slide.prev"), next: t("home.slide.next"), go: t("home.slide.go") }}
-            slides={[
-              {
-                key: "eve",
-                href: "/products/vt-eve-lf100",
-                img: heroImg,
-                alt: "Genuine EVE LF100LA Grade-A LiFePO4 lithium cells, in stock at Voltec",
-                fit: "cover",
-                tech: "cells",
-                badge: t("home.feat.badge"),
-                title: t("home.feat.title"),
-                sub: t("home.feat.sub"),
-                link: t("home.feat.link"),
-              },
-              ...HERO_STAB_SLIDES.map((s) => ({
-                ...s,
-                badge: t(`home.slide.${s.key}.badge`),
-                title: t(`home.slide.${s.key}.title`),
-                sub: t(`home.slide.${s.key}.sub`),
-                link: t(`home.slide.${s.key}.link`),
-              })),
-            ]}
-          />
         </div>
-      </section>
-
-      <section className="clients-strip">
         <div className="container">
-          <div className="clients-inner">
-            <div className="eyebrow">{t("home.trustedby")}</div>
-            <div className="clients-list">
-              {/* eslint-disable @next/next/no-img-element */}
-              <img src="/assets/client-kns.png" alt="K&N's" className="client-logo" />
-              <img src="/assets/client-chughtai.png" alt="Chughtai Labs" className="client-logo" />
-              <img src="/assets/client-fauji.png" alt="Fauji Fertilizer" className="client-logo" />
-              <img src="/assets/client-4.png" alt="Client" className="client-logo" />
-              <img src="/assets/client-5.png" alt="Client" className="client-logo" />
-              {/* eslint-enable @next/next/no-img-element */}
-            </div>
+          <div className="hm-logos">
+            <span>{t("hm.trustedby")}</span>
+            {/* eslint-disable @next/next/no-img-element */}
+            <img src="/assets/client-kns.png" alt="K&N's" />
+            <img src="/assets/client-chughtai.png" alt="Chughtai Labs" />
+            <img src="/assets/client-fauji.png" alt="Fauji Fertilizer" />
+            <img src="/assets/client-4.png" alt="Client" />
+            <img src="/assets/client-5.png" alt="Client" />
+            {/* eslint-enable @next/next/no-img-element */}
           </div>
         </div>
       </section>
@@ -253,45 +115,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* The range — one unified set of entry points, by real product line */}
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <div className="num">{t("sec.range.k")}</div>
-            <h2 dangerouslySetInnerHTML={{ __html: t("sec.range.t") }}></h2>
-            <Link href="/products" className="btn-link">
-              {t("cta.allproducts")} <span className="arrow">→</span>
-            </Link>
-          </div>
-          <p className="range-intro" dangerouslySetInnerHTML={{ __html: t("home.rangeIntro") }}></p>
-          <div className="range-bands">
-            {range.map((r, i) => (
-              <Link
-                key={r.href}
-                href={r.href}
-                className={`range-band ${i % 2 === 1 ? "is-flip" : ""}`}
-                data-cat={r.catId}
-              >
-                <div className={`range-band-media ${r.art ? "" : "is-contain"}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...bandImg(r.img, r.name)} loading="lazy" decoding="async" />
-                </div>
-                <div className="range-band-body">
-                  <div className="range-band-meta">
-                    <span className="range-band-count">{r.meta}</span>
-                    {r.tag && <span className="range-band-tag">{lc(r.tag)}</span>}
-                  </div>
-                  <h3>{lc(r.name)}</h3>
-                  <p>{lc(r.blurb)}</p>
-                  <span className="range-band-cta">
-                    {t("cta.explore")} <span className="arrow">→</span>
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Products: three big cards + rows (home redesign, 2026-12-03) */}
+      <HomeRange />
 
       {/* Best sellers */}
       <section className="section" style={{ paddingTop: 0 }}>
@@ -426,7 +251,7 @@ export default async function HomePage() {
       </section>
 
       {/* Brand-level FAQ — head buyer questions, also emitted as FAQPage schema */}
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section" id="faq" style={{ paddingTop: 0 }}>
         <div className="container">
           <div className="faq-wrap">
             <div className="faq-aside">

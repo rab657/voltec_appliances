@@ -11,22 +11,16 @@ import { I18nProvider } from "@/components/I18nProvider";
 import Analytics from "@/components/Analytics";
 import JsonLd from "@/components/JsonLd";
 
-const display = localFont({
-  src: [
-    { path: "./fonts/InstrumentSerif-Regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/InstrumentSerif-Italic.woff2", weight: "400", style: "italic" },
-  ],
-  variable: "--f-display",
-  display: "swap",
-  adjustFontFallback: "Times New Roman",
-});
-
-const ui = localFont({
-  src: "./fonts/InterTight-Variable.woff2",
+// Outfit is the site face (Raheel, 2026-12-03: "we can use this font btw. It's more
+// friendly and reads well" — the font aptinverex.com uses). It replaces Instrument
+// Serif (display) and Inter Tight (UI); JetBrains Mono stays for small labels.
+const outfit = localFont({
+  src: "./fonts/Outfit-Variable.woff2",
   weight: "100 900",
   style: "normal",
-  variable: "--f-ui",
+  variable: "--f-outfit",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
 
 const mono = localFont({
@@ -90,7 +84,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={isRtl(locale) ? "rtl" : "ltr"}
-      className={`${display.variable} ${ui.variable} ${mono.variable}`}
+      className={`${outfit.variable} ${mono.variable}`}
     >
       <body>
         <I18nProvider locale={locale}>
