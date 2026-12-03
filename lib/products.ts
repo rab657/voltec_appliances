@@ -503,6 +503,8 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-svc-15k",
     short: "For the whole home",
+    // Studio card photo (AI-cleaned from the real unit, 2026-12-03).
+    cardImage: "assets/cards/svc15-studio.webp",
     name: "SVC Servo Stabilizer — 15kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -526,6 +528,8 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-svc-15k-inv",
     short: "Solar inverters, 6–10 kW",
+    // Studio card photo (AI-cleaned from the real unit, 2026-12-03).
+    cardImage: "assets/cards/svc15-inv-studio.webp",
     name: "SVC-15KVA (INV) — Servo Stabilizer for Solar Inverter",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -606,8 +610,8 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-svc-30k-60v",
     short: "Works from 60V",
-    // Clean product photo for listing cards (the cover is a campaign poster).
-    cardImage: "assets/svc-60v/svc60-unit.webp",
+    // Studio card photo (AI-cleaned from the real unit, 2026-12-03); the cover is a campaign poster.
+    cardImage: "assets/cards/tnd30-studio.webp",
     name: "SVC Servo Stabilizer — 30kVA Ultra Low Voltage (60V)",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -776,6 +780,8 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-ind-50k",
     short: "Factories and cold storage",
+    // Studio card photo (AI-cleaned from the real unit, 2026-12-03).
+    cardImage: "assets/cards/sjw50-studio.webp",
     name: "Voltec 3-Phase SJW Industrial Stabilizer — 50kVA",
     category: "3-Phase Industrial Stabilizers",
     categoryId: "industrial",
@@ -817,6 +823,8 @@ export const PRODUCTS: Product[] = [
   {
     id: "vt-ind-60k",
     short: "Factory lines, laser machines",
+    // Studio card photo (AI-cleaned from the real unit, 2026-12-03).
+    cardImage: "assets/cards/sjw60-studio.webp",
     name: "Voltec 3-Phase SJW Industrial Stabilizer — 60kVA",
     category: "3-Phase Industrial Stabilizers",
     categoryId: "industrial",
