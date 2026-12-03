@@ -24,6 +24,8 @@ export interface Product {
   highlight?: [string, string];
   description: string;
   image: string;
+  /** Clean product photo for listing cards when `image` is a poster with baked-in text. */
+  cardImage?: string;
   specs: Spec[];
   status?: "upcoming";
   /** Hide from catalog listings/navigation (kept in data for easy re-enable). */

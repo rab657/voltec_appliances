@@ -1,27 +1,69 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PRODUCTS, CATEGORIES } from "@/lib/products";
-import { FAMILIES, familyBySlug, membersOf, isProductInHiddenFamily } from "@/lib/showcase-data";
-import type { CategoryId } from "@/lib/types";
-import EcomCard from "@/components/EcomCard";
+import Image from "next/image";
+import { familyBySlug, membersOf, isProductInHiddenFamily } from "@/lib/showcase-data";
+import type { Product } from "@/lib/types";
+import ProductCard from "@/components/products/ProductCard";
+import LineTabs, { type LineTab } from "@/components/products/LineTabs";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import SortSelect from "@/components/SortSelect";
 import JsonLd from "@/components/JsonLd";
 import { SITE, absUrl } from "@/lib/site";
-import { getT, getContent } from "@/lib/i18n-server";
+import { getT } from "@/lib/i18n-server";
 import { getMediaMap, resolveProducts } from "@/lib/product-media";
+import "@/styles/products.css";
 
-export async function generateMetadata({
-  searchParams,
-}: PageProps<"/products">): Promise<Metadata> {
+// Products page (redesign, 2026-12-03). Raheel compared ours with fronus.com/products
+// and aptinverex.com/solar-batteries: the old sidebar of filters landed above the
+// products on phones, cards were two cramped columns. Now: sticky product-line
+// tabs, one section per line with a tinted band, cards with one plain line and
+// two short specs, and readable list rows on phones.
+//
+// URLs are unchanged: /products (all lines), ?range=<family slug> (one line),
+// ?cat=<category> (stabilizers = servo + AVR; cells, industrial, parts = one line).
+
+interface Line {
+  key: string;
+  slug: string;
+  href: string;
+  families: string[];
+  tint: string;
+  name: string; // i18n key
+  line: string; // i18n key
+  img: string;
+}
+
+const LINES: Line[] = [
+  { key: "servo", slug: "svc", href: "/products?range=svc", families: ["svc"], tint: "servo", name: "mn.servo.t", line: "rg.servo.p", img: "/assets/home/r-servo.jpg" },
+  { key: "ind", slug: "industrial", href: "/products?range=industrial", families: ["industrial"], tint: "ind", name: "mn.ind.t", line: "rg.ind.p", img: "/assets/home/r-sjw.jpg" },
+  { key: "cells", slug: "cells", href: "/products?cat=cells", families: ["cells"], tint: "cell", name: "mn.cells.t", line: "rg.cells.p", img: "/assets/home/r-cell.jpg" },
+  { key: "avr", slug: "avr", href: "/products?range=avr", families: ["avr"], tint: "avr", name: "mn.avr.t", line: "mn.avr.d", img: "/assets/home/r-avr.png" },
+  { key: "parts", slug: "parts", href: "/products?cat=parts", families: ["relay", "led"], tint: "part", name: "mn.parts.t", line: "mn.parts.d", img: "/assets/home/r-relay.png" },
+];
+const CAT_LINES: Record<string, string[]> = {
+  stabilizers: ["servo", "avr"],
+  industrial: ["ind"],
+  cells: ["cells"],
+  parts: ["parts"],
+};
+
+export async function generateMetadata({ searchParams }: PageProps<"/products">): Promise<Metadata> {
   const sp = await searchParams;
   const slug = typeof sp.range === "string" ? sp.range : undefined;
+  const cat = typeof sp.cat === "string" ? sp.cat : undefined;
   const range = slug ? familyBySlug(slug) : undefined;
   if (range && !range.hidden) {
     return {
       title: `${range.name} — all models & prices`,
       description: range.blurb,
       alternates: { canonical: `/products?range=${range.slug}` },
+    };
+  }
+  if (cat && CAT_LINES[cat]) {
+    const t = await getT();
+    const name = cat === "stabilizers" ? t("cat.stabilizers") : t(LINES.find((l) => l.key === CAT_LINES[cat][0])!.name);
+    return {
+      title: `${name} — all models & prices`,
+      alternates: { canonical: `/products?cat=${cat}` },
     };
   }
   return {
@@ -32,57 +74,41 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProductsPage({
-  searchParams,
-}: PageProps<"/products">) {
+export default async function ProductsPage({ searchParams }: PageProps<"/products">) {
   const sp = await searchParams;
   const t = await getT();
-  const { lc } = await getContent();
   const mediaMap = await getMediaMap();
-  // Code products + admin-created variants, so family counts include new variants.
+  // Code products + admin-created variants; visibility respects admin overrides.
   const resolved = resolveProducts(mediaMap);
-  const cat = (typeof sp.cat === "string" ? sp.cat : "all") as CategoryId;
-  const sort = typeof sp.sort === "string" ? sp.sort : "default";
-  // ?range=<family slug> narrows to one product line (e.g. the 4 SVC models).
-  // This is where the homepage range bands and the nav now point — a collection
-  // of that line's models, each card opening its own product page.
+  const isHidden = (p: Product) =>
+    isProductInHiddenFamily(p) || (mediaMap[p.id] ? mediaMap[p.id].hidden : Boolean(p.hidden));
+
+  const lines = LINES.map((l) => ({
+    ...l,
+    items: l.families
+      .flatMap((slug) => {
+        const f = familyBySlug(slug);
+        return f && !f.hidden ? membersOf(f, resolved) : [];
+      })
+      .filter((p) => !isHidden(p)),
+  })).filter((l) => l.items.length > 0);
+
   const rangeSlug = typeof sp.range === "string" ? sp.range : undefined;
-  const range = rangeSlug ? familyBySlug(rangeSlug) : undefined;
-  const catName = (id: string) => t(`cat.${id}`);
+  const cat = typeof sp.cat === "string" ? sp.cat : undefined;
+  const fromRange = rangeSlug ? lines.find((l) => l.slug === rangeSlug || l.families.includes(rangeSlug)) : undefined;
+  const fromCat = !fromRange && cat && CAT_LINES[cat]?.length === 1 ? lines.find((l) => l.key === CAT_LINES[cat][0]) : undefined;
+  const current = fromRange ?? fromCat; // a single-line page
+  const catLines = !current && cat && CAT_LINES[cat] ? lines.filter((l) => CAT_LINES[cat].includes(l.key)) : undefined;
+  const shown = current ? [current] : catLines?.length ? catLines : lines;
+  const entries = shown.flatMap((l) => l.items);
 
-  // Visibility respects admin overrides (product_overrides.hidden) layered over
-  // the code default.
-  const isHidden = (p: (typeof PRODUCTS)[number]) =>
-    isProductInHiddenFamily(p) ||
-    (mediaMap[p.id] ? mediaMap[p.id].hidden : Boolean(p.hidden));
-  const catCount = (id: string) =>
-    resolved.filter((p) => (id === "all" || p.categoryId === id) && !isHidden(p)).length;
+  const models = (n: number) => (n === 1 ? t("pl.model") : t("pl.models").replace("{n}", String(n)));
+  const title = current ? t(current.name) : catLines?.length ? t("cat.stabilizers") : t("pl.h1");
+  const intro = current ? t(current.line) : t("pl.intro");
 
-  // Every model is its own card → its own /products/[id] page (2026-08-19).
-  const productsIn = (cid: CategoryId) =>
-    resolved.filter((p) => p.categoryId === cid && !isHidden(p));
-
-  let entries =
-    range && !range.hidden
-      ? membersOf(range, resolved).filter((p) => !isHidden(p))
-      : cat === "all"
-        ? ["stabilizers", "industrial", "cells", "parts"].flatMap((c) => productsIn(c as CategoryId))
-        : productsIn(cat);
-  if (sort === "az") {
-    entries = [...entries].sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  const productCount = range ? entries.length : catCount(cat);
-  const catLabel = range ? lc(range.name) : catName(cat);
-  // Sibling lines within the same category, so a range collection can pivot.
-  const siblingRanges = range
-    ? FAMILIES.filter(
-        (f) =>
-          !f.hidden &&
-          f.categoryId === range.categoryId &&
-          membersOf(f, resolved).some((p) => !isHidden(p)),
-      )
-    : [];
+  const tabs: LineTab[] = current
+    ? lines.map((l) => ({ key: l.key, label: t(l.name), href: l.href, count: l.items.length }))
+    : shown.map((l) => ({ key: l.key, label: t(l.name), href: `#line-${l.key}`, count: l.items.length }));
 
   return (
     <>
@@ -90,7 +116,7 @@ export default async function ProductsPage({
         data={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: catLabel,
+          name: title,
           numberOfItems: entries.length,
           itemListElement: entries.map((p, i) => ({
             "@type": "ListItem",
@@ -100,94 +126,93 @@ export default async function ProductsPage({
           })),
         }}
       />
-      <main>
-        <section className="shop-head">
+      <main className="pl">
+        <section className="pl-head">
           <div className="container">
-            <div className="crumbs">
-              <Link href="/">{t("nav.home")}</Link> <span>/</span>
-              {range ? (
+            <div className="pl-crumbs">
+              <Link href="/">{t("nav.home")}</Link>
+              <span aria-hidden="true">/</span>
+              {current || catLines?.length ? (
                 <>
-                  <Link href="/products">{t("shop.crumb")}</Link> <span>/</span>{" "}
-                  <span>{catLabel}</span>
+                  <Link href="/products">{t("shop.crumb")}</Link>
+                  <span aria-hidden="true">/</span>
+                  <span>{title}</span>
                 </>
               ) : (
-                <>
-                  <span>{t("shop.crumb")}</span>
-                  {cat !== "all" && (
-                    <>
-                      <span>/</span> <span>{catLabel}</span>
-                    </>
-                  )}
-                </>
+                <span>{t("shop.crumb")}</span>
               )}
             </div>
-            <h1>{range ? catLabel : t("shop.h1")}</h1>
-            <p>{range ? lc(range.blurb) : t("shop.intro")}</p>
+            <h1>{title}</h1>
+            <p>{intro}</p>
+            <div className="pl-count">{models(entries.length)}</div>
           </div>
         </section>
 
-        <section className="shop-wrap">
-          <div className="container shop-grid">
-            <aside className="shop-side">
-              {siblingRanges.length > 1 && (
-                <div className="shop-side-block">
-                  <h4>{t("shop.ranges")}</h4>
-                  <ul className="shop-cats">
-                    {siblingRanges.map((f) => (
-                      <li key={f.slug}>
-                        <Link
-                          href={`/products?range=${f.slug}`}
-                          className={range?.slug === f.slug ? "active" : ""}
-                        >
-                          <span>{lc(f.name)}</span>
-                          <span className="shop-count">
-                            {membersOf(f, resolved).filter((p) => !isHidden(p)).length}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div className="shop-side-block">
-                <h4>{t("shop.cats")}</h4>
-                <ul className="shop-cats">
-                  {CATEGORIES.filter((c) => catCount(c.id) > 0).map((c) => (
-                    <li key={c.id}>
-                      <Link
-                        href={c.id === "all" ? "/products" : `/products?cat=${c.id}`}
-                        className={!range && cat === c.id ? "active" : ""}
-                      >
-                        <span>{catName(c.id)}</span>
-                        <span className="shop-count">{catCount(c.id)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="shop-side-block shop-help">
-                <h4>{t("shop.help.t")}</h4>
-                <p>{t("shop.help.d")}</p>
-                <WhatsAppButton>{t("shop.help.btn")}</WhatsAppButton>
-              </div>
-            </aside>
+        {tabs.length > 1 && <LineTabs tabs={tabs} active={current?.key} label={t("pl.tabs")} />}
 
-            <div className="shop-main">
-              <div className="shop-toolbar">
-                <span className="shop-results">
-                  {productCount} {productCount === 1 ? t("shop.product") : t("shop.products")}
-                  {cat !== "all" || range ? ` ${t("shop.in")} ${catLabel}` : ""}
-                </span>
-                <SortSelect value={sort} />
-              </div>
-              <div className="ec-grid">
-                {entries.map((p) => (
-                  <EcomCard key={p.id} p={p} />
+        <div className="container">
+          {current ? (
+            <section className="pl-sec" id={`line-${current.key}`}>
+              <div className="pl-grid">
+                {current.items.map((p) => (
+                  <ProductCard key={p.id} p={p} tint={current.tint} />
                 ))}
               </div>
+            </section>
+          ) : (
+            shown.map((l) => (
+              <section key={l.key} className="pl-sec" id={`line-${l.key}`} aria-labelledby={`h-${l.key}`}>
+                <div className={`pl-band t-${l.tint}`}>
+                  <div>
+                    <h2 id={`h-${l.key}`}>{t(l.name)}</h2>
+                    <p>{t(l.line)}</p>
+                  </div>
+                  <div className="pl-band-r">
+                    <span className="pl-pill">{models(l.items.length)}</span>
+                    <Link href={l.href} className="pl-see">
+                      {t("pl.seeLine")} <i aria-hidden="true">→</i>
+                    </Link>
+                  </div>
+                </div>
+                <div className="pl-grid">
+                  {l.items.map((p) => (
+                    <ProductCard key={p.id} p={p} tint={l.tint} />
+                  ))}
+                </div>
+              </section>
+            ))
+          )}
+
+          {current && (
+            <section className="pl-other" aria-labelledby="pl-other-h">
+              <h2 id="pl-other-h">{t("pl.other")}</h2>
+              <div className="pl-rows">
+                {lines
+                  .filter((l) => l.key !== current.key)
+                  .map((l) => (
+                    <Link key={l.key} href={l.href} className="pl-rr">
+                      <span className={`pl-t t-${l.tint}`}>
+                        <Image src={l.img} alt="" width={60} height={60} />
+                      </span>
+                      <span>
+                        <b>{t(l.name)}</b>
+                        <small>{models(l.items.length)}</small>
+                      </span>
+                      <span className="pl-a" aria-hidden="true">→</span>
+                    </Link>
+                  ))}
+              </div>
+            </section>
+          )}
+
+          <section className="pl-help">
+            <div>
+              <h2>{t("shop.help.t")}</h2>
+              <p>{t("shop.help.d")}</p>
             </div>
-          </div>
-        </section>
+            <WhatsAppButton from="products-help">{t("shop.help.btn")}</WhatsAppButton>
+          </section>
+        </div>
 
         <section className="b2b-band">
           <div className="container b2b-inner">
@@ -219,19 +244,9 @@ export default async function ProductsPage({
                 {t("b2b.d")}
               </p>
             </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 12,
-                alignItems: "flex-start",
-              }}
-            >
+            <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
               <WhatsAppButton variant="light">{t("b2b.btn")}</WhatsAppButton>
-              <a
-                href={`tel:${SITE.phone.replace(/[^+\d]/g, "")}`}
-                className="btn btn-ghost-light"
-              >
+              <a href={`tel:${SITE.phone.replace(/[^+\d]/g, "")}`} className="btn btn-ghost-light">
                 {t("cta.call")} {SITE.phoneDisplay}
               </a>
             </div>
