@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { promises as fs } from "fs";
 import path from "path";
 import type { Product } from "./types";
@@ -83,7 +84,9 @@ async function writeLocal(map: MediaMap): Promise<void> {
 }
 
 // ---- read ------------------------------------------------------------------
-export async function getMediaMap(): Promise<MediaMap> {
+// One read per request (a product page asks in generateMetadata and again in
+// the page itself).
+export const getMediaMap = cache(async function getMediaMap(): Promise<MediaMap> {
   const supabase = getSupabaseAdmin();
   if (!supabase) return IS_DEV ? readLocal() : {};
   try {
@@ -107,7 +110,7 @@ export async function getMediaMap(): Promise<MediaMap> {
   } catch {
     return {};
   }
-}
+});
 
 export async function getMediaFor(id: string): Promise<ProductMedia | null> {
   return (await getMediaMap())[id] || null;

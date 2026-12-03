@@ -139,54 +139,6 @@ input, textarea, select { font: inherit; color: inherit; }
    On phones the middle column (showroom + hours) is hidden: the number and the
    trust line are what matter on a 375px screen, and the showroom address is
    already in the footer and on /contact. */
-/* Imported banner — the very top of every marketing page (user, 2026-09-18:
-   "play the IMPORTED card"). Servo / IGBT / SCR stabilizers and the EVE cells are
-   imported; the AVR A-series is made in Pakistan and the muted clause says so.
-   Accent ground so it reads as a statement, not as part of the utility strip. */
-.impbanner {
-  background: var(--accent);
-  color: var(--paper);
-  font-size: 13px;
-  line-height: 1.35;
-}
-.impbanner-inner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  min-height: 36px;
-  padding-block: 7px;
-  text-align: center;
-}
-.impbanner-tag {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  background: var(--sun);
-  color: var(--ink);
-  padding: 3px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.impbanner-text { font-weight: 500; }
-.impbanner-sub { color: color-mix(in oklab, var(--paper) 72%, transparent); font-weight: 400; }
-.impbanner-cta {
-  color: var(--paper);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  white-space: nowrap;
-}
-.impbanner-cta:hover { color: var(--sun); }
-.impbanner-cta:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
-@media (max-width: 860px) {
-  .impbanner { font-size: 12px; }
-  .impbanner-sub, .impbanner-cta { display: none; }
-}
-
 .ustrip {
   background: var(--ink);
   color: color-mix(in oklab, var(--paper) 82%, transparent);
@@ -2879,7 +2831,12 @@ footer.site .foot-bottom {
   100% { box-shadow: 0 0 0 9px oklch(68% 0.17 150 / 0); }
 }
 
-/* Mobile: collapse the rail into a bottom action bar */
+/* Phone bar label swap: "WhatsApp" on the desktop rail, "WhatsApp us" on phones. */
+.crail-label.is-m { display: none; }
+
+/* Phones: the rail becomes a bottom bar of three pills — Call us · WhatsApp us ·
+   Visit us. Email stays on desktop only (Raheel, 2026-12-03). WhatsApp is the
+   green one; Call and Visit are white with maroon icons. Bar height 62px. */
 @media (max-width: 640px) {
   .crail {
     top: auto;
@@ -2891,20 +2848,52 @@ footer.site .foot-bottom {
     gap: 0;
   }
   .crail-list {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 8px;
     width: 100%;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     border: 0;
     border-top: 1px solid var(--rule);
     border-radius: 0;
-    box-shadow: 0 -6px 24px -12px oklch(20% 0.04 30 / 0.4);
+    box-shadow: 0 -8px 24px -14px oklch(20% 0.04 30 / 0.35);
   }
-  .crail-list li { flex: 1; }
-  .crail-list li + li .crail-item { border-top: 0; border-left: 1px solid var(--rule); }
-  .crail-item { width: 100%; height: 56px; border-radius: 0 !important; }
-  .crail-label { font-size: 9px; }
+  .crail-list li { min-width: 0; }
+  .crail-email-li, .crail-qr-li { display: none; }
+  .crail-list .crail-item,
+  .crail-list li + li .crail-item {
+    width: 100%;
+    height: 46px;
+    flex-direction: row;
+    gap: 7px;
+    padding: 0 8px;
+    background: #fff;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px !important;
+    color: var(--accent);
+  }
+  .crail-item .crail-ic svg { width: 19px; height: 19px; }
+  .crail-label {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .crail-label.is-d { display: none; }
+  .crail-label.is-m { display: inline; }
+  .crail-list .crail-wa,
+  .crail-list li + li .crail-wa { background: #1fa855; border-color: #1fa855; color: #fff; }
+  .crail-wa .crail-label { color: #fff; font-weight: 600; }
+  .crail-item:hover { background: #fff; }
+  .crail-list .crail-wa:hover, .crail-list .crail-wa:active { background: #1a9a4d; }
+  .crail-item:active { background: var(--accent-soft); }
   .crail-pop { display: none; }
-  /* QR + avatar add little on a phone where WhatsApp is one tap away */
-  .crail-qr-li { display: none; }
+  /* The avatar adds little on a phone where WhatsApp is one tap away */
   .crail-agent { display: none; }
 }
 
@@ -3105,9 +3094,9 @@ footer.site .foot-bottom {
 @media (min-width: 641px) and (max-width: 1439px) {
   .container { padding-right: calc(var(--gutter) + 56px); }
 }
-/* Phones: the rail becomes a 56px bottom bar — keep the footer's last row visible above it. */
+/* Phones: the rail becomes a 62px bottom bar — keep the footer's last row visible above it. */
 @media (max-width: 640px) {
-  footer.site { padding-bottom: calc(28px + 56px + env(safe-area-inset-bottom, 0px)); }
+  footer.site { padding-bottom: calc(28px + 62px + env(safe-area-inset-bottom, 0px)); }
   footer.site a { display: inline-block; padding: 10px 0; }
 }
 /* About page grids (were inline styles that never collapsed on phones). */

@@ -4,14 +4,16 @@ import Link from "next/link";
 import { VOLTEC_WHATSAPP } from "@/lib/products";
 import { track } from "@/lib/analytics";
 import { useI18n } from "@/components/I18nProvider";
-import { WhatsAppIcon } from "@/components/icons";
+import { SITE } from "@/lib/site";
+import { WhatsAppIcon, PhoneIcon, PinIcon } from "@/components/icons";
 
 // Product page hero (redesign, 2026-12-03 — mock: claude.ai/artifact/Y499RAx5koTkhJKLkhmZDJ).
 // Gallery on one side; on the other: eyebrow, the model as the big heading, the
 // plain product line, one benefit sentence, six spec tiles, price options
 // (input-voltage versions, or cartons for cells), the price, one green WhatsApp
 // button + Call + a live-test button, and four trust lines. On phones a fixed
-// bar carries Call + WhatsApp only — no price (Raheel: "just the cta").
+// bar carries Call us · WhatsApp us · Visit us — no price (Raheel: "just the cta"),
+// same look as the site-wide phone bar; WhatsApp sends this product's message.
 
 export type HeroMedia = { type: "img" | "video"; src: string; poster?: string };
 
@@ -72,11 +74,9 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
         `Please confirm stock, packing and delivery to my city.`
       );
     }
-    if (price) {
-      const v = version ? ` (${version.label}${version.note ? `, ${version.note}` : ""})` : "";
-      return `Hi Voltec! I'd like to order ${m.waName}${v} at ${fmt(price)}. Please confirm stock and delivery to my city.`;
-    }
-    return `Hi Voltec! I'm interested in ${m.waName}. Please share today's price, stock and delivery time.`;
+    const v = version ? ` (${version.label}${version.note ? `, ${version.note}` : ""})` : "";
+    if (price) return `Hi Voltec! I'd like to order ${m.waName}${v} at ${fmt(price)}. Please confirm stock and delivery to my city.`;
+    return `Hi Voltec! I'm interested in ${m.waName}${v}. Please share today's price, stock and delivery time.`;
   };
   const order = (from: string) => {
     track("whatsapp_click", { product: m.waName, channel: "whatsapp", from, ...(version ? { version: version.label } : {}), ...(cell ? { cartons } : {}) });
@@ -227,16 +227,20 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
         </ul>
       </div>
 
-      {/* ===== Phone bar: Call + WhatsApp only ===== */}
+      {/* ===== Phone bar: Call us · WhatsApp us · Visit us ===== */}
       <div className="p2-bar">
-        <a href={phoneHref} className="p2-bar-call" onClick={() => call("pdp-bar")}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
-          {t("p2.callShort")}
+        <a href={phoneHref} className="p2-bar-btn" onClick={() => call("pdp-bar")}>
+          <PhoneIcon size={19} />
+          <span>{t("rail.call")}</span>
         </a>
-        <button type="button" className="p2-bar-wa" onClick={() => order("pdp-bar")}>
-          <WhatsAppIcon />
-          {t("p2.wa")}
+        <button type="button" className="p2-bar-btn is-wa" onClick={() => order("pdp-bar")}>
+          <WhatsAppIcon size={19} />
+          <span>{t("p2.waUs")}</span>
         </button>
+        <a href={SITE.directionsUrl} target="_blank" rel="noopener" className="p2-bar-btn" onClick={() => track("contact_rail", { method: "visit", from: "pdp-bar" })}>
+          <PinIcon size={19} />
+          <span>{t("rail.visit")}</span>
+        </a>
       </div>
     </div>
   );

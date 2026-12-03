@@ -9,7 +9,8 @@ import { useI18n } from "./I18nProvider";
 
 // Persistent right-edge contact rail — one tap to reach Voltec by every channel:
 // call, WhatsApp, email, visit (directions), and a scan-to-chat QR. Labels slide
-// out on hover; on mobile it collapses to a bottom action bar.
+// out on hover; on phones it becomes a bottom bar of three: Call us · WhatsApp us ·
+// Visit us (Raheel, 2026-12-03: "remove email us… keep three").
 export default function ContactRail() {
   const [qr, setQr] = useState(false);
   const { t } = useI18n();
@@ -50,6 +51,8 @@ export default function ContactRail() {
       label: "WhatsApp",
       sub: "Chat with us now",
       subkey: "rail.wa.sub",
+      /** Phone bar label ("WhatsApp us"); the desktop rail keeps the short one. */
+      mkey: "p2.waUs",
       onClick: () => track(waEvent, { product: "rail", channel: "whatsapp", from }),
     },
     {
@@ -80,7 +83,7 @@ export default function ContactRail() {
         {items.map((it) => {
           const Icon = it.Icon;
           return (
-            <li key={it.key}>
+            <li key={it.key} className={`crail-${it.key}-li`}>
               <a
                 className={`crail-item crail-${it.key}`}
                 href={it.href}
@@ -91,7 +94,8 @@ export default function ContactRail() {
                 <span className="crail-ic">
                   <Icon size={22} />
                 </span>
-                <span className="crail-label">{t(it.tkey)}</span>
+                <span className={`crail-label${it.mkey ? " is-d" : ""}`}>{t(it.tkey)}</span>
+                {it.mkey && <span className="crail-label is-m">{t(it.mkey)}</span>}
                 <span className="crail-pop" aria-hidden="true">
                   <strong>{t(it.tkey)}</strong>
                   <span>{it.subkey ? t(it.subkey) : it.sub}</span>

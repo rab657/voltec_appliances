@@ -133,16 +133,19 @@
   .p2-live { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; }
   .p2-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: start; }
 }
-/* Phones: the fixed bar carries Call + WhatsApp; the inline WhatsApp and Call buttons step aside. */
+/* Phones: the fixed bar carries Call us · WhatsApp us · Visit us (same look as the
+   site-wide phone bar); the inline WhatsApp and Call buttons step aside. */
 @media (max-width: 640px) {
   .p2-wa, .p2-ctas2 .is-dark { display: none; }
   .p2-ctas2 { grid-template-columns: minmax(0, 1fr); }
-  .p2-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; position: fixed; inset-inline: 0; bottom: 0; z-index: 95; background: #fff; border-top: 1px solid var(--p2-line); box-shadow: 0 -8px 24px -12px rgba(21, 16, 14, .35); padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
-  .p2-bar-call, .p2-bar-wa { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 500; text-decoration: none; cursor: pointer; }
-  .p2-bar-call { border: 1px solid var(--ink); color: var(--ink); background: #fff; }
-  .p2-bar-call svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .p2-bar-wa { border: 0; background: var(--p2-wa); color: #fff; }
-  .p2-bar-wa svg { width: 18px; height: 18px; }
+  .p2-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; position: fixed; inset-inline: 0; bottom: 0; z-index: 95; background: #fff; border-top: 1px solid var(--p2-line); box-shadow: 0 -8px 24px -14px rgba(21, 16, 14, .35); padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .p2-bar-btn { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; height: 46px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--rule-strong); background: #fff; color: var(--accent); font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
+  .p2-bar-btn span { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p2-bar-btn svg { flex: none; }
+  .p2-bar-btn.is-wa { background: var(--p2-wa); border-color: var(--p2-wa); color: #fff; }
+  .p2-bar-btn.is-wa span { color: #fff; font-weight: 600; }
+  .p2-bar-btn:active { background: var(--accent-soft); }
+  .p2-bar-btn.is-wa:active { background: #1a9a4d; }
   .p2-band-ctas { width: 100%; }
   .p2 .p2-band-wa, .p2-band-call { flex: 1 1 100%; justify-content: center; }
 }

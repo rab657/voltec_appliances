@@ -7,6 +7,7 @@ import { whatsappLink } from "@/lib/products";
 import { SITE } from "@/lib/site";
 import { track } from "@/lib/analytics";
 import { LOCALES, LOCALE_COOKIE } from "@/lib/i18n";
+import { SIZING_PUBLIC } from "@/lib/sizing";
 import { WhatsAppIcon } from "./icons";
 import { useI18n } from "./I18nProvider";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -51,7 +52,9 @@ const SOLUTIONS = [
 const RESOURCES = [
   { key: "guides", href: "/blog" },
   { key: "brochure", href: "/assets/brochures/voltec-svc-10kva-solar-inverter-stabilizer-brochure.pdf" },
-  { key: "calc", href: "/stabilizer-size-calculator" },
+  // The size calculator joins the menu once it goes public; until then it is
+  // marked "Test version" (engineers checking the figures) and stays out.
+  ...(SIZING_PUBLIC ? [{ key: "calc", href: "/stabilizer-size-calculator" }] : []),
   { key: "prices", href: "/voltage-stabilizer-price-in-pakistan" },
   { key: "faq", href: "/#faq" },
 ];
@@ -242,7 +245,24 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         </div>
       </header>
 
-      <div id="sh-sheet" className={`sh-sheet ${sheet ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label={t("nav.products")} hidden={!sheet}>
+      {/* Any link tapped in the sheet closes it, also when only the query or hash
+          changes (/products?range=svc → ?cat=cells, /#faq), where the pathname
+          effect above never fires. */}
+      <div
+        id="sh-sheet"
+        className={`sh-sheet ${sheet ? "is-open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("nav.products")}
+        hidden={!sheet}
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest("a")) return;
+          // Unlock page scroll now, not after the re-render, so a same-page jump
+          // (/#faq) can scroll.
+          document.documentElement.style.overflow = "";
+          setSheet(false);
+        }}
+      >
         <div className="sh-shead">
           <span className="sh-chip">
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { BlogPost } from "./types";
 import { DEFAULT_POSTS } from "./blog-data";
 import { getSupabaseAdmin } from "./supabase";
@@ -13,7 +14,9 @@ function sortByDateDesc(posts: BlogPost[]): BlogPost[] {
   );
 }
 
-export async function getAllPosts(): Promise<BlogPost[]> {
+// One read per request: a blog page asks for the posts three times (metadata,
+// the post, related posts); `cache` makes those one database round trip.
+export const getAllPosts = cache(async function getAllPosts(): Promise<BlogPost[]> {
   const supabase = getSupabaseAdmin();
   if (!supabase) return sortByDateDesc(DEFAULT_POSTS);
   const { data, error } = await supabase
@@ -22,7 +25,7 @@ export async function getAllPosts(): Promise<BlogPost[]> {
     .order("date", { ascending: false });
   if (error || !data || data.length === 0) return sortByDateDesc(DEFAULT_POSTS);
   return data as BlogPost[];
-}
+});
 
 export async function getPublishedPosts(): Promise<BlogPost[]> {
   return (await getAllPosts()).filter((p) => p.published);

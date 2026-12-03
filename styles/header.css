@@ -93,3 +93,10 @@
   .sh-panel.is-open, .sh-sheet.is-open { animation: none; }
   .sh-mc { transition: none; }
 }
+
+/* Phones: the bottom bar (Call us · WhatsApp us · Visit us) is on every page, so the
+   header's green WhatsApp circle steps aside — one WhatsApp button per screen
+   (Raheel, 2026-12-03: "keep the lower bar buttons"). The menu sheet keeps its own. */
+@media (max-width: 640px) {
+  .sh-wa { display: none; }
+}
