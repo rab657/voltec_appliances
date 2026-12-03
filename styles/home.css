@@ -163,6 +163,8 @@
   .hm-rr { min-height: 88px; grid-template-columns: 64px minmax(0, 1fr) 44px; }
   .hm-t { width: 64px; height: 64px; }
   .hm-t img { width: 54px; height: 54px; }
+  .hm-t .hm-thumbs img { width: 26px; height: 26px; padding: 2px; }
+  .hm-t .hm-thumbs { gap: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

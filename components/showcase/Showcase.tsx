@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { SITE } from "@/lib/site";
-import { showcaseFor, siblingFamilies, type FamilyMeta } from "@/lib/showcase-data";
+import { FAMILIES, showcaseFor, siblingFamilies, type FamilyMeta } from "@/lib/showcase-data";
 import { getT, getContent } from "@/lib/i18n-server";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import ProductCard from "@/components/products/ProductCard";
@@ -27,7 +27,12 @@ export default async function Showcase({
   const t = await getT();
   const { lc, dl } = await getContent();
   const c = dl(showcaseFor(lead));
-  const related = siblingFamilies(family);
+  // Same-category ranges first, then the other visible ranges, so the row is never a lone tile.
+  const siblings = siblingFamilies(family);
+  const related = [
+    ...siblings,
+    ...FAMILIES.filter((f) => !f.hidden && f.slug !== family.slug && !siblings.some((s) => s.slug === f.slug)),
+  ].slice(0, 4);
   const packed = members.filter((p) => p.packing);
 
   const benefitsBlock = c.benefits ? (

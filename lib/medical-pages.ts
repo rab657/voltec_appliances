@@ -5,7 +5,7 @@
 //
 // One hub (/medical) + one page per equipment type (/medical/[slug]).
 // Every spec quoted here must match lib/products.ts and llms.txt:
-//   servo 220V ±1%, input up to 270–280V, 10 kVA 100–280V, 30 kVA from 60V,
+//   servo 220V ±3%, input up to 270–280V, 10 kVA 100–280V, 30 kVA from 60V,
 //   ~28–30 V/second correction, high/low cutoff + time-delay restart, 1-year warranty.
 //   IGBT (custom order): 220V ±2% from 90–310V, 0 ms rated, pure sine THD < 3%.
 //   SCR  (custom order): 220V ±5% from 95–250V, ~20 ms.
@@ -42,7 +42,7 @@ export const SERVO_STRENGTHS: { t: string; d: string }[] = [
     d: "When power returns after load-shedding the line can jump to 260–280V. A Voltec servo brings it back down to 220V — and cuts off above its limit — instead of only boosting low voltage.",
   },
   {
-    t: "Steady 220V ±1%",
+    t: "Steady 220V ±3%",
     d: "A servo motor moves a carbon-brush slider across the autotransformer, so correction is smooth and stepless — no relay clicks, no stepped jumps reaching your machine.",
   },
   {
@@ -68,8 +68,8 @@ export const SERVO_STRENGTHS: { t: string; d: string }[] = [
 ];
 
 export const SOLID_STATE = {
-  title: "Need solid-state? IGBT and SCR on custom order",
-  body: "For the most sensitive electronics, or a load that needs the fastest possible correction, we supply solid-state stabilizers on custom order. Tell us the machine and we quote the specification, price and lead time in writing.",
+  title: "Need solid-state? IGBT and SCR are coming soon",
+  body: "For the most sensitive electronics, or a load that needs the fastest possible correction, IGBT and SCR solid-state stabilizers are coming soon. Pre-order now: tell us the machine and we will confirm the specification, price and arrival date.",
   options: [
     {
       name: "Inverter (IGBT)",
@@ -91,7 +91,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     nav: "Laser machines",
     title: "Voltage Stabilizer for Laser Machines in Pakistan — Servo Motor Type",
     description:
-      "Servo motor stabilizers for diode, IPL, Nd:YAG and CO₂ laser machines. Steady 220V ±1%, cuts high voltage up to 280V, high-quality copper coil. 10 kVA for one laser room. Lahore, nationwide delivery.",
+      "Servo motor stabilizers for diode, IPL, Nd:YAG and CO₂ laser machines. Steady 220V ±3%, cuts high voltage up to 280V, high-quality copper coil. 10 kVA for one laser room. Lahore, nationwide delivery.",
     eyebrow: "Aesthetic & dermatology lasers",
     h1: "Voltage stabilizer for laser machines",
     lede: "A laser machine costs lakhs and earns every day it runs. One voltage swing — low in the evening, a spike when power returns after load-shedding — can stop a session or damage its power boards. A Voltec servo motor stabilizer keeps it on a steady 220V.",
@@ -116,7 +116,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     ],
     faqs: [
       { q: "What size stabilizer do I need for a laser machine?", a: "Check the machine's nameplate for its power in kVA or watts (watts ÷ 0.8 gives kVA), add 25%, and add anything else on the same supply, such as the room AC. For a single laser room most clinics use a 10 kVA servo stabilizer. Send us the model and we will size it for you." },
-      { q: "Is a servo stabilizer fast enough for a laser?", a: "For the voltage swings a Pakistani clinic actually sees — slow sags in the evening and the jump when power returns — yes. A Voltec servo corrects at about 28–30 volts per second and holds 220V ±1%, and its cutoff disconnects the machine if voltage goes beyond the safe range. If your machine maker asks for solid-state protection, we supply IGBT and SCR stabilizers on custom order." },
+      { q: "Is a servo stabilizer fast enough for a laser?", a: "For the voltage swings a Pakistani clinic actually sees — slow sags in the evening and the jump when power returns — yes. A Voltec servo corrects at about 28–30 volts per second and holds 220V ±3%, and its cutoff disconnects the machine if voltage goes beyond the safe range. If your machine maker asks for solid-state protection, we supply IGBT and SCR stabilizers are coming soon and open for pre-order." },
       { q: "Does it protect against high voltage?", a: "Yes. Voltec servo stabilizers bring high input — up to about 270–280V depending on the model — back down to 220V, and cut off above their limit. They do not only boost low voltage." },
       { q: "Are the windings copper?", a: "Yes. A high-quality copper coil and autotransformer, made from excellent quality raw materials." },
       { q: "What warranty do I get?", a: "One year on all Voltec stabilizers, with service from our own team in Lahore." },
@@ -128,7 +128,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     nav: "Ultrasound & X-ray",
     title: "Stabilizer for Ultrasound & X-Ray Machines in Pakistan — Servo Specialists",
     description:
-      "Servo motor stabilizers for ultrasound, digital X-ray, CR/DR and OPG units. Steady 220V ±1%, high and low voltage protection, high-quality copper coil. Sized to your machine by Voltec, Lahore.",
+      "Servo motor stabilizers for ultrasound, digital X-ray, CR/DR and OPG units. Steady 220V ±3%, high and low voltage protection, high-quality copper coil. Sized to your machine by Voltec, Lahore.",
     eyebrow: "Diagnostic imaging",
     h1: "Stabilizer for ultrasound and X-ray machines",
     lede: "Ultrasound and X-ray machines are expensive to repair and slow to replace. A steady 220V supply protects their power supplies and keeps scans running through the evening sag and the surge after load-shedding.",
@@ -163,7 +163,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     nav: "Dental clinics",
     title: "Voltage Stabilizer for Dental Clinics in Pakistan — Chair, Compressor, X-Ray",
     description:
-      "Protect dental chairs, compressors, autoclaves, OPG and intraoral scanners with a Voltec servo motor stabilizer. Steady 220V ±1%, high voltage cutoff, high-quality copper coil. 10–15 kVA for a whole clinic.",
+      "Protect dental chairs, compressors, autoclaves, OPG and intraoral scanners with a Voltec servo motor stabilizer. Steady 220V ±3%, high voltage cutoff, high-quality copper coil. 10–15 kVA for a whole clinic.",
     eyebrow: "Dental clinics",
     h1: "Voltage stabilizer for dental clinics",
     lede: "A dental clinic runs motors, heaters and electronics on one supply — the chair, the compressor, the autoclave and the X-ray. One Voltec servo stabilizer on the clinic's main line keeps all of them on a steady 220V.",
@@ -208,7 +208,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     problem:
       "A single analyser needs a small, clean single-phase supply. A hospital wing needs every phase corrected on its own, with phase-failure protection. Voltec covers both: single-phase servo stabilizers from 1 kVA, and 3-phase SJW servo stabilizers that correct each phase independently.",
     setups: [
-      { title: "One analyser or bench", kva: "1–5 kVA servo", points: ["Analyser + PC + printer", "Steady 220V ±1%"], href: "/products?range=svc" },
+      { title: "One analyser or bench", kva: "1–5 kVA servo", points: ["Analyser + PC + printer", "Steady 220V ±3%"], href: "/products?range=svc" },
       { title: "Whole laboratory", kva: "10–20 kVA servo", points: ["All benches on one unit", "Single-phase; 20 kVA also 3-phase"], href: "/products/vt-svc-10k" },
       { title: "Hospital wing or floor", kva: "50 kVA 3-phase SJW", points: ["Per-phase correction, phase-failure cutoff", "Larger 3-phase units on order"], href: "/products/vt-ind-50k" },
     ],
@@ -224,13 +224,13 @@ export const MEDICAL_PAGES: MedicalPage[] = [
   },
   {
     slug: "igbt-scr-custom-order",
-    nav: "IGBT & SCR (custom order)",
-    title: "IGBT & SCR Solid-State Stabilizers for Medical Equipment — Custom Order",
+    nav: "IGBT & SCR (coming soon)",
+    title: "IGBT & SCR Solid-State Stabilizers for Medical Equipment — Coming Soon",
     description:
-      "Solid-state IGBT and SCR voltage stabilizers for sensitive medical and laser equipment, supplied on custom order by Voltec. IGBT 220V ±2%, 90–310V, pure sine. Tell us the machine — we quote spec, price and lead time.",
-    eyebrow: "Solid-state · custom order",
-    h1: "IGBT and SCR stabilizers for medical equipment — on custom order",
-    lede: "For the most sensitive electronics, or when an equipment maker asks for solid-state protection, Voltec supplies IGBT and SCR stabilizers on custom order. Tell us the machine and the supply, and we quote the specification, price and lead time in writing.",
+      "Solid-state IGBT and SCR voltage stabilizers for sensitive medical and laser equipment, coming soon from Voltec — pre-order open. IGBT 220V ±2%, 90–310V, pure sine. Tell us the machine and we confirm spec, price and arrival date.",
+    eyebrow: "Solid-state · coming soon",
+    h1: "IGBT and SCR stabilizers for medical equipment — coming soon",
+    lede: "For the most sensitive electronics, or when an equipment maker asks for solid-state protection, Voltec's IGBT and SCR stabilizers are coming soon and open for pre-order. Tell us the machine and the supply, and we confirm the specification, price and lead time in writing.",
     equipment: [
       "Sensitive diagnostic and lab electronics",
       "Laser platforms whose maker specifies solid-state protection",
@@ -239,18 +239,18 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     ],
     problemTitle: "Servo or solid-state?",
     problem:
-      "For most clinics a servo stabilizer is the right, proven choice — steady 220V ±1%, high and low voltage protection, and easy to service. Solid-state stabilizers have no motor or brush and correct electronically, which suits the most sensitive loads and the fastest disturbances. We will tell you honestly which one your machine needs.",
+      "For most clinics a servo stabilizer is the right, proven choice — steady 220V ±3%, high and low voltage protection, and easy to service. Solid-state stabilizers have no motor or brush and correct electronically, which suits the most sensitive loads and the fastest disturbances. We will tell you honestly which one your machine needs.",
     setups: [
-      { title: "Inverter (IGBT)", kva: "Custom order", points: ["220V ±2% from 90–310V", "0 ms rated, pure sine, THD under 3%"] },
-      { title: "SCR (thyristor)", kva: "Custom order", points: ["220V ±5% from 95–250V", "About 20 ms response"] },
-      { title: "Servo — available now", kva: "1–50 kVA", points: ["220V ±1%, cuts high voltage", "High-quality copper coil, 1-year warranty"], href: "/medical/laser-machines" },
+      { title: "Inverter (IGBT)", kva: "Coming soon", points: ["220V ±2% from 90–310V", "0 ms rated, pure sine, THD under 3%"] },
+      { title: "SCR (thyristor)", kva: "Coming soon", points: ["220V ±5% from 95–250V", "About 20 ms response"] },
+      { title: "Servo — available now", kva: "1–50 kVA", points: ["220V ±3%, cuts high voltage", "High-quality copper coil, 1-year warranty"], href: "/medical/laser-machines" },
     ],
     faqs: [
-      { q: "How do I order an IGBT or SCR stabilizer?", a: "Message us on WhatsApp with the machine model, its power rating and your city, or fill in the custom order form. We reply with the specification, price and lead time in writing." },
-      { q: "Is solid-state better than servo for a clinic?", a: "Not always. A servo stabilizer gives 220V ±1% and handles both high and low voltage, and suits most clinic equipment. Solid-state is for the most sensitive electronics or when the equipment maker specifies it. We recommend whichever your machine actually needs." },
-      { q: "What warranty do custom-order units have?", a: "All Voltec stabilizers carry a one-year warranty." },
+      { q: "How do I order an IGBT or SCR stabilizer?", a: "Message us on WhatsApp with the machine model, its power rating and your city, or fill in the pre-order form. We reply with the specification, price and expected arrival date." },
+      { q: "Is solid-state better than servo for a clinic?", a: "Not always. A servo stabilizer gives 220V ±3% and handles both high and low voltage, and suits most clinic equipment. Solid-state is for the most sensitive electronics or when the equipment maker specifies it. We recommend whichever your machine actually needs." },
+      { q: "What warranty will IGBT and SCR units have?", a: "All Voltec stabilizers carry a one-year warranty." },
     ],
-    waMessage: "Hi Voltec! IGBT / SCR stabilizer custom order chahiye. Machine model: ___ Power (kVA/watt): ___ Sheher: ___",
+    waMessage: "Hi Voltec! IGBT / SCR stabilizer pre-order karna hai. Machine model: ___ Power (kVA/watt): ___ Sheher: ___",
   },
 ];
 

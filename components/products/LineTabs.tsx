@@ -32,7 +32,16 @@ export default function LineTabs({ tabs, active, label }: { tabs: LineTab[]; act
       { rootMargin: "-140px 0px -55% 0px" },
     );
     els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    // Back above the first line (e.g. scrolled to the top): highlight the first tab again.
+    const onScroll = () => {
+      const first = els[0];
+      if (first && first.getBoundingClientRect().top > 160) setCur(first.id.replace(/^line-/, ""));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [anchors, tabs]);
 
   // Keep the active tab visible inside the scrolling bar.

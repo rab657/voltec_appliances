@@ -88,7 +88,7 @@ export default async function SiteFooter() {
           </div>
         </div>
         <div className="foot-bottom">
-          <span>© {SITE.established + 25} Voltec Appliances Global</span>
+          <span>© {new Date().getFullYear()} Voltec Appliances Global</span>
           <span style={{ display: "flex", gap: 16, alignItems: "center" }}>
             <Link href="/privacy">Privacy Policy</Link>
             <span>{SITE.cities.join(" · ")}</span>

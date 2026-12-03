@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getT } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
-  title: "About — Four decades of steady power",
+  title: "About — Steady power since 1995",
   description:
     "From a one-room Lahore workshop in the 1980s to one of Pakistan's most trusted power-equipment names — imported servo (SVC), inverter (IGBT) and SCR stabilizers, genuine EVE lithium cells, three-phase industrial systems and Pakistan-made AVR relay stabilizers, serving Pakistan, the UAE and China.",
   alternates: { canonical: "/about" },
@@ -19,7 +19,7 @@ export default async function AboutPage() {
     [t("about.tl.today"), t("about.tl5.t"), t("about.tl5.d")],
   ];
   const STATS: [string, string][] = [
-    ["40+", t("trust.years")],
+    ["1995", t("trust.years")],
     ["10,000+", t("trust.customers")],
     ["3", t("about.stat.markets")],
     ["24/7", t("trust.warranty")],
@@ -44,7 +44,7 @@ export default async function AboutPage() {
 
       <section className="section">
         <div className="container">
-          <div className="manifesto-grid" style={{ gridTemplateColumns: "260px 1fr", gap: 80 }}>
+          <div className="manifesto-grid about-origin">
             <div className="eyebrow">{t("about.origin.k")}</div>
             <div>
               <p
@@ -102,6 +102,7 @@ export default async function AboutPage() {
       <section className="section hairline-bot" style={{ paddingTop: 0 }}>
         <div className="container">
           <div
+            className="about-stats"
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
@@ -113,12 +114,12 @@ export default async function AboutPage() {
             {STATS.map(([v, l], i) => (
               <div
                 key={l}
+                className="about-stat"
                 style={{
-                  padding: "32px 28px",
                   borderRight: i < STATS.length - 1 ? "1px solid var(--rule)" : "0",
                 }}
               >
-                <div style={{ fontFamily: "var(--font-display)", fontSize: "clamp(36px,5vw,52px)", lineHeight: 1, color: "var(--accent)", letterSpacing: "-0.02em" }}>
+                <div className="about-stat-v" style={{ fontFamily: "var(--font-display)", lineHeight: 1, color: "var(--accent)", letterSpacing: "-0.02em" }}>
                   {v}
                 </div>
                 <div className="mono" style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--ink-3)", marginTop: 10 }}>
@@ -137,7 +138,7 @@ export default async function AboutPage() {
             <h2 dangerouslySetInnerHTML={{ __html: t("about.team.t") }}></h2>
             <div></div>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 0, borderTop: "1px solid var(--rule)" }}>
+          <div className="about-caps" style={{ borderTop: "1px solid var(--rule)" }}>
             {CAPS.map(([k, d], i) => (
               <div
                 key={k}

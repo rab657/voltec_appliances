@@ -16,8 +16,8 @@ import { absUrl } from "./site";
 //
 // ⚠️ The VA figures and the rule below are published estimates. They match the
 // blog guide /blog/what-size-stabilizer-pakistan-home (1.5 ton AC ≈ 1,800 VA,
-// fridge ≈ 400 VA, +25%) and the price page (10 kVA for a 6–8 kVA solar
-// inverter, 15 kVA for a 10 kVA inverter). Have the Voltec engineers confirm any
+// fridge ≈ 400 VA, +25%) and the solar rule on /stabilizer-for-solar-inverter
+// (≤6 kW → SVC-10KVA (INV), 6–10 kW → SVC-15KVA (INV), ~1.5× the inverter). Have the Voltec engineers confirm any
 // change before it ships — answer engines will quote these numbers verbatim.
 // Only products we SELL TODAY may be recommended (no SCR / IGBT — coming soon).
 // ─────────────────────────────────────────────────────────────────────────────
@@ -130,25 +130,27 @@ export type SizingResult = {
   whatsappUrl: string;
 };
 
-// The models we stock today, smallest first. Single-phase servo, then the
-// three-phase choices (servo 20/30 kVA can be built 3-phase; SJW for 50 kVA+).
+// The models the site shows today, smallest first (3/5/7/30 kVA and SJW
+// 100–500 kVA are hidden in the admin overrides, so they are never recommended;
+// Raheel 2026-12-02: "1–2 ACs → 10 kVA", sizing = the WhatsApp AI rule).
 const SINGLE_PHASE: { id: string; kva: number }[] = [
   { id: "vt-svc-1k", kva: 1 },
-  { id: "vt-svc-3k", kva: 3 },
-  { id: "vt-svc-5k", kva: 5 },
-  { id: "vt-svc-7k", kva: 7 },
   { id: "vt-svc-10k", kva: 10 },
   { id: "vt-svc-15k", kva: 15 },
   { id: "vt-svc-20k", kva: 20 },
-  { id: "vt-svc-30k", kva: 30 },
 ];
 const THREE_PHASE: { id: string; kva: number }[] = [
   { id: "vt-svc-20k", kva: 20 },
-  { id: "vt-svc-30k", kva: 30 },
   { id: "vt-ind-50k", kva: 50 },
-  { id: "vt-ind-100k", kva: 100 },
-  { id: "vt-ind-200k", kva: 200 },
-  { id: "vt-ind-500k", kva: 500 },
+  { id: "vt-ind-60k", kva: 60 },
+];
+// Solar inverters (Raheel's rule): up to 6 kW → SVC-10KVA (INV), over 6 up to
+// 10 kW → SVC-15KVA (INV), over 10 kW → sized on WhatsApp. Same as ~1.5× the
+// inverter, because at 160V the stabilizer carries ~40% more current.
+export const SOLAR_FACTOR = 1.5;
+const SOLAR: { id: string; kva: number }[] = [
+  { id: "vt-svc-10k-inv", kva: 10 },
+  { id: "vt-svc-15k-inv", kva: 15 },
 ];
 
 /** Plain-language method, shown on every page and in the API/llms.txt. */
@@ -156,7 +158,7 @@ export const METHOD: string[] = [
   "List what runs at the same time on a hot evening, and add up its running load in VA (1.5 ton AC ≈ 1,800 VA, fridge ≈ 400 VA, fan ≈ 100 VA, LED light ≈ 25 VA). For plain watts, divide by 0.8.",
   `If a home UPS is fed through the stabilizer, add about ${UPS_CHARGE_VA_PER_BATTERY} VA per battery for its charger.`,
   `Add ${MARGIN * 100}% for the start-up surge of AC and fridge compressors.`,
-  `For a solar or hybrid inverter, size to the inverter instead: inverter kVA + ${MARGIN * 100}% (10 kVA servo for a 6–8 kVA inverter, 15 kVA for a 10 kVA inverter).`,
+  "For a solar inverter (hybrid or on-grid), size to the inverter instead, at about 1.5× its kW: up to 6 kW → SVC-10KVA (INV), over 6 up to 10 kW → SVC-15KVA (INV), over 10 kW or three-phase → sized on WhatsApp.",
   "Pick the smallest model that is at least that big, then choose the input range by the lowest voltage you see: standard servo works from 150V, low-voltage versions from 100V, and the 30 kVA ultra-low-voltage servo from 60V.",
 ];
 
@@ -236,7 +238,7 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
 
   const runningVA = lines.reduce((s, l) => s + l.va, 0);
   const applianceVA = Math.round(runningVA * (1 + MARGIN));
-  const solarVA = Math.round(input.solarKva * 1000 * (1 + MARGIN));
+  const solarVA = Math.round(input.solarKva * 1000 * SOLAR_FACTOR);
   const basis: SizingResult["basis"] = solarVA > applianceVA ? "solar_inverter" : "appliances";
   const requiredVA = Math.max(applianceVA, solarVA);
   const requiredKva = Math.round(requiredVA / 100) / 10;
@@ -256,7 +258,7 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
   const onlyOneAc = acCount === 1 && otherLoad === 0;
   const onlyFridge = acCount === 0 && input.fridge + input.freezer === 1 && otherLoad === input.fridge + input.freezer;
 
-  const ladder = input.phase === "three" ? THREE_PHASE : SINGLE_PHASE;
+  const ladder = basis === "solar_inverter" && input.phase === "single" ? SOLAR : input.phase === "three" ? THREE_PHASE : SINGLE_PHASE;
   const idx = ladder.findIndex((m) => m.kva * 1000 >= requiredVA);
   const servo = idx >= 0 ? ladder[idx] : null;
   const nextUp = idx >= 0 ? ladder[idx + 1] : undefined;
@@ -275,16 +277,21 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
     const from = avr.endsWith("r2") ? "150V" : avr.endsWith("r3") ? "120V" : "100V";
     recommended = pick(avr, `Built for one 1–2 ton AC (inverter or normal). 10,000 W, high-quality copper coil, works from ${from}.`);
     if (servo) {
-      const alt = pick(servo.id, "A servo for the same AC if you prefer ±1% output, or plan to add more load later.");
+      const alt = pick(servo.id, "A servo for the same AC if you prefer ±3% output, or plan to add more load later.");
       if (alt) alternatives.push(alt);
     }
   } else if (onlyFridge && input.phase === "single") {
     recommended = pick("vt-avr-a25", "Made for one refrigerator or deep freezer. 2,500 W, with low-voltage options down to 70V.");
-    const alt = pick("vt-svc-1k", "A 1 kVA servo if you want ±1% output for the fridge plus a TV or router.");
+    const alt = pick("vt-svc-1k", "A 1 kVA servo if you want ±3% output for the fridge plus a TV or router.");
     if (alt) alternatives.push(alt);
   } else if (servo) {
     const label = input.phase === "three" ? "three-phase" : "single-phase";
-    recommended = pick(servo.id, `The smallest ${label} Voltec model that covers ${requiredKva} kVA.`);
+    recommended = pick(
+      servo.id,
+      ladder === SOLAR
+        ? "Specially designed for solar inverters, hybrid or on-grid: SVC-10KVA (INV) up to 6 kW, SVC-15KVA (INV) for 6–10 kW."
+        : `The smallest ${label} Voltec model that covers ${requiredKva} kVA.`,
+    );
     if (nextUp) {
       const alt = pick(nextUp.id, "One size up: more room if you add an AC or run everything at once.");
       if (alt) alternatives.push(alt);
@@ -292,8 +299,10 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
   } else {
     notes.push(
       input.phase === "single"
-        ? "This load is above 30 kVA, the largest single-phase unit. Use a three-phase stabilizer, or send your load list on WhatsApp and we will size it."
-        : "This load is above 500 kVA. Larger three-phase systems are built to order — send your load list on WhatsApp.",
+        ? basis === "solar_inverter"
+          ? "This inverter is over 10 kW. Send its model and your voltage readings on WhatsApp and Voltec will size the stabilizer."
+          : "This load is above 20 kVA, the largest single-phase unit in stock. Use a three-phase stabilizer, or send your load list on WhatsApp and we will size it."
+        : "This load is above 60 kVA. Larger three-phase systems are made to order — send your load list on WhatsApp.",
     );
   }
 
@@ -301,18 +310,21 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
   let inputRange: string;
   if (input.phase === "three") {
     inputRange = "150–260V per phase (260–450V three-phase in), 220V ±2.5% out";
-    if (v > 0 && v < 150) notes.push("Your voltage is below what a standard three-phase unit accepts per phase. Send your readings on WhatsApp — a wider range is built to order.");
+    if (v > 0 && v < 150) notes.push("Your voltage is below what a standard three-phase unit accepts per phase. Send your readings on WhatsApp — a wider range is made to order.");
   } else if (recommended?.id === "vt-svc-30k-60v") {
     inputRange = "60–250V in, 220V ±3% out";
   } else if (recommended?.id.startsWith("vt-avr-a100")) {
     inputRange = recommended.id.endsWith("r2") ? "150–270V in" : recommended.id.endsWith("r3") ? "120–270V in" : "100–270V in";
+  } else if (recommended?.id.endsWith("-inv") || (!recommended && basis === "solar_inverter")) {
+    inputRange = v === 0 || v >= 140 ? "140–300V in, 220V ±3% out" : "100–300V version, 220V ±3% out";
+    if (v > 0 && v < 140) notes.push("Your voltage drops below 140V, so order the 100V version. Say your lowest reading when you order.");
   } else if (recommended?.id === "vt-avr-a25") {
     inputRange = v >= 150 || v === 0 ? "150V version" : v >= 120 ? "120V version" : v >= 100 ? "100V version" : "70V version";
   } else if (v === 0 || v >= 150) {
-    inputRange = "150–270V in, 220V ±1% out (standard)";
+    inputRange = "150–270V in, 220V ±3% out (standard)";
     if (v === 0) notes.push("Tell us the lowest voltage you see in the evening. If it drops below 150V, order the low-voltage version.");
   } else {
-    inputRange = "Low-voltage version, from 100V in, 220V ±1% out";
+    inputRange = "Low-voltage version, from 100V in, 220V ±3% out";
     notes.push("Your voltage drops below 150V, so order the low-voltage version. Say your lowest reading when you order.");
     if (recommended && recommended.kva < 10 && requiredVA <= 10000) {
       const ten = pick("vt-svc-10k", "Its input range is chosen when you order, from 100V up to 280V.");
@@ -328,7 +340,7 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
   const load = loadSentence(input);
   const how =
     basis === "solar_inverter"
-      ? `the inverter's ${input.solarKva} kVA + ${MARGIN * 100}%`
+      ? `the inverter's ${input.solarKva} kW × ${SOLAR_FACTOR}`
       : `running load ${runningVA.toLocaleString("en-US")} VA + ${MARGIN * 100}%`;
   const summary = !hasLoad
     ? "Enter your appliances to get a size."

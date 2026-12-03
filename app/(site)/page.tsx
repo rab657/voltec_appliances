@@ -13,7 +13,8 @@ import { getT, getContent } from "@/lib/i18n-server";
 import { getMediaMap, applyMedia } from "@/lib/product-media";
 import "@/styles/home.css";
 
-const FEATURED_IDS = ["vt-eve-lf100", "vt-ind-200k", "vt-svc-5k"];
+// Four cards fill one row. The old list named two hidden models, so only one card showed.
+const FEATURED_IDS = ["vt-svc-10k-inv", "vt-svc-10k", "vt-avr-a100-r3", "vt-eve-lf100"];
 
 // Each card's copy lives in the i18n dictionary (serve.<key>.{t,d,tag}).
 const SERVE_KEYS = ["med", "ind", "gov", "home"];
@@ -27,23 +28,23 @@ const HOME_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What lithium cells do I need for my solar system?",
-    a: "For a 48 V solar battery you need 16 LFP cells in series (16S), each 3.2 V nominal — use 8 cells for 24 V and 4 for 12 V. For capacity, a common home bank is 16× 280 Ah cells for about 14 kWh, enough to run a home through an evening of load-shedding. Tell us your inverter voltage and backup hours and we'll size it for you.",
+    a: "For a 48 V solar battery you need 16 LFP cells in series (16S), each 3.2 V nominal — use 8 cells for 24 V and 4 for 12 V. For capacity, our EVE LF100LA (100 Ah) cells make a 48 V bank of about 5 kWh with 16 in series; a second string gives about 10 kWh. Tell us your inverter voltage and backup hours and we'll size it for you.",
   },
   {
     q: "Are Voltec's EVE lithium cells genuine?",
-    a: "Yes. We supply genuine Grade-A prismatic LFP cells from EVE, one of the world's top cell makers. Every cell is laser-welded, carries a scannable factory QR code, and is matched for capacity and voltage at our Lahore facility before it ships. Genuine LFP lasts 6,000+ cycles — about 15 years of daily use.",
+    a: "Yes. We supply genuine Grade-A prismatic LFP cells from EVE, one of the world's top cell makers. Every cell is laser-welded, carries a scannable factory QR code, and is matched for capacity and voltage at our Lahore facility before it ships. Genuine LFP lasts 5,000+ cycles — over a decade of daily use.",
   },
   {
     q: "Inverter, SCR, servo or relay stabilizer — what's the difference?",
-    a: "A relay (AVR) stabilizer is the cheapest and fixes voltage in steps — best for one appliance. A servo (SVC) stabilizer uses a motor to correct voltage smoothly to ±1% — best for a whole home or shop. An SCR (thyristor) stabilizer is solid-state with no moving parts and switches faster than a servo, correcting in steps to ±5% — the cost-effective way to protect tier-1 sensitive equipment like laser machines. An inverter (IGBT) stabilizer is fully electronic and corrects steplessly with a clean pure-sine output — best for your most sensitive, highest-precision equipment. Voltec supplies relay and servo stabilizers today; our SCR and IGBT range is coming soon, with pre-orders open.",
+    a: "A relay (AVR) stabilizer is the cheapest and fixes voltage in steps — best for one appliance. A servo (SVC) stabilizer uses a motor to correct voltage smoothly to ±3% — best for a whole home or shop. An SCR (thyristor) stabilizer is solid-state with no moving parts and switches faster than a servo, correcting in steps to ±5% — the cost-effective way to protect tier-1 sensitive equipment like laser machines. An inverter (IGBT) stabilizer is fully electronic and corrects steplessly with a clean pure-sine output — best for your most sensitive, highest-precision equipment. Voltec supplies relay and servo stabilizers today; our SCR and IGBT range is coming soon, with pre-orders open.",
   },
   {
     q: "Where is Voltec based, and do you deliver?",
-    a: "Voltec Appliances is based in Lahore, Pakistan, with four decades in power equipment. Our servo (SVC) stabilizers, three-phase systems and EVE cells are imported; our AVR relay stabilizers are made in Pakistan. We ship Pakistan-wide and supply bulk and export orders to the UAE and China. Message us on WhatsApp at +92 321 1644447 for stock, pricing and freight.",
+    a: "Voltec Appliances is based in Lahore, Pakistan, in power equipment since 1995. Our servo (SVC) stabilizers, three-phase systems and EVE cells are imported; our AVR relay stabilizers are made in Pakistan. We ship Pakistan-wide and supply bulk and export orders to the UAE and China. Message us on WhatsApp at +92 321 1644447 for stock, pricing and freight.",
   },
   {
     q: "Do you supply businesses, factories and bulk orders?",
-    a: "Yes. Alongside home stabilizers and cells, we import three-phase industrial voltage stabilizers (100–500 kVA and up), made to your spec, and supply EVE cells, BMS, PCB relays and LED modules in bulk for installers, manufacturers and exporters. Send us your load list or requirement and our engineers will quote it.",
+    a: "Yes. Alongside home stabilizers and cells, we import three-phase industrial voltage stabilizers (100–500 kVA and up), made to your spec, and supply EVE cells, PCB relays and LED modules in bulk for installers, manufacturers and exporters. Send us your load list or requirement and our engineers will quote it.",
   },
 ];
 
@@ -67,7 +68,7 @@ export default async function HomePage() {
           <h1 dangerouslySetInnerHTML={{ __html: t("home.h1") }}></h1>
           <div className="hm-stats">
             <div>
-              <strong>40+</strong>
+              <strong>1995</strong>
               <span>{t("trust.years")}</span>
             </div>
             <div>

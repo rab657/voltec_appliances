@@ -550,8 +550,9 @@ input, textarea, select { font: inherit; color: inherit; }
 .ac-mcard:hover { transform: translateY(-4px); box-shadow: 0 26px 60px -30px oklch(30% 0.04 40 / 0.55); }
 .ac-mcard.is-popular { border: 2px solid var(--accent); box-shadow: 0 30px 70px -34px oklch(46% 0.11 30 / 0.6); }
 @media (min-width: 900px) { .ac-mcard.is-popular { transform: translateY(-10px); } .ac-mcard.is-popular:hover { transform: translateY(-14px); } }
-.ac-mcard-media { position: relative; aspect-ratio: 4 / 3; background: #17161a; overflow: hidden; }
-.ac-mcard-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+.ac-mcard-media { position: relative; aspect-ratio: 4 / 3; background: #f6efe2; overflow: hidden; }
+/* Clean white-background product faces: show the whole unit (2026-12-03). */
+.ac-mcard-media img { width: 100%; height: 100%; object-fit: contain; padding: 48px 22px 16px; mix-blend-mode: multiply; display: block; transition: transform 0.5s ease; }
 .ac-mcard:hover .ac-mcard-media img { transform: scale(1.04); }
 .ac-mcard-badge { position: absolute; top: 14px; left: 14px; z-index: 2; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 11px; border-radius: 999px; color: #fff; background: oklch(30% 0.02 40 / 0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid oklch(100% 0 0 / 0.18); }
 .ac-mcard.is-popular .ac-mcard-badge { background: var(--accent); border-color: transparent; }
@@ -3097,3 +3098,66 @@ footer.site .foot-bottom {
 .sz-review-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .sz-flag { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid #d9a400; background: #fffaeb; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
 @media print { .sz-review-banner, header, footer, .contact-rail { display: none !important; } }
+
+/* --- Layout QA fixes (2026-12-03; Raheel: "fix any layout issues… we cannot afford to be terrible") --- */
+/* The fixed contact rail sits on the right edge between 641px and 1439px, where the
+   page container runs close to the screen edge: keep content clear of it. */
+@media (min-width: 641px) and (max-width: 1439px) {
+  .container { padding-right: calc(var(--gutter) + 56px); }
+}
+/* Phones: the rail becomes a 56px bottom bar — keep the footer's last row visible above it. */
+@media (max-width: 640px) {
+  footer.site { padding-bottom: calc(28px + 56px + env(safe-area-inset-bottom, 0px)); }
+  footer.site a { display: inline-block; padding: 10px 0; }
+}
+/* About page grids (were inline styles that never collapsed on phones). */
+.about-origin { grid-template-columns: 260px minmax(0, 1fr); gap: 80px; }
+.about-caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.about-stat { padding: 32px 28px; }
+.about-stat-v { font-size: clamp(36px, 5vw, 52px); }
+@media (max-width: 760px) {
+  .about-origin { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .about-caps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .about-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .about-stat { padding: 22px 16px; border-right: 0 !important; border-bottom: 1px solid var(--rule); }
+  .about-stat-v { font-size: 34px; white-space: nowrap; }
+}
+/* Contact cards: long email must wrap, columns must shrink. */
+.contact-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.contact-card-body { min-width: 0; }
+.contact-card-value { overflow-wrap: break-word; }
+@media (max-width: 860px) { .contact-cards { grid-template-columns: minmax(0, 1fr); } }
+/* Blog: tables scroll inside the article instead of widening the page. */
+.prose table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-collapse: collapse; }
+@media (max-width: 720px) { .article-body { grid-template-columns: minmax(0, 1fr); } }
+/* Long inline URLs/code in body copy wrap instead of pushing the page sideways. */
+.med-body code, .prose code { overflow-wrap: anywhere; word-break: break-word; font-size: 0.9em; }
+/* Section paragraphs need space between them. */
+.med-body + .med-body { margin-top: 14px; }
+/* Industrial/medical stat boxes: as many columns as stats. */
+.med-stats { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width: 980px; }
+.med-stats .med-stat { padding-inline: 14px; }
+.med-stats .med-stat strong { white-space: nowrap; font-size: clamp(26px, 2.3vw, 32px); }
+/* Breadcrumbs wrap item by item, not inside each item. */
+.page-head .crumbs { flex-wrap: wrap; row-gap: 4px; }
+/* Dealer band link never splits across lines. */
+.dealer-range-link { display: inline-block; white-space: nowrap; }
+@media (max-width: 640px) { .dealer-range-link { margin: 14px 0 0; } }
+/* Medical size cards: "See the model" links line up at the bottom. */
+.med-sizes .med-vs-card { display: flex; flex-direction: column; }
+.med-sizes .med-vs-card .serve-cta { margin-top: auto !important; padding-top: 16px; }
+/* Cell → system chain stacks vertically on phones (arrows point down). */
+@media (max-width: 640px) {
+  .cellpg-scale { flex-direction: column; gap: 8px; }
+  .cellpg-scale-arr { transform: rotate(90deg); }
+}
+/* Phone tap targets: breadcrumbs, filter chips and arrow links at least ~40px tall. */
+@media (max-width: 640px) {
+  .page-head .crumbs a { display: inline-block; padding: 8px 0; }
+  .filter-chip { padding: 10px 14px; font-size: 11px; }
+  .serve-cta { padding: 10px 0; }
+}
+/* Calculator: the long API URL sits on its own line on phones. */
+@media (max-width: 640px) { .med-body code { display: block; margin: 8px 0; } }

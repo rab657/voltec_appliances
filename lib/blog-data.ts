@@ -376,7 +376,7 @@ export const POST_SEO: Record<string, PostSeo> = {
     ],
     faqs: [
       { q: "Which voltage stabilizer is best for a home AC in Pakistan?", a: "For a single 1 to 1.5-ton AC plus a fridge and lights, a 5kVA servo (SVC) stabilizer with a 140V input range is ideal. For two ACs choose 10kVA, and for whole-home protection choose 15kVA." },
-      { q: "What is the difference between servo and relay stabilizers?", a: "Relay (AVR) stabilizers switch voltage in fixed steps, which stresses AC compressors. Servo (SVC) stabilizers move a motor-driven slider for smooth, continuous correction within ±1% — better for motors and electronics." },
+      { q: "What is the difference between servo and relay stabilizers?", a: "Relay (AVR) stabilizers switch voltage in fixed steps, which stresses AC compressors. Servo (SVC) stabilizers move a motor-driven slider for smooth, continuous correction within ±3% — better for motors and electronics." },
       { q: "What input voltage range should a stabilizer in Pakistan support?", a: "Look for a lower limit of 140V or below. Many areas of Lahore and Karachi drop under 150V in peak evening hours, so a stabilizer that only works above 170V will simply shut off when you need it most." },
     ],
   },

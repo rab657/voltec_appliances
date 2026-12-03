@@ -122,7 +122,7 @@ export const VOLTEC_ORG = {
     "LFP lithium iron phosphate cells",
     "EVE Grade-A prismatic battery cells",
     "Solar energy storage systems",
-    "Battery management systems (BMS)",
+    "Voltage stabilizers for solar inverters",
     "PCB power relays",
     "Voltage fluctuation and load-shedding in Pakistan",
   ],

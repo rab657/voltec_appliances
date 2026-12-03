@@ -88,7 +88,17 @@ export default async function ContactPage() {
                 </span>
                 <div className="contact-card-body">
                   <div className="contact-card-label">{c.label}</div>
-                  <div className="contact-card-value">{c.value}</div>
+                  <div className="contact-card-value">
+                    {/* Long emails break at the @ on phones, never mid-word. */}
+                    {c.value.includes("@") ? (
+                      <>
+                        {c.value.split("@")[0]}@<wbr />
+                        {c.value.split("@").slice(1).join("@")}
+                      </>
+                    ) : (
+                      c.value
+                    )}
+                  </div>
                   <div className="contact-card-note">{c.note}</div>
                 </div>
                 <span className="contact-card-arrow">→</span>

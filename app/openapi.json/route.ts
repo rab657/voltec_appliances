@@ -25,7 +25,7 @@ export function GET() {
           operationId: "sizeStabilizer",
           summary: "Calculate the stabilizer size for a load",
           description:
-            "Pass how many of each appliance run at the same time, and optionally a UPS, a solar inverter and the lowest voltage. Rule: running VA + 25% (or solar inverter kVA + 25%), then the smallest Voltec model that covers it.",
+            "Pass how many of each appliance run at the same time, and optionally a UPS, a solar inverter and the lowest voltage. Rule: running VA + 25%, then the smallest Voltec model that covers it. Solar inverters: about 1.5× the inverter kW (up to 6 kW → SVC-10KVA (INV), 6–10 kW → SVC-15KVA (INV), over 10 kW → sized on WhatsApp).",
           parameters: [
             ...APPLIANCES.map((a) => ({
               name: a.key,

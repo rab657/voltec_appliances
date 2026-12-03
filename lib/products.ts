@@ -397,7 +397,8 @@ export const PRODUCTS: Product[] = [
     highlight: ["7kVA", "1–2 ACs"],
     description:
       "A 7kVA servo stabilizer for one to two air-conditioners plus the fridge, fans and electronics. Smooth servo correction keeps a steady 220V even when evening voltage drops, across a wide 150V–270V input. Copper windings, large contacts, and an LCD that shows live voltage and load.",
-    image: "assets/svc-stabilizer.png",
+    // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
+    image: "assets/cards/svc7-studio.webp",
     specs: [
       ["Technology", "SVC — servo motor"],
       ["Capacity", "7kVA, single-phase"],
@@ -412,7 +413,6 @@ export const PRODUCTS: Product[] = [
     id: "vt-svc-10k",
     short: "Two ACs, whole house",
     // Clean product photo for listing cards (the cover is a campaign poster).
-    cardImage: "assets/svc/svc10-front.webp",
     name: "SVC Servo Stabilizer — 10kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -423,11 +423,12 @@ export const PRODUCTS: Product[] = [
       "Step up to whole-home coverage. This 10kVA servo stabilizer moves a carbon-brush slider across a variable autotransformer for smooth correction, not the stepped jumps of cheap relay units. It handles two inverter ACs plus the fridge, fans, and electronics. It has copper windings, large contacts, and an LCD that shows live input, output, and load.",
     // Cover is the campaign creative cropped square (like the 30kVA 60V) so the
     // listing card shows it whole, minus its baked-in "Inquire now" strip.
-    image: "assets/svc/svc10-hero.webp",
+    // Clean studio front as the face; the campaign creatives follow (2026-12-03).
+    image: "assets/svc/svc10-front.webp",
     images: [
+      "assets/svc/svc10-front.webp",
       "assets/svc/svc10-hero.webp",
       "assets/svc/svc10-feature.webp",
-      "assets/svc/svc10-front.webp",
       "assets/svc/svc10-inside-studio.webp",
       "assets/svc/svc10-top-view.webp",
       "assets/svc/svc10-system-inside.webp",
@@ -592,7 +593,8 @@ export const PRODUCTS: Product[] = [
     highlight: ["30kVA", "commercial"],
     description:
       "The largest single-unit servo in the range — 30kVA for a large shop, small factory or commercial load. Smooth servo correction holds 220V across a wide 150V–270V input, with heavy-duty copper windings and contacts rated for continuous duty. Available single-phase or three-phase, built to order.",
-    image: "assets/svc-stabilizer.png",
+    // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
+    image: "assets/cards/svc30-studio.webp",
     specs: [
       ["Technology", "SVC — servo motor"],
       ["Capacity", "30kVA, single or 3-phase"],
@@ -716,7 +718,8 @@ export const PRODUCTS: Product[] = [
     highlight: ["R2", "from 150V"],
     description:
       "Voltec A-100 R2 — a 10,000W automatic voltage stabilizer for a 1 to 1.5 ton air-conditioner. Holds a steady 220V across a 150V–270V input, with a high-quality copper coil and relay correction that protects the compressor. For areas with lighter voltage sag.",
-    image: "assets/r2_voltec.webp",
+    // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
+    image: "assets/cards/avr-r2-studio.webp",
     specs: [
       ["Model", "Voltec A-100 R2"],
       ["Capacity", "10000W"],
@@ -738,7 +741,8 @@ export const PRODUCTS: Product[] = [
     highlight: ["R3", "from 120V"],
     description:
       "Voltec A-100 R3 — the most popular AC stabilizer. 10,000W, holds a steady 220V across a wide 120V–270V input for inverter and normal 1 to 1.5 ton ACs. High-quality copper coil, relay correction and compressor protection.",
-    image: "assets/r3_voltec.webp",
+    // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
+    image: "assets/cards/avr-r3-studio.webp",
     specs: [
       ["Model", "Voltec A-100 R3"],
       ["Capacity", "10000W"],
@@ -760,7 +764,8 @@ export const PRODUCTS: Product[] = [
     highlight: ["R4", "from 100V"],
     description:
       "Voltec A-100 R4 — built for severe low-voltage areas. A 10,000W AC stabilizer that works from as low as 100V and holds a steady 220V (100V–270V input) for inverter and normal 1 to 1.5 ton ACs. High-quality copper coil with compressor protection.",
-    image: "assets/r4_voltec.webp",
+    // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
+    image: "assets/cards/avr-r4-studio.webp",
     specs: [
       ["Model", "Voltec A-100 R4"],
       ["Capacity", "10000W"],
@@ -929,7 +934,6 @@ export const PRODUCTS: Product[] = [
     id: "vt-eve-lf100",
     short: "Original EVE, Grade A",
     // Clean product photo for listing cards (the cover is a campaign poster).
-    cardImage: "assets/cells/cell-2.webp",
     name: "EVE LF100LA — 3.2V 100Ah LFP Cell",
     category: "Lithium Cells",
     categoryId: "cells",
@@ -953,7 +957,7 @@ export const PRODUCTS: Product[] = [
       applications: ["Home solar storage", "Telecom & base stations", "UPS & backup", "Commercial ESS"],
       features: ["Lithium iron phosphate (LiFePO4)", "5,000+ cycle life", "High safety (LFP)", "Low internal resistance", "Grade-A matched in Lahore", "QR-traceable, full test report"],
       certifications: ["ISO 9001", "CE", "UN38.3", "RoHS", "REACH", "UL", "IEC"],
-      gallery: ["/assets/cells/cell-1.webp", "/assets/cells/cell-2.webp", "/assets/cells/cell-3.webp", "/assets/cells/cell-4.webp"],
+      gallery: ["/assets/cells/cell-1.webp", "/assets/cells/cell-3.webp", "/assets/cells/cell-4.webp"],
       videos: [
         { src: "/assets/cells/cell-video-1.mp4", poster: "/assets/cells/cell-video-1-poster.webp" },
         { src: "/assets/cells/cell-video-2.mp4", poster: "/assets/cells/cell-video-2-poster.webp" },
@@ -962,7 +966,8 @@ export const PRODUCTS: Product[] = [
     },
     description:
       "Genuine EVE 3.2V 100Ah Grade-A lithium iron phosphate (LiFePO4) prismatic cell — direct from EVE Energy. Used to build lithium batteries.",
-    image: "assets/cells/cell-hero.webp",
+    // Clean studio pair as the face; cell-hero has the OLD 0324 number baked in (2026-12-03).
+    image: "assets/cells/cell-2.webp",
     specs: [
       ["Chemistry", "Lithium iron phosphate (LiFePO4)"],
       ["Nominal voltage", "3.2V"],
@@ -989,7 +994,7 @@ export const PRODUCTS: Product[] = [
     tagline: "16-series LFP protection with active balancing and CAN for inverters.",
     highlight: ["16S", "CAN-ready"],
     description:
-      "The control board that turns 16 cells into a real battery. This DALY active-balancing BMS keeps every cell within 5mV of the others, even after years of use. CAN protocols let it talk to Victron, Deye, SRNE, and Growatt inverters right out of the box. It ships with our tested firmware and a 72-hour bench test report — not generic AliExpress firmware.",
+      "The control board that turns 16 cells into a real battery. This DALY active-balancing BMS keeps every cell within 5mV of the others, even after years of use. CAN protocols let it talk to Victron, Deye, SRNE, and Growatt inverters right out of the box.",
     image: "assets/bms-daly.png",
     specs: [
       ["Configuration", "16S (48V nominal LFP)"],
@@ -1012,7 +1017,8 @@ export const PRODUCTS: Product[] = [
     highlight: ["T73", "up to 10A"],
     description:
       "The small power relay every control board needs — Wirell's JQC-3F (T73). Silver-alloy contacts switch up to 10A, with a high-quality copper coil for a long, reliable life. Built for stabilizer controllers, inverters, solar charge controllers and automation panels. Standard PCB through-hole footprint. Stocked by the thousand for next-day dispatch.",
-    image: "assets/relay-t73.webp",
+    // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
+    image: "assets/cards/relay-t73-studio.webp",
     specs: [
       ["Model", "Wirell JQC-3F (T73)"],
       ["Contact rating", "7A @ 250VAC · 10A @ 125VAC · 5A @ 30VDC"],
@@ -1066,7 +1072,8 @@ export const PRODUCTS: Product[] = [
     highlight: ["5630", "7-segment"],
     description:
       "A 5630-series 7-segment LED display module for stabilizer fronts, panel meters, and instruments. Bright segments with a wide viewing angle. Supplied to makers and repair workshops across Pakistan.",
-    image: "assets/prod-relay.jpg",
+    // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
+    image: "assets/cards/led-studio.webp",
     specs: [
       ["Type", "7-segment LED display"],
       ["Series", "5630"],
@@ -1086,7 +1093,8 @@ export const PRODUCTS: Product[] = [
     highlight: ["4630", "7-segment"],
     description:
       "A 4630-series 7-segment LED display module for small instrument readouts and control panels. Bright, even segments give clear voltage and load readouts. Stocked at our Lahore warehouse.",
-    image: "assets/prod-relay.jpg",
+    // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
+    image: "assets/cards/led-studio.webp",
     specs: [
       ["Type", "7-segment LED display"],
       ["Series", "4630"],

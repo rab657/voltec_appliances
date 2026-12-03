@@ -91,3 +91,5 @@
 @media (prefers-reduced-motion: reduce) {
   .pc { transition: none; }
 }
+/* A lone card under a centred heading sits in the middle (cells hub). */
+.pl-grid.is-center { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 320px)); justify-content: center; }

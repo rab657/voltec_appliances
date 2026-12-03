@@ -32,10 +32,9 @@ export default function PdpDetails({
 
   return (
     <section className="pp-details" id="spec">
-      <div className="pp-tabbar" role="tablist">
-        <span className="pp-tabhead is-active" role="tab" aria-selected="true">
-          {t("pp.desc")}
-        </span>
+      {/* One section, so a plain heading — a lone tab looked half-built (layout QA, 2026-12-03). */}
+      <div className="pp-tabbar">
+        <h2 className="pp-dhead">{t("pp.desc")}</h2>
       </div>
 
       <div

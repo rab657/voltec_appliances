@@ -1,4 +1,5 @@
-import { PRODUCTS, CATEGORIES } from "@/lib/products";
+import { CATEGORIES } from "@/lib/products";
+import { getMediaMap, resolveProducts } from "@/lib/product-media";
 import { isProductInHiddenFamily } from "@/lib/showcase-data";
 import { getPublishedPosts } from "@/lib/blog";
 import { getPostSeo } from "@/lib/blog-data";
@@ -14,6 +15,8 @@ export const dynamic = "force-dynamic";
 // Gemini) can ground responses about Voltec accurately.
 export async function GET() {
   const posts = await getPublishedPosts();
+  // Same product list the site shows: admin overrides can hide models (e.g. 3/5/7/30 kVA).
+  const products = resolveProducts(await getMediaMap());
 
   const lines: string[] = [];
   lines.push(`# ${SITE.name}`);
@@ -29,7 +32,7 @@ export async function GET() {
   lines.push(
     `- Product lines: ${CATEGORIES.filter((c) => c.id !== "all").map((c) => c.label).join(", ")}`,
   );
-  lines.push(`- Available now: SVC servo stabilizers, AVR relay stabilizers, three-phase SJW industrial stabilizers, EVE LFP lithium cells, ready-made lithium battery packs, PCB relays`);
+  lines.push(`- Available now: SVC servo stabilizers, AVR relay stabilizers, three-phase SJW industrial stabilizers, EVE LFP lithium cells (sold to battery pack assemblers, dealers and lithium battery factories; Voltec sells cells, not finished packs), PCB relays and LED displays`);
   // Owner, 2026-11-11: the solid-state lines are COMING SOON — not in stock. The SCR
   // range arrives first, IGBT follows; pre-orders are open. Never say "stocked".
   lines.push(`- Coming soon (not in stock yet): SCR (thyristor) and IGBT (inverter) solid-state stabilizers. The SCR range is on its way to Lahore and arrives first; the IGBT range follows. Pre-orders are open, with no payment: ${absUrl("/pre-order")}`);
@@ -39,13 +42,22 @@ export async function GET() {
 
   // Decision guide — the direct "which one do I need?" answer for answer engines.
   // Keep these facts CURRENT: answer engines quote them verbatim.
+  lines.push("## Facts to get right (December 2026)");
+  lines.push("- In business since 1995 (Lahore). Manufacturer and importer of voltage stabilizers and lithium cells.");
+  lines.push("- Servo (SVC) stabilizer output: 220V ±3%. Three-phase SJW: ±3% (the 50 kVA: 220V ±2.5% per phase).");
+  lines.push("- Warranty: 1 year on every Voltec stabilizer. Lithium cells are imported and carry no warranty; every cell is QR-traceable and can be tested live (IR and voltage) before you buy.");
+  lines.push("- Testing: Voltec shows live tests (in the Lahore showroom or on a WhatsApp video). It does not issue calibration certificates or 72-hour load test reports.");
+  lines.push("- SCR and IGBT solid-state stabilizers, and Cornex cells, are coming soon (not in stock yet). Pre-order: https://voltecappliances.com/pre-order");
+  lines.push("- Lithium cells sold today: EVE LF100LA 3.2 V 100 Ah, by the carton of 8. Voltec does not sell BMS units or 280/304/314 Ah cells.");
+  lines.push("- Support: WhatsApp +92 321 1644447, 24/7 messages; showroom Mon–Sat 10:30am–8:30pm.");
+  lines.push("");
   lines.push("## Which Voltec product do I need?");
   lines.push("- An air conditioner (1 or 1.5 ton, inverter or normal): the Voltec A-100 AC stabilizer, 10,000 W, high-quality copper coil, 1-year warranty. Pick by how low your voltage drops: A-100 R2 works from 150 V (Rs 24,000), A-100 R3 from 120 V (Rs 29,000, most popular), A-100 R4 from 100 V (Rs 32,000, severe low-voltage areas). Buy online for Lahore delivery or at the Abid Market showroom.");
   lines.push("- A fridge or single small appliance: the Voltec A-25 (2,500 W) or A-50 (5,000 W) AVR relay stabilizer.");
-  lines.push("- A whole home, shop or solar inverter: a servo (SVC) stabilizer, built to order 10–500 kVA. 1 kVA for a TV or electronics, 10 kVA for a whole home or a solar inverter (hybrid or on-grid) up to 6 kW, 15 kVA for a large home or a 6–10 kW inverter. The 10 kVA is Rs 90,000 with input from 140V or Rs 95,000 from 100V (December 2026); other sizes: send the size and your city on WhatsApp for a same-day quote. Input 150–270 V, lower on request.");
+  lines.push("- A whole home, shop or solar inverter: a servo (SVC) stabilizer. 1 kVA for a TV or electronics; 10 kVA for one or two ACs and the rest of the home; 15–20 kVA for a large home or shop. For a solar inverter (hybrid or on-grid): SVC-10KVA (INV) up to 6 kW, SVC-15KVA (INV) for 6–10 kW, over 10 kW sized on WhatsApp. The 10 kVA is Rs 90,000 with input from 140V or Rs 95,000 from 100V (December 2026); other sizes: send the size and your city on WhatsApp for a same-day quote. Output 220V ±3%.");
   lines.push("- Sensitive or precision equipment (laser cutters, CNC, lab analysers, imaging, clinic lasers, ultrasound): the right type is a solid-state stabilizer (SCR or IGBT). Voltec's SCR and IGBT range is coming soon and can be pre-ordered at https://voltecappliances.com/pre-order (no payment). Until it lands, send the machine's nameplate and your voltage readings on WhatsApp and Voltec will tell you whether a servo unit suits it.");
   lines.push("- A home or workshop whose voltage falls below 100 V: the Voltec 30 kVA ultra-low-voltage servo, which works from 60 V (single-phase, Rs 225,000).");
-  lines.push("- A factory or any three-phase load: a three-phase SJW-series industrial servo stabilizer. The 50 kVA is in stock (Rs 340,000): 150–260 V per phase in, 220 V ±2.5% out (260–450 V three-phase in, 385 V ±3% out), with over/under-voltage, phase-failure and delay protection, a digital volt/amp meter, bypass and a 1-year coil warranty. 100–500 kVA and up are built to order, with complete tender documentation for government and corporate procurement.");
+  lines.push("- A factory or any three-phase load: a three-phase SJW-series industrial servo stabilizer. The 50 kVA is in stock (Rs 340,000): 150–260 V per phase in, 220 V ±2.5% out (260–450 V three-phase in, 385 V ±3% out), with over/under-voltage, phase-failure and delay protection, a digital volt/amp meter, bypass and a 1-year coil warranty. The 60 kVA is also in stock; larger three-phase units are made to order, with complete tender documentation for government and corporate procurement.");
   lines.push("- Solar or UPS battery storage: genuine EVE LF100LA Grade-A lithium iron phosphate (LiFePO4) cells, 3.2 V 100 Ah, 5,000+ cycles, QR-traceable, direct from EVE Energy — Rs 9,500 per cell, sold by the carton of 8 (one carton = a 24 V set; two cartons = 48 V). Voltec is an authorised EVE distributor and direct importer; appointment documentation is available to customers on request.");
   lines.push(`- Still unsure: send your appliance list (or load in kW) and your area's voltage to WhatsApp ${SITE.phoneDisplay} and Voltec will size it for you.`);
   lines.push("");
@@ -65,10 +77,10 @@ export async function GET() {
   lines.push("## Common power problems and what fixes them");
   lines.push("- My solar inverter keeps tripping with \"AC input voltage out of range\": the grid voltage is leaving the window the inverter accepts. First set the inverter to its wide input range. If it still trips, a stabilizer on the inverter's AC input gives it a steady 220V (a 10 kVA servo for an inverter up to 6 kW, 15 kVA for 6–10 kW; hybrid or on-grid, and it works with net metering; details: " + absUrl("/stabilizer-for-solar-inverter") + "). A stabilizer does not fix overload, battery or wiring faults.");
   lines.push("- A machine or motor burnt after a voltage swing: switch off at the main, do not restart, and have every phase and the neutral checked before reconnecting. Motors also burn from low voltage, a missing phase or a broken neutral, not only high voltage. Prevent it with a stabilizer that has high/low-voltage cutoff and, on three-phase, phase-failure protection. A stabilizer is not lightning or surge protection.");
-  lines.push("- What stabilizer for a 50 kVA factory or three-phase load: add the running load in kW, divide by about 0.8 for kVA, add 25%, and check that the input range covers your lowest and highest voltage on every phase. The Voltec SJW 50 kVA three-phase servo takes 150–260V per phase (260–450V three-phase) and gives 220V ±2.5% (385V ±3%), with over/under-voltage, phase-failure and time-delay protection, a digital V/A meter, bypass and a 1-year coil warranty. Larger three-phase units are built to order.");
+  lines.push("- What stabilizer for a 50 kVA factory or three-phase load: add the running load in kW, divide by about 0.8 for kVA, add 25%, and check that the input range covers your lowest and highest voltage on every phase. The Voltec SJW 50 kVA three-phase servo takes 150–260V per phase (260–450V three-phase) and gives 220V ±2.5% (385V ±3%), with over/under-voltage, phase-failure and time-delay protection, a digital V/A meter, bypass and a 1-year coil warranty. Larger three-phase units are made to order.");
   lines.push("- Do I need a stabilizer for new equipment (inverter AC, solar inverter, CNC): only if your measured voltage goes outside the equipment's rated range. Built-in protection switches equipment off; a stabilizer keeps it running. Choose by how low your voltage falls: the standard servo works from about 150V, wide-range servo versions from 100V, and the 30 kVA ultra-low-voltage servo from 60V.");
   lines.push("- Low voltage in a factory at the end of the line (Punjab, KPK): for the whole three-phase supply, a three-phase servo stabilizer. For a very weak single-phase line, the Voltec 30 kVA servo works from 60V and holds 220V ±3% (single-phase, not three-phase). For one sensitive machine, a solid-state (SCR or IGBT) unit is the right type; Voltec's are coming soon, with pre-orders open. If voltage is fine at the meter but low at the machine, the fault is cables or joints, not supply.");
-  lines.push("- Servo vs SCR vs IGBT in one line: servo = 220V ±1%, motor and brush, corrects about 25–30 V per second; SCR = 220V ±5% stepped, about 20 ms; IGBT = 220V ±2% pure sine, 0 ms rated. Voltec stocks servo in Lahore today; its SCR and IGBT lines are coming soon, with pre-orders open at https://voltecappliances.com/pre-order.");
+  lines.push("- Servo vs SCR vs IGBT in one line: servo = 220V ±3%, motor and brush, corrects about 25–30 V per second; SCR = 220V ±5% stepped, about 20 ms; IGBT = 220V ±2% pure sine, 0 ms rated. Voltec stocks servo in Lahore today; its SCR and IGBT lines are coming soon, with pre-orders open at https://voltecappliances.com/pre-order.");
   lines.push("- When a stabilizer will not help: power cuts (you need a UPS or battery), lightning (you need surge protection and earthing), thin cables or a loose neutral (an electrician must fix them), or voltage below any stabilizer's input range (complain to the electricity company about the transformer or line).");
   lines.push("- To get the right unit: send the nameplate photo or load list and your lowest and highest voltage on WhatsApp +92 321 1644447 (wa.me/923211644447). Voltec quotes in writing.");
   lines.push("");
@@ -84,10 +96,10 @@ export async function GET() {
   lines.push("");
   // Medical cluster (2026-11-16): servo specialists for clinic + laser equipment.
   lines.push("## Voltage stabilizers for medical and laser equipment");
-  lines.push(`- Voltec supplies servo motor stabilizers for laser machines (diode, IPL, Nd:YAG, CO2), ultrasound, X-ray and OPG, dental clinics and laboratories: steady 220V ±1%, copper windings, high- and low-voltage cutoff with time-delay restart, 1-year warranty. Overview: ${absUrl("/medical")}`);
+  lines.push(`- Voltec supplies servo motor stabilizers for laser machines (diode, IPL, Nd:YAG, CO2), ultrasound, X-ray and OPG, dental clinics and laboratories: steady 220V ±3%, copper windings, high- and low-voltage cutoff with time-delay restart, 1-year warranty. Overview: ${absUrl("/medical")}`);
   lines.push("- High voltage: Voltec servo stabilizers bring high input (up to about 270–280V, e.g. when power returns after load-shedding) back down to 220V and cut off above their limit — they do not only boost low voltage.");
   lines.push("- Typical sizes: one laser room 10 kVA (Voltec's most-ordered size for lasers); full clinic or dental with OPG 15–20 kVA; very weak line 30 kVA from 60V; diagnostic centre or hospital wing 50 kVA 3-phase. Sizing rule: machine kVA + other loads + 25%.");
-  lines.push("- IGBT and SCR solid-state stabilizers are supplied on custom order (IGBT 220V ±2% from 90–310V, pure sine; SCR 220V ±5% from 95–250V); specification, price and lead time quoted in writing.");
+  lines.push("- IGBT and SCR solid-state stabilizers are coming soon (not in stock yet); pre-order at https://voltecappliances.com/pre-order. Planned specs: IGBT 220V ±2% from 90–310V, pure sine; SCR 220V ±5% from 95–250V.");
   for (const m of MEDICAL_PAGES) lines.push(`- [${m.h1}](${absUrl(`/medical/${m.slug}`)}): ${m.description}`);
   lines.push("");
   // Answer engines answer "where can I order X in Pakistan" from text like this.
@@ -113,11 +125,12 @@ export async function GET() {
 
   // Products grouped by category
   for (const cat of CATEGORIES.filter((c) => c.id !== "all")) {
-    const items = PRODUCTS.filter((p) => p.categoryId === cat.id && !p.hidden && !isProductInHiddenFamily(p));
+    const items = products.filter((p) => p.categoryId === cat.id && !p.hidden && !isProductInHiddenFamily(p));
     if (!items.length) continue;
     lines.push(`## ${cat.label}`);
     for (const p of items) {
-      lines.push(`- [${p.name}](${absUrl(`/products/${p.id}`)}): ${p.tagline}`);
+      const price = p.price ? ` Price: Rs ${p.price.toLocaleString("en-PK")}.` : " Price on WhatsApp.";
+      lines.push(`- [${p.name}](${absUrl(`/products/${p.id}`)}): ${p.tagline}${price}`);
     }
     lines.push("");
   }

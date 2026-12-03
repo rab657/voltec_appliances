@@ -39,7 +39,7 @@ const FAQS = [
   },
   {
     q: "What size stabilizer do I need for one AC?",
-    a: "One 1 or 1.5 ton AC needs about 1.5–2.3 kVA with margin. The Voltec A-100 (10,000 W) is built for one AC: R2 works from 150V, R3 from 120V and R4 from 100V. A 3 kVA servo also fits if you want ±1% output.",
+    a: "One 1 or 1.5 ton AC needs about 1.5–2.3 kVA with margin. The Voltec A-100 (10,000 W) is built for one AC: R2 works from 150V, R3 from 120V and R4 from 100V. A 3 kVA servo also fits if you want ±3% output.",
   },
   {
     q: "What size stabilizer for a house with two ACs?",
@@ -200,7 +200,7 @@ export default async function StabilizerCalculatorPage({
                 <label className="sz-field">
                   <span>Supply</span>
                   <select name="phase" defaultValue={input.phase === "three" ? "three" : ""} style={cellIn}>
-                    <option value="">Single-phase (most homes)</option>
+                    <option value="">Single-phase</option>
                     <option value="three">Three-phase</option>
                   </select>
                 </label>

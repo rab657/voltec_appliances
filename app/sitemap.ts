@@ -1,6 +1,6 @@
 import { MEDICAL_PAGES } from "@/lib/medical-pages";
 import type { MetadataRoute } from "next";
-import { PRODUCTS } from "@/lib/products";
+import { getMediaMap, resolveProducts } from "@/lib/product-media";
 import { FAMILIES, isProductInHiddenFamily } from "@/lib/showcase-data";
 import { getPublishedPosts } from "@/lib/blog";
 import { absUrl } from "@/lib/site";
@@ -47,7 +47,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Every model has its own page (2026-08-19) — stabilizers/industrial too.
-  const productPages: MetadataRoute.Sitemap = PRODUCTS.filter(
+  // Same list the site shows: admin overrides can hide models (e.g. 3/5/7/30 kVA).
+  const productPages: MetadataRoute.Sitemap = resolveProducts(await getMediaMap()).filter(
     (p) => !p.hidden && !isProductInHiddenFamily(p),
   ).map((p) => ({
     url: absUrl(`/products/${p.id}`),

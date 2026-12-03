@@ -15,7 +15,8 @@ const BENEFITS: { n: string; title: string; desc: string; img: string }[] = [
   { n: "03", title: "Genuine & traceable", desc: "A scannable QR code checks every Grade-A cell.", img: "assets/cells/vp-traceable.jpg" },
   { n: "04", title: "Capacity matched", desc: "Capacity and voltage matched in Lahore so your pack balances evenly.", img: "assets/cells/vp-matched.jpg" },
   { n: "05", title: "Wide temperature", desc: "Works from -20 °C to +55 °C.", img: "assets/cells/vp-temperature.jpg" },
-  { n: "06", title: "5-year warranty", desc: "Prorated cover, backed from Lahore.", img: "assets/cells/vp-warranty.jpg" },
+  // No cell warranty (Raheel, 2026-12-03: imported cells carry none); we show live tests instead.
+  { n: "06", title: "Tested live", desc: "Ask for a live IR and voltage test video before you buy.", img: "assets/cells/vp-warranty.jpg" },
 ];
 
 // Cell product page on the shared Alladin-style PDP shell (gallery + buy
@@ -88,7 +89,7 @@ export default async function CellDetail({ product }: { product: Product }) {
             datasheet={product.datasheet}
             trust={
               [
-                { icon: "shield", k: "pp.trust.wty5" },
+                { icon: "shield", k: "pp.trust.cert" },
                 { icon: "check", k: "pp.trust.genuine" },
                 ...(buyable ? ([{ icon: "box", k: "pp.trust.carton" }] as PdpTrust[]) : []),
                 { icon: "truck", k: "pp.trust.deliv" },
@@ -167,7 +168,9 @@ export default async function CellDetail({ product }: { product: Product }) {
       </section>
 
       {/* ===== Certifications ===== */}
-      <section className="sb-section" style={{ paddingBottom: 0 }}>
+      {/* Zero bottom padding only when "Other cells" follows; otherwise the chips
+          sat flush on the footer (Raheel, 2026-12-03). */}
+      <section className="sb-section" style={others.length > 0 ? { paddingBottom: 0 } : undefined}>
         <div className="container">
           <div className="sb-head is-center">
             <div className="sb-eyebrow">{t("cell.cert.k")}</div>

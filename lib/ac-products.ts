@@ -15,9 +15,9 @@ export type AcModel = {
 };
 
 export const AC_MODELS: AcModel[] = [
-  { code: "R2", name: "Voltec R2 — AC Stabilizer", price: 24000, fromV: "150V", fits: "Inverter AC · 1 / 1.5 ton", image: "/assets/r2_voltec.webp", badge: "Lighter sag" },
-  { code: "R3", name: "Voltec R3 — AC Stabilizer", price: 29000, fromV: "120V", fits: "Inverter & Normal AC · 1 / 1.5 ton", image: "/assets/r3_voltec.webp", badge: "Most popular", popular: true },
-  { code: "R4", name: "Voltec R4 — AC Stabilizer", price: 32000, fromV: "100V", fits: "Inverter & Normal AC · 1 / 1.5 ton", image: "/assets/r4_voltec.webp", badge: "Severe low-voltage" },
+  { code: "R2", name: "Voltec R2 — AC Stabilizer", price: 24000, fromV: "150V", fits: "Inverter AC · 1 / 1.5 ton", image: "/assets/cards/avr-r2-studio.webp", badge: "Lighter sag" },
+  { code: "R3", name: "Voltec R3 — AC Stabilizer", price: 29000, fromV: "120V", fits: "Inverter & Normal AC · 1 / 1.5 ton", image: "/assets/cards/avr-r3-studio.webp", badge: "Most popular", popular: true },
+  { code: "R4", name: "Voltec R4 — AC Stabilizer", price: 32000, fromV: "100V", fits: "Inverter & Normal AC · 1 / 1.5 ton", image: "/assets/cards/avr-r4-studio.webp", badge: "Severe low-voltage" },
 ];
 
 export function acModel(code: string): AcModel | undefined {

@@ -53,7 +53,7 @@ export default function MedicalLanding({ page, homeLabel }: { page: MedicalPage;
             </WhatsAppButton>
             {page.slug === "igbt-scr-custom-order" ? (
               <Link href="/pre-order" className="btn btn-ghost">
-                Custom order form →
+                Pre-order form →
               </Link>
             ) : (
               <Link href="/medical" className="btn btn-ghost">
@@ -138,7 +138,7 @@ export default function MedicalLanding({ page, homeLabel }: { page: MedicalPage;
             </div>
             <p className="med-scope">
               <strong>{SOLID_STATE.title}.</strong> {SOLID_STATE.body}{" "}
-              <Link href="/medical/igbt-scr-custom-order">IGBT &amp; SCR custom order →</Link>
+              <Link href="/medical/igbt-scr-custom-order">IGBT &amp; SCR: coming soon, pre-order →</Link>
             </p>
           </div>
         </section>

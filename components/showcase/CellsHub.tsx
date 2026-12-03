@@ -71,7 +71,7 @@ export default async function CellsHub({
                 <div className="sb-eyebrow">{g.k}</div>
                 <h2 dangerouslySetInnerHTML={{ __html: g.title }}></h2>
               </div>
-              <div className="pl-grid pl-pb">
+              <div className="pl-grid pl-pb is-center">
                 {g.items.map((p) => (
                   <ProductCard key={p.id} p={p} tint={tintOf(p)} from="showcase" />
                 ))}

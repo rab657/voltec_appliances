@@ -188,7 +188,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
   // ====================================================================== SVC
   "stab-svc": {
     tagline: "Smooth, steady voltage correction. A real servo motor and autotransformer, not stepped relays.",
-    stats: [["±1", "%", "Output accuracy"], ["140–280", "V", "Input range"], ["&gt;96", "%", "Efficiency"], ["25", "V/s", "Correction speed"]],
+    stats: [["±3", "%", "Output accuracy"], ["140–280", "V", "Input range"], ["&gt;96", "%", "Efficiency"], ["25", "V/s", "Correction speed"]],
     hero: {
       eyebrow: "Proven & popular", title: "The servo stabilizer <em>built to last</em>.",
       intro: "Heavy copper windings, big contacts and a powder-coated steel cabinet — sized to keep your ACs, fridge and electronics safe through Pakistan's sags and surges.",
@@ -224,19 +224,19 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
       eyebrow: "Key advantages", title: "The servo done <em>right</em>.",
       items: [
         { n: "01", title: "Smooth correction", desc: "A smooth sweep, not stepped jumps, so it is easy on compressors.", img: "assets/svc/vp-smooth.jpg" },
-        { n: "02", title: "±1% output accuracy", desc: "Holds voltage tight across the full input range.", img: "assets/svc/vp-accuracy.jpg" },
+        { n: "02", title: "±3% output accuracy", desc: "Holds voltage tight across the full input range.", img: "assets/svc/vp-accuracy.jpg" },
         { n: "03", title: "Wide 140–280 V input", desc: "Keeps working when evening voltage drops far.", img: "assets/svc/vp-wideinput.jpg" },
         { n: "04", title: "Voltage + load display", desc: "Dual LED / LCD screen shows live status.", img: "assets/svc/vp-display.jpg" },
         { n: "05", title: "Excellent raw materials", desc: "High-quality copper coil and big contacts for the full load.", img: "assets/svc/vp-inside.jpg" },
-        { n: "06", title: "Service you can reach", desc: "Backed by our own service network — the strongest in the market.", img: "assets/svc/vp-service.jpg" },
+        { n: "06", title: "Service you can reach", desc: "Backed by our own service team in Lahore.", img: "assets/svc/vp-service.jpg" },
       ],
       protections: ["over-volt", "under-volt", "over-temp", "short"],
     },
     faqs: [
       { q: "What size servo (SVC) stabilizer do I need for my home?", a: "Add up your load. One inverter AC plus a fridge and lights is about 5 kVA. Two ACs and the rest of the house is about 10 kVA. A full home with a geyser, motors and two–three ACs needs 15 kVA. If you are not sure, send us your appliance list on WhatsApp and we will size it for you." },
-      { q: "Is a servo (SVC) stabilizer better than a relay (AVR) one?", a: "For whole-home use, yes. A servo stabilizer corrects voltage smoothly and holds a tight ±1%, while a relay AVR jumps in steps of ±5–10%. The smooth correction is much easier on AC compressors, fridges and motors, and it covers a wider input range." },
-      { q: "Should I buy a servo (SVC) or an inverter (IGBT) stabilizer?", a: "For most homes and shops, the servo (SVC) is the proven, value choice and handles motor loads well. Choose the inverter (IGBT) if you run sensitive or precision equipment — laser, CNC, medical or lab gear — that needs instant 0 ms correction and a perfectly clean pure sine, or if you want silent, maintenance-free operation." },
-      { q: "Does a servo stabilizer need maintenance?", a: "A little. It uses a motor and a carbon brush that move a slider across the winding, so the brush wears slowly over years and can be replaced. We service what we sell — our network is the strongest in the market." },
+      { q: "Is a servo (SVC) stabilizer better than a relay (AVR) one?", a: "For whole-home use, yes. A servo stabilizer corrects voltage smoothly and holds a tight ±3%, while a relay AVR jumps in steps of ±5–10%. The smooth correction is much easier on AC compressors, fridges and motors, and it covers a wider input range." },
+      { q: "Should I buy a servo (SVC) or an inverter (IGBT) stabilizer?", a: "For most homes and shops, the servo (SVC) is the proven, value choice and handles motor loads well. The inverter (IGBT) type is coming soon: it suits sensitive or precision equipment — laser, CNC, medical or lab gear — that needs instant 0 ms correction and a clean pure sine. You can pre-order it now." },
+      { q: "Does a servo stabilizer need maintenance?", a: "A little. It uses a motor and a carbon brush that move a slider across the winding, so the brush wears slowly over years and can be replaced. We service what we sell, from our Lahore showroom." },
       { q: "What input voltage range does it work in?", a: "The Voltec SVC servo range holds a steady 220 V output across a wide 140–280 V input, so it keeps working through Pakistan's evening voltage drops and surges." },
       { q: "Do you deliver across Pakistan, and do you export?", a: "Yes. We ship Pakistan-wide and supply bulk and export orders to the UAE and the region. Message us on WhatsApp for stock, lead time and freight." },
     ],
@@ -360,7 +360,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
   // =============================================================== INDUSTRIAL
   industrial: {
     tagline: "Heavy three-phase servo stabilizers — built for factories that cannot lose a single shift.",
-    stats: [["±1", "%", "Output accuracy"], ["50", "°C", "Continuous rating"], ["&gt;97", "%", "Efficiency"], ["500", "kVA", "Up to capacity"]],
+    stats: [["±3", "%", "Output accuracy"], ["50", "°C", "Continuous rating"], ["&gt;97", "%", "Efficiency"], ["500", "kVA", "Up to capacity"]],
     hero: {
       eyebrow: "Plant-grade build", title: "Made for <em>three shifts a day</em>.",
       intro: "Each phase is corrected on its own, so an unbalanced WAPDA supply becomes clean, balanced 400 V. It uses heavy copper, big contactors and forced cooling that runs all day.",
@@ -395,7 +395,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
     benefits: {
       eyebrow: "Key advantages", title: "Uptime, <em>built in</em>.",
       items: [
-        { n: "01", title: "Balanced output", desc: "Each phase fixed to a clean 400 V ±1%.", img: "assets/industrial/vp-balanced.jpg" },
+        { n: "01", title: "Balanced output", desc: "Each phase fixed to a clean 400 V ±3%.", img: "assets/industrial/vp-balanced.jpg" },
         { n: "02", title: "Deep low-V correction", desc: "Holds output even when input drops to 260 V L-L.", img: "assets/industrial/vp-lowv.jpg" },
         { n: "03", title: "24/7 duty cycle", desc: "Runs all day at 50 °C, three shifts a day.", img: "assets/industrial/vp-duty.jpg" },
         { n: "04", title: "Oversized contactors", desc: "Heavy copper and contacts take surge and inrush.", img: "assets/industrial/vp-contactors.jpg" },
@@ -405,8 +405,8 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
       protections: ["over-current", "over-volt", "under-volt", "over-temp", "short"],
     },
     faqs: [
-      { q: "What size three-phase stabilizer does my factory need?", a: "Size it to your total connected load in kVA, with headroom for motor start-up. Voltec builds SJW-series three-phase stabilizers from 100 kVA and 200 kVA up to 500 kVA and beyond, made to order. Send us your load list or a single-line diagram and our engineers will size it." },
-      { q: "What type of three-phase stabilizer does Voltec build?", a: "Heavy servo (SVC) stabilizers that correct each phase on its own — proven, cost-effective, and great with motor loads. Built to order from 100 kVA to 500 kVA and beyond. Send us your load and our engineers will size it." },
+      { q: "What size three-phase stabilizer does my factory need?", a: "Size it to your total connected load in kVA, with headroom for motor start-up. Voltec supplies SJW-series three-phase stabilizers from 50 kVA up to 500 kVA and beyond, made to order. Send us your load list or a single-line diagram and our engineers will size it." },
+      { q: "What type of three-phase stabilizer does Voltec supply?", a: "Heavy servo (SVC) stabilizers that correct each phase on its own — proven, cost-effective, and great with motor loads. Made to order from 50 kVA to 500 kVA and beyond. Send us your load and our engineers will size it." },
       { q: "Can it fix an unbalanced WAPDA supply?", a: "Yes. Each phase is corrected on its own, so a lopsided incoming supply becomes a clean, balanced 400 V on all three phases — which is what protects three-phase motors and drives." },
       { q: "Do you provide installation and service contracts?", a: "Yes. We supply, install and service industrial systems, with bypass cabinets and remote monitoring, and planned engineer visits to keep the plant protected. We have done plants like K&N's in Kasur." },
       { q: "How long does a custom industrial stabilizer take?", a: "It is built to order, so lead time depends on capacity and configuration. Message us with your load and we will confirm the price and delivery time." },
@@ -452,11 +452,11 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
     // not the cells hub — see components/CellDetail.tsx BENEFITS.
     faqs: [
       { q: "How many lithium cells do I need for a 48 V solar battery?", a: "Sixteen. A 48 V LFP battery is built from 16 cells in series (16S), each 3.2 V nominal. For 24 V use 8 cells, and for 12 V use 4 cells. Tell us your inverter voltage and backup hours and we will work out the cell count and capacity." },
-      { q: "What cell size (Ah) should I choose?", a: "Match it to the energy you need. A common home bank uses 16× 280 Ah cells for about 14 kWh at 48 V — enough to run a home through an evening of load-shedding. For smaller backup, 100–150 Ah cells work; for bigger storage, use 304 Ah. Share your load in kW and the hours you need and we will size it." },
-      { q: "Why genuine EVE LFP cells and not cheaper ones?", a: "EVE is one of the top global cell makers, supplying the EV and storage industry. Genuine Grade-A EVE LFP cells are safe in Pakistan's heat, last 6,000+ cycles (about 15 years of daily use), and carry a scannable QR code. We match every cell for capacity and voltage in Lahore before it ships." },
+      { q: "What cell size (Ah) should I choose?", a: "Match it to the energy you need. We stock the EVE LF100LA (3.2 V, 100 Ah): 16 cells in series make a 48 V bank of about 5 kWh, and two strings give about 10 kWh. Share your load in kW and the hours you need and we will size it." },
+      { q: "Why genuine EVE LFP cells and not cheaper ones?", a: "EVE is one of the top global cell makers, supplying the EV and storage industry. Genuine Grade-A EVE LFP cells are safe in Pakistan's heat, last 5,000+ cycles (over a decade of daily use), and carry a scannable QR code. We match every cell for capacity and voltage in Lahore before it ships." },
       { q: "Are LFP (LiFePO4) cells safe in Pakistan's heat?", a: "Yes. Lithium iron phosphate (LFP) is the most thermally stable common lithium chemistry and works from -20 °C to +55 °C, so it is safe in rooms with no air-conditioning — much safer than NMC." },
-      { q: "Lithium or lead-acid for load-shedding — which is worth it?", a: "Lithium. LFP lasts 6,000+ cycles versus a few hundred for lead-acid, gives you most of its capacity instead of half, charges faster and needs no maintenance. It costs more up front but is far cheaper per year of use." },
-      { q: "Do the cells come with a BMS, and which inverters do they work with?", a: "Cells are sold matched and ready to build, and we can supply a compatible BMS too. A 48 V LFP bank works with all the major inverter brands — Victron, Deye, SRNE and Growatt. Tell us your inverter and we will confirm the setup." },
+      { q: "Lithium or lead-acid for load-shedding — which is worth it?", a: "Lithium. LFP lasts 5,000+ cycles versus a few hundred for lead-acid, gives you most of its capacity instead of half, charges faster and needs no maintenance. It costs more up front but is far cheaper per year of use." },
+      { q: "Which inverters do the cells work with?", a: "Cells are sold matched and ready to build. A 48 V LFP bank works with all the major inverter brands — Victron, Deye, SRNE and Growatt. Tell us your inverter and we will confirm the setup." },
     ],
   },
 
@@ -765,7 +765,7 @@ export const FAMILIES: FamilyMeta[] = [
     category: "Electric Parts",
     categoryId: "parts",
     blurb: "Wirell power relays — T73 (up to 10A) and T90 (up to 40A). Silver-alloy contacts, stocked by the thousand for next-day dispatch.",
-    image: "assets/relay-t73.webp",
+    image: "assets/cards/relay-t73-studio.webp",
   },
   {
     slug: "led",
@@ -777,7 +777,7 @@ export const FAMILIES: FamilyMeta[] = [
     category: "Electric Parts",
     categoryId: "parts",
     blurb: "Bright 7-segment display modules — 5630 and 4630 series — for stabilizer fronts, panel meters and instruments.",
-    image: "assets/prod-relay.jpg",
+    image: "assets/cards/led-studio.webp",
   },
 ];
 

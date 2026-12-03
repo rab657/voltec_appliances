@@ -259,11 +259,11 @@ export default async function SolarPage() {
       <section className="section hairline-top hairline-bot">
         <div className="container">
           <h2 className="med-h2" style={{ textAlign: "center", marginBottom: 28 }}>
-            Trusted across Pakistan for 40 years.
+            Trusted across Pakistan since 1995.
           </h2>
           <div className="med-stats">
             <div className="med-stat">
-              <strong>40+</strong>
+              <strong>1995</strong>
               <span>{t("trust.years")}</span>
             </div>
             <div className="med-stat">

@@ -116,7 +116,7 @@ export default function SizingReviewPage() {
                 <tr><th>Customer&apos;s lowest voltage</th><th>What the calculator says</th><th className="check">OK?</th></tr>
               </thead>
               <tbody>
-                <tr><td>150V or above (or not known)</td><td>Standard servo, 150–270V in, 220V ±1% out</td><td className="check">☐</td></tr>
+                <tr><td>150V or above (or not known)</td><td>Standard servo, 150–270V in, 220V ±3% out</td><td className="check">☐</td></tr>
                 <tr><td>100–149V</td><td>Low-voltage servo version, from 100V</td><td className="check">☐</td></tr>
                 <tr><td>Below 100V, single-phase</td><td>Only the 30 kVA servo, 60–250V in, ±3% out</td><td className="check">☐</td></tr>
                 <tr><td>One AC only</td><td>A-100 R2 (150V) · R3 (120V) · R4 (100V)</td><td className="check">☐</td></tr>

@@ -21,13 +21,13 @@ const SIZES = [
   { kva: "15–20 kVA", use: "A full clinic, two machines or dental with OPG" },
   { kva: "30 kVA", use: "Very weak line — works from 60V (single-phase)" },
   { kva: "50 kVA 3-phase", use: "Diagnostic centre or hospital wing" },
-  { kva: "Custom", use: "IGBT / SCR solid-state on order" },
+  { kva: "Coming soon", use: "IGBT / SCR solid-state (pre-order open)" },
 ];
 
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Which stabilizer is best for medical equipment in Pakistan?",
-    a: "For most clinics — laser, ultrasound, dental, lab — a servo motor stabilizer is the proven choice: it holds 220V ±1%, brings high voltage back down as well as boosting low voltage, and is easy to service. Voltec servo stabilizers use copper windings and carry a 1-year warranty. For the most sensitive electronics we also supply IGBT and SCR solid-state stabilizers on custom order.",
+    a: "For most clinics — laser, ultrasound, dental, lab — a servo motor stabilizer is the proven choice: it holds 220V ±3%, brings high voltage back down as well as boosting low voltage, and is easy to service. Voltec servo stabilizers use copper windings and carry a 1-year warranty. For the most sensitive electronics, IGBT and SCR solid-state stabilizers are coming soon; you can pre-order now.",
   },
   {
     q: "Does a Voltec stabilizer protect against high voltage?",
@@ -39,7 +39,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can I order an IGBT or SCR stabilizer?",
-    a: "Yes, on custom order. Tell us the machine and supply on WhatsApp or through the custom order form, and we quote the specification, price and lead time in writing.",
+    a: "They are coming soon, and you can pre-order now. Tell us the machine and supply on WhatsApp or through the pre-order form, and we will confirm the specification, price and arrival date.",
   },
   {
     q: "Do you cover MRI or CT?",
@@ -54,13 +54,13 @@ const FAQS: { q: string; a: string }[] = [
 export const metadata: Metadata = {
   title: "Voltage Stabilizers for Medical & Laser Equipment in Pakistan — Servo Specialists",
   description:
-    "Servo motor stabilizers for laser, ultrasound, X-ray, dental and lab equipment. Steady 220V ±1%, cuts high voltage up to 280V, high-quality copper coil, 1-year warranty. IGBT & SCR on custom order. VOLTEC — manufacturer and importer since 1995. Supplied to Chughtai Labs.",
+    "Servo motor stabilizers for laser, ultrasound, X-ray, dental and lab equipment. Steady 220V ±3%, cuts high voltage up to 280V, high-quality copper coil, 1-year warranty. IGBT & SCR coming soon. VOLTEC — manufacturer and importer since 1995. Supplied to Chughtai Labs.",
   alternates: { canonical: "/medical" },
   openGraph: {
     type: "website",
     title: "Voltage Stabilizers for Medical & Laser Equipment | Voltec",
     description:
-      "Servo motor stabilizer specialists: steady 220V ±1%, high-voltage protection, high-quality copper coil. IGBT & SCR on custom order.",
+      "Servo motor stabilizer specialists: steady 220V ±3%, high-voltage protection, high-quality copper coil. IGBT & SCR coming soon.",
     url: absUrl("/medical"),
   },
 };
@@ -95,7 +95,7 @@ export default async function MedicalPage() {
           <p className="page-lede" style={{ maxWidth: "62ch" }}>
             Your laser, ultrasound or dental unit cost lakhs. Pakistan&apos;s supply swings from a low evening
             sag to a high-voltage spike when power returns. A VOLTEC servo motor stabilizer holds it at a
-            steady 220V ±1%, boosting low voltage and cutting high voltage, on a high-quality copper coil. Chughtai Labs and
+            steady 220V ±3%, boosting low voltage and cutting high voltage, on a high-quality copper coil. Chughtai Labs and
             medical equipment importers already run on VOLTEC.
           </p>
           <div className="med-cta">
@@ -189,7 +189,7 @@ export default async function MedicalPage() {
           <div className="med-vs">
             {SOLID_STATE.options.map((o) => (
               <div className="med-vs-card" key={o.name}>
-                <div className="med-vs-tag is-muted">Custom order</div>
+                <div className="med-vs-tag is-muted">Coming soon</div>
                 <h3 style={{ fontFamily: "var(--font-display)", fontWeight: 400, fontSize: 24, margin: "0 0 14px" }}>{o.name}</h3>
                 <ul>
                   {o.points.map((p) => (
@@ -201,7 +201,7 @@ export default async function MedicalPage() {
           </div>
           <p className="med-scope">
             Not sure which you need? We&apos;ll tell you honestly — most clinic equipment runs best on a servo.{" "}
-            <Link href="/medical/igbt-scr-custom-order">IGBT &amp; SCR custom order →</Link>
+            <Link href="/medical/igbt-scr-custom-order">IGBT &amp; SCR: coming soon, pre-order →</Link>
           </p>
         </div>
       </section>
@@ -210,11 +210,11 @@ export default async function MedicalPage() {
       <section className="section hairline-top hairline-bot">
         <div className="container">
           <h2 className="med-h2" style={{ textAlign: "center", marginBottom: 28 }}>
-            Four decades of power engineering in Lahore.
+            Power engineering in Lahore since 1995.
           </h2>
           <div className="med-stats">
             <div className="med-stat">
-              <strong>40+</strong>
+              <strong>1995</strong>
               <span>{t("trust.years")}</span>
             </div>
             <div className="med-stat">

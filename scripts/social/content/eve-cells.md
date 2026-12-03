@@ -1,7 +1,7 @@
 ---
 campaign: eve-cells
 product: vt-eve-lf100
-image: public/assets/cells/cell-hero.webp
+image: public/assets/cells/cell-2.webp
 link: https://voltecappliances.com/products/vt-eve-lf100
 whatsapp_prefill: >-
   Assalam o Alaikum Voltec! Main batteries assemble karta hoon aur genuine EVE LF100LA

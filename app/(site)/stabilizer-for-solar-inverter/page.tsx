@@ -97,7 +97,7 @@ const OPTIONS: { model: string; href?: string; img: string; inv: string; input: 
   },
   {
     model: "Bigger or 3-phase",
-    img: "/assets/svc/svc30-front.webp",
+    img: "/assets/cards/svc30-studio.webp",
     inv: "Over 10 kW or 3-phase",
     input: "Sized to your inverter",
     price: <>Sized and priced on WhatsApp</>,

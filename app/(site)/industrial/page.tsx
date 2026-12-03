@@ -24,14 +24,14 @@ const PILLARS: { id: string; title: string; body: string; points: string[] }[] =
   {
     id: "energy-storage",
     title: "Lithium batteries, cells & energy storage",
-    body: "Authorised EVE distributor and direct importer of genuine Grade-A EVE LiFePO4 cells — matched and QR-traceable in Lahore — with BMS for solar and UPS banks. Supplied loose or as built packs, in volume.",
-    points: ["Grade-A EVE LiFePO4 (280Ah / 304Ah)", "BMS & battery packs, built to spec", "Solar & UPS energy-storage banks", "Bulk / dealer pricing on request"],
+    body: "Authorised EVE distributor and direct importer of genuine Grade-A EVE LiFePO4 cells — matched and QR-traceable in Lahore — for battery pack assemblers, dealers and factories building lithium batteries in Pakistan. Supplied by the carton, in volume.",
+    points: ["Grade-A EVE LiFePO4 LF100LA (100Ah)", "For pack assemblers, dealers & battery factories", "Solar & UPS energy-storage banks", "Bulk / dealer pricing on request"],
   },
   {
     id: "industrial",
     title: "3-phase industrial systems",
-    body: "SJW-series three-phase stabilizers from 100 kVA to 500 kVA and beyond, built to order — balanced 400 V ±1%, 24/7 duty, with install and service.",
-    points: ["100 kVA · 200 kVA · 500 kVA+ built to order", "Balanced 400 V ±1% output", "Install, bypass & service contracts", "Remote monitoring"],
+    body: "SJW-series three-phase stabilizers from 100 kVA to 500 kVA and beyond, built to order — balanced 400 V ±3%, 24/7 duty, with install and service.",
+    points: ["100 kVA · 200 kVA · 500 kVA+ built to order", "Balanced 400 V ±3% output", "Install, bypass & service contracts", "Remote monitoring"],
   },
 ];
 
@@ -59,7 +59,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Are your lithium cells genuine EVE, and can you supply in bulk?",
-    a: "Yes — genuine Grade-A EVE LiFePO4 cells (280Ah / 304Ah), QR-traceable and capacity-matched at our Lahore facility, supplied loose or as BMS-managed packs. We handle volume and dealer orders for solar and UPS lithium batteries and energy storage. Message us your quantity and we will quote.",
+    a: "Yes — genuine Grade-A EVE LiFePO4 LF100LA (100Ah) cells, QR-traceable and capacity-matched at our Lahore facility, supplied by the carton to battery pack assemblers, dealers and battery factories. We handle volume and dealer orders for solar and UPS lithium batteries and energy storage. Message us your quantity and we will quote.",
   },
   {
     q: "Do you provide installation and service, and deliver outside Lahore?",

@@ -53,7 +53,7 @@ const pillar = {
   slug: "eve-lithium-cells-pakistan",
   title: "EVE Lithium Cells in Pakistan: The Complete Buyer's Guide",
   category: "Buyer Guide",
-  cover: "assets/cells/cell-hero.webp",
+  cover: "assets/cells/cell-2.webp",
   readTime: 9,
   excerpt:
     "Which EVE cells actually reach Pakistan, what they cost, how to tell Grade A from Grade B, and how many cells you need for a 24V or 48V pack. Written for assemblers and dealers.",

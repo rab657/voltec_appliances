@@ -28,7 +28,7 @@ const ROWS: Row[] = [
   { use: "One AC (1 or 1.5 ton), voltage drops to 150V", model: "Voltec A-100 R2", handles: "10,000 W, inverter AC", href: "/products/vt-avr-a100-r2" },
   { use: "One AC, voltage drops to 120V", model: "Voltec A-100 R3", handles: "10,000 W, inverter and normal AC", href: "/products/vt-avr-a100-r3" },
   { use: "One AC, voltage drops to 100V", model: "Voltec A-100 R4", handles: "10,000 W, severe low-voltage areas", href: "/products/vt-avr-a100-r4" },
-  { use: "TV, computer, router or one fridge", model: "Servo (SVC) 1 kVA", handles: "220V ±1%, single-phase", href: "/products/vt-svc-1k" },
+  { use: "TV, computer, router or one fridge", model: "Servo (SVC) 1 kVA", handles: "220V ±3%, single-phase", href: "/products/vt-svc-1k" },
   { use: "Whole home with two ACs, or a solar inverter up to 6 kW", model: "Servo (SVC) 10 kVA", handles: "220V ±3%, input from 140V (Rs 90,000) or from 100V (Rs 95,000)", href: "/products/vt-svc-10k", price: "Rs 90,000" },
   { use: "Large home with two or three ACs, or a 6–10 kW solar inverter", model: "Servo (SVC) 15 kVA", handles: "220V ±3%, single-phase", href: "/products/vt-svc-15k" },
   { use: "Very weak line: works from 60V", model: "Servo (SVC) 30 kVA ultra low voltage", handles: "60–250V in, 220V ±3% out, single-phase", href: "/products/vt-svc-30k-60v" },
@@ -68,7 +68,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is a servo stabilizer, and is it better than a relay stabilizer?",
-    a: "A servo (SVC) stabilizer uses a small motor to move a carbon brush over a copper winding, so it corrects voltage smoothly and holds 220V within about ±1%. A relay stabilizer corrects in steps. For a whole home, a solar inverter, clinic machines or a CNC, choose servo; for one AC, the A-100 relay stabilizer is enough.",
+    a: "A servo (SVC) stabilizer uses a small motor to move a carbon brush over a copper winding, so it corrects voltage smoothly and holds 220V within about ±3%. A relay stabilizer corrects in steps. For a whole home, a solar inverter, clinic machines or a CNC, choose servo; for one AC, the A-100 relay stabilizer is enough.",
   },
   {
     q: "What is the servo motor stabilizer price in Pakistan?",

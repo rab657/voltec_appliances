@@ -39,9 +39,10 @@ export async function generateMetadata({
     title: priced ? `${product.name} — Price in Pakistan` : `${product.name} — ${product.category}`,
     description: pricePrefix + product.tagline + " " + product.description.slice(0, 120),
     alternates: { canonical: `/products/${product.id}` },
-    // Retired products (hidden in code, e.g. the DALY BMS) still resolve by URL
-    // but are linked from nowhere — keep them out of the index.
-    ...(product.hidden ? { robots: { index: false, follow: true } } : {}),
+    // Retired products (hidden in code, e.g. the DALY BMS, or hidden in the admin
+    // overrides, e.g. 3/5/7/30 kVA) still resolve by URL but are linked from
+    // nowhere — keep them out of the index.
+    ...(product.hidden || (await getMediaMap())[product.id]?.hidden ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "website",
       title: `${product.name} | ${SITE.name}`,
