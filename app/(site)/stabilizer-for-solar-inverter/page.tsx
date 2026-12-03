@@ -32,6 +32,9 @@ const UPDATED = "3 December 2026";
 const UPDATED_ISO = "2026-12-03";
 const PRICE_140 = 90000;
 const PRICE_100 = 95000;
+// SVC-15KVA (INV), public since 2026-12-04 (Raheel: "all prices can go public").
+const PRICE15_140 = 95000;
+const PRICE15_100 = 120000;
 const HERO_IMG = "/assets/solar/svc10-solar-inverter.jpg";
 const INV10 = "/products/vt-svc-10k-inv";
 const INV15 = "/products/vt-svc-15k-inv";
@@ -92,7 +95,11 @@ const OPTIONS: { model: string; href?: string; img: string; inv: string; input: 
     img: "/assets/cards/svc15-inv-studio.webp",
     inv: "Inverter 6–10 kW",
     input: "From 140V or 100V, up to 300V",
-    price: <>Price on WhatsApp, same day</>,
+    price: (
+      <>
+        Starts from {rs(PRICE15_140)} <span>· {rs(PRICE15_100)} for the 100V version</span>
+      </>
+    ),
     wa: "Hi Voltec! Solar inverter ke liye SVC-15KVA (INV) ka price chahiye. Inverter: hybrid / on-grid, ___ kW. City: ___",
   },
   {
@@ -113,7 +120,7 @@ const FACTS: [string, string][] = [
   ["Fixes", "Low voltage, high voltage from daytime solar export, and surges after load-shedding"],
   ["Where it goes", "On the grid side, between the WAPDA or LESCO supply and the inverter"],
   ["Input / output", "140–300V (or 100–300V) in, steady 220V ±3% out"],
-  ["Price", `SVC-10KVA (INV): ${rs(PRICE_140)} from 140V, ${rs(PRICE_100)} from 100V (${PRICES_CHECKED}). SVC-15KVA (INV): on WhatsApp`],
+  ["Price", `SVC-10KVA (INV): ${rs(PRICE_140)} from 140V, ${rs(PRICE_100)} from 100V (${PRICES_CHECKED}). SVC-15KVA (INV): ${rs(PRICE15_140)} from 140V, ${rs(PRICE15_100)} from 100V`],
   ["Warranty", "1 year"],
   ["Seller", "Voltec Appliances, Abid Market, Temple Road, Lahore · since 1995 · WhatsApp 0321 1644447"],
 ];
@@ -153,7 +160,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What size stabilizer do I need for an 8 kW or 10 kW solar inverter?",
-    a: "The Voltec SVC-15KVA (INV), for inverters over 6 kW and up to 10 kW, hybrid or on-grid. The price is on WhatsApp, the same day. For an inverter over 10 kW, or a 3-phase inverter, send us the inverter size on WhatsApp and we size the stabilizer.",
+    a: "The Voltec SVC-15KVA (INV), for inverters over 6 kW and up to 10 kW, hybrid or on-grid. It is Rs 95,000 with input from 140V, or Rs 120,000 with input from 100V. For an inverter over 10 kW, or a 3-phase inverter, send us the inverter size on WhatsApp and we size the stabilizer.",
   },
   {
     q: "Why is the stabilizer bigger in kVA than the inverter in kW?",
@@ -185,7 +192,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the price of a stabilizer for a solar inverter in Pakistan?",
-    a: `The Voltec SVC-10KVA (INV) is ${rs(PRICE_140)} with input from 140V, or ${rs(PRICE_100)} with input from 100V (prices checked ${PRICES_CHECKED}). The SVC-15KVA (INV) price is on WhatsApp, the same day. Solar installers and companies get a special price. Every unit has a 1-year warranty.`,
+    a: `The Voltec SVC-10KVA (INV) is ${rs(PRICE_140)} with input from 140V, or ${rs(PRICE_100)} with input from 100V (prices checked ${PRICES_CHECKED}). The SVC-15KVA (INV) is ${rs(PRICE15_140)} from 140V, or ${rs(PRICE15_100)} from 100V. Solar installers and companies get a special price. Every unit has a 1-year warranty.`,
   },
   {
     q: "Which version do I need: from 140V or from 100V?",
@@ -218,7 +225,7 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 const TITLE = "Stabilizer for Solar Inverter: Models, Sizes & Price in Pakistan";
-const DESCRIPTION = `Why solar inverters trip in Pakistan (low voltage, high voltage from solar export, surges) and the fix: Voltec servo stabilizers for hybrid and on-grid inverters. Up to 6 kW: SVC-10KVA (INV), ${rs(PRICE_140)}. 6–10 kW: SVC-15KVA (INV).`;
+const DESCRIPTION = `Why solar inverters trip in Pakistan (low voltage, high voltage from solar export, surges) and the fix: Voltec servo stabilizers for hybrid and on-grid inverters. Up to 6 kW: SVC-10KVA (INV), ${rs(PRICE_140)}. 6–10 kW: SVC-15KVA (INV), ${rs(PRICE15_140)}.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -306,7 +313,7 @@ export default async function SolarInverterStabilizerPage() {
                 <b>SVC-10KVA (INV)</b> for up to 6 kW: starts from <b>{rs(PRICE_140)}</b>
               </span>
               <span>
-                <b>SVC-15KVA (INV)</b> for 6–10 kW: price on WhatsApp
+                <b>SVC-15KVA (INV)</b> for 6–10 kW: starts from <b>{rs(PRICE15_140)}</b>
               </span>
             </div>
             <div className="med-cta">

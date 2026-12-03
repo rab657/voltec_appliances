@@ -2,6 +2,8 @@
 // Fans every event out to GA4 (gtag), Facebook Pixel (fbq), and our own
 // first-party collector (/api/track) used by the "living site" dashboard.
 
+import { isAutomatedBrowser } from "./traffic";
+
 // Public IDs (not secrets — they ship in the page anyway). Defaulted in code so
 // tracking is live in every environment without depending on env config; env
 // still overrides if set.
@@ -53,11 +55,40 @@ export function pageview(url: string) {
   collect("page_view", { path: url }, eventId);
 }
 
+/** First-party only: the visitor touched, clicked or typed on this page (see Analytics.tsx). */
+export function engaged() {
+  if (typeof window === "undefined") return;
+  collect("engaged", {});
+}
+
+// An inquiry = a person taps WhatsApp or Call (or sends the pre-order form). GA gets one
+// `generate_lead` per inquiry (GA's standard name; it is the key event, Raheel 2026-12-04:
+// "it's an inquiry → interested converts into a lead"). The button-level events
+// (whatsapp_click / lead / phone_click) still go to GA as detail, not as key events.
+// GA only exists for people on the live site (see Analytics.tsx), so bots never send one.
+const INQUIRY_EVENTS = new Set(["whatsapp_click", "lead", "phone_click"]);
+let lastInquiryAt = 0;
+
+function inquiryMethod(event: string, params: Params): string {
+  if (event === "phone_click") return "call";
+  if (params.from === "preorder") return "pre-order form";
+  return "whatsapp";
+}
+
 export function track(event: string, params: Params = {}) {
   if (typeof window === "undefined") return;
   const eventId = genId();
   if (GA_ID && window.gtag) {
     window.gtag("event", event, params);
+    // One inquiry per tap: some buttons fire two events for the same tap.
+    if (INQUIRY_EVENTS.has(event) && Date.now() - lastInquiryAt > 2000) {
+      lastInquiryAt = Date.now();
+      window.gtag("event", "generate_lead", {
+        method: inquiryMethod(event, params),
+        lead_source: params.from ?? "",
+        product: params.product ?? "",
+      });
+    }
   }
   if (FB_PIXEL_ID && window.fbq) {
     const std = FB_STANDARD[event];
@@ -79,6 +110,8 @@ function collect(event: string, params: Params, eventId?: string) {
       ref: typeof document !== "undefined" ? document.referrer : "",
       event_id: eventId,
       ts: Date.now(),
+      // Lets the collector label headless/automated browsers that use a normal user agent.
+      ...(isAutomatedBrowser() ? { auto: true } : {}),
     });
     if (navigator.sendBeacon) {
       navigator.sendBeacon("/api/track", payload);

@@ -22,17 +22,20 @@ import { getT } from "@/lib/i18n-server";
 // other row ends in an Inquire link that opens WhatsApp with the model named. Ads
 // still never print a price. No IGBT/SCR rows — not in stock yet.
 
-type Row = { use: string; model: string; handles: string; href: string; price?: string };
+// Prices public since 2026-12-04 (Raheel: "all prices can go public… whatever is available").
+// Same figures as lib/products.ts, lib/ac-products.ts and the WhatsApp assistant's price list.
+type Row = { use: string; model: string; handles: string; href: string; price?: string; note?: string };
 
 const ROWS: Row[] = [
-  { use: "One AC (1 or 1.5 ton), voltage drops to 150V", model: "Voltec A-100 R2", handles: "10,000 W, inverter AC", href: "/products/vt-avr-a100-r2" },
-  { use: "One AC, voltage drops to 120V", model: "Voltec A-100 R3", handles: "10,000 W, inverter and normal AC", href: "/products/vt-avr-a100-r3" },
-  { use: "One AC, voltage drops to 100V", model: "Voltec A-100 R4", handles: "10,000 W, severe low-voltage areas", href: "/products/vt-avr-a100-r4" },
-  { use: "TV, computer, router or one fridge", model: "Servo (SVC) 1 kVA", handles: "220V ±3%, single-phase", href: "/products/vt-svc-1k" },
-  { use: "Whole home with two ACs, or a solar inverter up to 6 kW", model: "Servo (SVC) 10 kVA", handles: "220V ±3%, input from 140V (Rs 90,000) or from 100V (Rs 95,000)", href: "/products/vt-svc-10k", price: "Rs 90,000" },
-  { use: "Large home with two or three ACs, or a 6–10 kW solar inverter", model: "Servo (SVC) 15 kVA", handles: "220V ±3%, single-phase", href: "/products/vt-svc-15k" },
-  { use: "Very weak line: works from 60V", model: "Servo (SVC) 30 kVA ultra low voltage", handles: "60–250V in, 220V ±3% out, single-phase", href: "/products/vt-svc-30k-60v" },
-  { use: "Factory or any three-phase load", model: "SJW 3-phase 50 kVA", handles: "150–260V per phase in, 220V ±2.5% out", href: "/products/vt-ind-50k" },
+  { use: "One AC (1 or 1.5 ton), voltage drops to 150V", model: "Voltec A-100 R2", handles: "10,000 W, inverter AC", href: "/products/vt-avr-a100-r2", price: "Rs 24,000" },
+  { use: "One AC, voltage drops to 120V", model: "Voltec A-100 R3", handles: "10,000 W, inverter and normal AC", href: "/products/vt-avr-a100-r3", price: "Rs 29,000" },
+  { use: "One AC, voltage drops to 100V", model: "Voltec A-100 R4", handles: "10,000 W, severe low-voltage areas", href: "/products/vt-avr-a100-r4", price: "Rs 32,000" },
+  { use: "TV, computer, router or one fridge", model: "Servo (SVC) 1 kVA", handles: "220V ±3%, single-phase", href: "/products/vt-svc-1k", price: "Rs 14,000" },
+  { use: "Whole home with two ACs, or a solar inverter up to 6 kW", model: "Servo (SVC) 10 kVA", handles: "220V ±3%, input from 140V (Rs 90,000) or from 100V (Rs 95,000)", href: "/products/vt-svc-10k", price: "Rs 90,000", note: "from 140V" },
+  { use: "Large home with two or three ACs, or a 6–10 kW solar inverter", model: "Servo (SVC) 15 kVA", handles: "220V ±3%, input from 140V (Rs 95,000) or from 100V (Rs 120,000)", href: "/products/vt-svc-15k", price: "Rs 95,000", note: "from 140V" },
+  { use: "Very weak line: works from 60V", model: "Servo (SVC) 30 kVA ultra low voltage", handles: "60–250V in, 220V ±3% out, single-phase", href: "/products/vt-svc-30k-60v", price: "Rs 220,000" },
+  { use: "Factory or any three-phase load", model: "SJW 3-phase 50 kVA", handles: "150–260V per phase in, 220V ±2.5% out", href: "/products/vt-ind-50k", price: "Rs 340,000" },
+  { use: "Laser or CNC machines, a factory line on three-phase", model: "SJW 3-phase 60 kVA", handles: "220–470V in, 380V ±3% out, buck & boost, double transformer", href: "/products/vt-ind-60k", price: "Rs 425,000" },
 ];
 
 const QUOTED = "5, 7 and 20 kVA servo, three-phase 100, 200 and 500 kVA, and the A-25 and A-50 for a fridge or small AC";
@@ -40,7 +43,11 @@ const QUOTED = "5, 7 and 20 kVA servo, three-phase 100, 200 and 500 kVA, and the
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What is the price of a voltage stabilizer in Pakistan?",
-    a: "It depends on what you protect: one AC, a whole home, or a three-phase factory load. Tell us the model or your load and your city on WhatsApp, and we send today's price in writing the same day.",
+    a: "Voltec prices (December 2026, 1-year warranty on all): Servo (SVC) 1 kVA Rs 14,000. AC stabilizers A-100 R2 Rs 24,000, R3 Rs 29,000, R4 Rs 32,000. Servo (SVC) 10 kVA Rs 90,000 (input from 140V) or Rs 95,000 (from 100V). Servo 15 kVA Rs 95,000 (from 140V) or Rs 120,000 (from 100V). Servo 30 kVA for very low voltage (works from 60V) Rs 220,000. Three-phase SJW 50 kVA Rs 340,000 and 60 kVA Rs 425,000. Other sizes: send the size and your city on WhatsApp and we reply the same day.",
+  },
+  {
+    q: "Why is a Voltec stabilizer worth its price?",
+    a: "It protects equipment worth many times its price. Every Voltec servo stabilizer has a high-quality copper coil and holds 220V ±3%. The 10 and 15 kVA have a double coil (buck and boost) and keep correcting up to 300V, where many units cut off at 250–270V. You see it tested live before you pay, and it carries a 1-year warranty serviced by our own team in Lahore. Voltec has been in the stabilizer business since 1995.",
   },
   {
     q: "What is the price of a 10 kVA servo stabilizer?",
@@ -48,7 +55,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the price of a stabilizer for a 1.5 ton AC?",
-    a: "The Voltec A-100 is built for one 1 or 1.5 ton AC, and all three versions are 10,000 W. Choose by how low your voltage falls: R2 works from 150V, R3 from 120V and R4 from 100V. Tell us which one and your city, and we send the price.",
+    a: "The Voltec A-100 is built for one 1 or 1.5 ton AC, and all three versions are 10,000 W. Choose by how low your voltage falls: R2 works from 150V (Rs 24,000), R3 from 120V (Rs 29,000) and R4 from 100V (Rs 32,000). 1-year warranty. You can order online with bank transfer, or buy at our Lahore showroom.",
   },
   {
     q: "Why do stabilizer prices differ so much between shops?",
@@ -72,7 +79,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the servo motor stabilizer price in Pakistan?",
-    a: "It depends on the size (1 to 30 kVA single-phase, 20 kVA and up three-phase) and on how low your voltage drops. Send your load or machine model and your lowest voltage on WhatsApp +92 321 1644447 and we send today's price in writing. Every Voltec servo stabilizer has a 1-year warranty.",
+    a: "Voltec servo motor stabilizers (December 2026): 1 kVA Rs 14,000; 10 kVA Rs 90,000 with input from 140V or Rs 95,000 from 100V; 15 kVA Rs 95,000 from 140V or Rs 120,000 from 100V; 30 kVA for very low voltage (from 60V) Rs 220,000; three-phase SJW 50 kVA Rs 340,000 and 60 kVA Rs 425,000. Every Voltec servo stabilizer has a 1-year warranty. For other sizes, WhatsApp +92 321 1644447 with your load and lowest voltage.",
   },
   {
     q: "Does a servo stabilizer protect from high voltage too?",
@@ -82,7 +89,7 @@ const FAQS: { q: string; a: string }[] = [
 
 const TITLE = "Voltage Stabilizer Price in Pakistan (2026) — AC, Servo & 3-Phase";
 const DESCRIPTION =
-  "Get today's voltage stabilizer price in Pakistan on WhatsApp, the same day and in writing: AC stabilizers, servo 1 to 30 kVA and three-phase 50 to 500 kVA. Lahore showroom; delivery to Islamabad, Rawalpindi, Peshawar and across Pakistan.";
+  "Voltage stabilizer prices in Pakistan (December 2026): AC stabilizer from Rs 24,000, 10 kVA servo Rs 90,000, 15 kVA Rs 95,000, 3-phase 50 kVA Rs 340,000. 1-year warranty, Lahore showroom, delivery across Pakistan.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -115,11 +122,12 @@ export default async function StabilizerPricePage() {
           <div className="crumbs">
             <Link href="/">{t("nav.home")}</Link> <span>/</span> <span>Stabilizer prices</span>
           </div>
-          <div className="med-eyebrow">Price on WhatsApp · same day</div>
+          <div className="med-eyebrow">Prices checked December 2026 · 1-year warranty</div>
           <h1>Voltage stabilizer price in Pakistan</h1>
           <p className="page-lede" style={{ maxWidth: "62ch" }}>
-            Find what you want to protect in the table and tap Inquire. We send today&apos;s price for
-            your city on WhatsApp the same day, in writing.
+            A stabilizer guards equipment worth many times its price: your inverter, ACs, fridge
+            and machines. Every Voltec has a high-quality copper coil, is tested live in front of you
+            before you pay, and carries a 1-year warranty from our own Lahore team.
           </p>
           <div className="med-cta">
             <WhatsAppButton
@@ -128,7 +136,7 @@ export default async function StabilizerPricePage() {
               productName="stabilizer price"
               message="Hi Voltec! Stabilizer price chahiye. Model ya load: ___ Quantity: ___ City: ___"
             >
-              Get today&apos;s price on WhatsApp
+              Ask on WhatsApp
             </WhatsAppButton>
             <a href={telStore} className="btn btn-ghost">
               Call the showroom {SITE.phoneStoreDisplay}
@@ -140,7 +148,15 @@ export default async function StabilizerPricePage() {
       {/* ===== Price table ===== */}
       <section className="section hairline-top">
         <div className="container">
-          <h2 className="med-h2">Find your stabilizer, then inquire</h2>
+          <h2 className="med-h2">What every Voltec price buys</h2>
+          <ul className="med-body" style={{ margin: "8px 0 22px", paddingLeft: 20, lineHeight: 1.7 }}>
+            <li><strong>High-quality copper coil</strong> and excellent raw materials. Copper runs cooler and lasts.</li>
+            <li><strong>Double coil, buck &amp; boost</strong> in the 10 and 15 kVA servo: it raises low voltage and brings high voltage down.</li>
+            <li><strong>Keeps correcting up to 300V</strong> (10 and 15 kVA), where many stabilizers cut off at 250–270V and leave you on the bad grid.</li>
+            <li><strong>Tested live before you buy:</strong> see it hold 220V on a live demo at our Lahore showroom.</li>
+            <li><strong>1-year warranty</strong>, repaired by our own team in Lahore. In the stabilizer business since 1995.</li>
+          </ul>
+          <h2 className="med-h2">Stabilizer prices</h2>
           {/* Three columns, no minimum width: on a phone the price must be on screen
               without scrolling sideways, so the spec sits under the model name. */}
           <div style={{ marginTop: 18 }}>
@@ -164,7 +180,12 @@ export default async function StabilizerPricePage() {
                       {r.price ? (
                         <>
                           <strong>{r.price}</strong>
-                          <span style={{ display: "block", marginTop: 4, fontSize: 12, color: "var(--ink-3)" }}>from 140V</span>
+                          {r.note && (
+                            <span style={{ display: "block", marginTop: 4, fontSize: 12, color: "var(--ink-3)" }}>{r.note}</span>
+                          )}
+                          <span style={{ display: "block", marginTop: 6 }}>
+                            <InquireLink model={r.model} from="price-page" label="Order" />
+                          </span>
                         </>
                       ) : (
                         <InquireLink model={r.model} from="price-page" />

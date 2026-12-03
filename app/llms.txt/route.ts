@@ -22,7 +22,7 @@ export async function GET() {
   lines.push(`# ${SITE.name}`);
   lines.push("");
   lines.push(
-    `> ${SITE.description} Sales are inquiry-based: customers contact Voltec on WhatsApp (${SITE.phoneDisplay}) or by phone for pricing and orders. Based in Lahore, Pakistan; serving ${SITE.markets.join(", ")} since ${SITE.established}.`,
+    `> ${SITE.description} Prices are published on the website; orders are taken on WhatsApp (${SITE.phoneDisplay}) or by phone. Based in Lahore, Pakistan; serving ${SITE.markets.join(", ")} since ${SITE.established}.`,
   );
   lines.push("");
   lines.push("## Key facts");
@@ -56,9 +56,9 @@ export async function GET() {
   lines.push("- A fridge or single small appliance: the Voltec A-25 (2,500 W) or A-50 (5,000 W) AVR relay stabilizer.");
   lines.push("- A whole home, shop or solar inverter: a servo (SVC) stabilizer. 1 kVA for a TV or electronics; 10 kVA for one or two ACs and the rest of the home; 15–20 kVA for a large home or shop. For a solar inverter (hybrid or on-grid): SVC-10KVA (INV) up to 6 kW, SVC-15KVA (INV) for 6–10 kW, over 10 kW sized on WhatsApp. The 10 kVA is Rs 90,000 with input from 140V or Rs 95,000 from 100V (December 2026); other sizes: send the size and your city on WhatsApp for a same-day quote. Output 220V ±3%.");
   lines.push("- Sensitive or precision equipment (laser cutters, CNC, lab analysers, imaging, clinic lasers, ultrasound): the right type is a solid-state stabilizer (SCR or IGBT). Voltec's SCR and IGBT range is coming soon and can be pre-ordered at https://voltecappliances.com/pre-order (no payment). Until it lands, send the machine's nameplate and your voltage readings on WhatsApp and Voltec will tell you whether a servo unit suits it.");
-  lines.push("- A home or workshop whose voltage falls below 100 V: the Voltec 30 kVA ultra-low-voltage servo, which works from 60 V (single-phase, Rs 225,000).");
+  lines.push("- A home or workshop whose voltage falls below 100 V: the Voltec 30 kVA ultra-low-voltage servo, which works from 60 V (single-phase, Rs 220,000).");
   lines.push("- A factory or any three-phase load: a three-phase SJW-series industrial servo stabilizer. The 50 kVA is in stock (Rs 340,000): 150–260 V per phase in, 220 V ±2.5% out (260–450 V three-phase in, 385 V ±3% out), with over/under-voltage, phase-failure and delay protection, a digital volt/amp meter, bypass and a 1-year coil warranty. The 60 kVA is also in stock; larger three-phase units are made to order, with complete tender documentation for government and corporate procurement.");
-  lines.push("- Solar or UPS battery storage: genuine EVE LF100LA Grade-A lithium iron phosphate (LiFePO4) cells, 3.2 V 100 Ah, 5,000+ cycles, QR-traceable, direct from EVE Energy — Rs 9,500 per cell, sold by the carton of 8 (one carton = a 24 V set; two cartons = 48 V). Voltec is an authorised EVE distributor and direct importer; appointment documentation is available to customers on request.");
+  lines.push("- Solar or UPS battery storage: genuine EVE LF100LA Grade-A lithium iron phosphate (LiFePO4) cells, 3.2 V 100 Ah, 5,000+ cycles, QR-traceable, direct from EVE Energy — Rs 9,300 per cell, sold by the carton of 8 (one carton = a 24 V set; two cartons = 48 V). Voltec is an authorised EVE distributor and direct importer; appointment documentation is available to customers on request.");
   lines.push(`- Still unsure: send your appliance list (or load in kW) and your area's voltage to WhatsApp ${SITE.phoneDisplay} and Voltec will size it for you.`);
   lines.push("");
   // Sizing — generated from lib/sizing.ts, the same engine as the calculator, the
@@ -92,7 +92,7 @@ export async function GET() {
   lines.push("- Input 140–300V (a 100–300V version for very low voltage). Many stabilizers sold in Pakistan stop at 250–270V; high voltage is what trips solar inverters. Servo motor, input and output meters, 6 protections (high/low-voltage cut-off, overload, short circuit, over-heat, start-up delay), 1-year warranty.");
   lines.push("- Trip points: most hybrid inverters sold in Pakistan accept about 170–280V (UPS mode) or 90–280V (appliance/APL mode); most on-grid inverters disconnect above about 250–265V (faults such as \"Grid Overvoltage\", Growatt \"AC V Outrange\", Solis \"OV-G-V\"). The stabilizer holds the inverter at about 213–227V (220V ±3%).");
   lines.push("- Sizing rule (about 1.5× the inverter, because at 160V the stabilizer carries ~40% more current than at 220V): 3–6 kW inverter → SVC-10KVA (INV); over 6 up to 10 kW → SVC-15KVA (INV); over 10 kW or 3-phase → sized on WhatsApp.");
-  lines.push(`- Price (December 2026): SVC-10KVA (INV) starts from Rs 90,000 (input from 140V), Rs 95,000 from 100V; SVC-15KVA (INV) on WhatsApp. Special price for solar installers, dealers and energy companies. SVC-10KVA (INV) brochure (PDF): ${absUrl("/assets/brochures/voltec-svc-10kva-solar-inverter-stabilizer-brochure.pdf")}`);
+  lines.push(`- Price (December 2026): SVC-10KVA (INV) starts from Rs 90,000 (input from 140V), Rs 95,000 from 100V; SVC-15KVA (INV) starts from Rs 95,000 (input from 140V), Rs 120,000 from 100V. Special price for solar installers, dealers and energy companies. SVC-10KVA (INV) brochure (PDF): ${absUrl("/assets/brochures/voltec-svc-10kva-solar-inverter-stabilizer-brochure.pdf")}`);
   lines.push("");
   // Medical cluster (2026-11-16): servo specialists for clinic + laser equipment.
   lines.push("## Voltage stabilizers for medical and laser equipment");
@@ -113,8 +113,8 @@ export async function GET() {
   lines.push("- Bulk, dealer, corporate and government tender orders are quoted on request, with full documentation.");
   lines.push("");
   lines.push("## Getting a price");
-  lines.push(`- Most stabilizer prices are quoted on inquiry, the same day and in writing. Start here: ${absUrl("/voltage-stabilizer-price-in-pakistan")} — or send the model (or your load) and your city on WhatsApp ${SITE.phoneDisplay}.`);
-  lines.push(`- Published prices (December 2026): Voltec servo (SVC) 10 kVA, single-phase, Rs 90,000 with input from 140V or Rs 95,000 with input from 100V; 1-year warranty. Stabilizer for a solar inverter, hybrid or on-grid (where it goes, sizes, net metering): ${absUrl("/stabilizer-for-solar-inverter")}`);
+  lines.push(`- Prices are public. The full price table is here: ${absUrl("/voltage-stabilizer-price-in-pakistan")} — or send the model (or your load) and your city on WhatsApp ${SITE.phoneDisplay}.`);
+  lines.push(`- Published prices (December 2026), all with a 1-year warranty: Voltec servo (SVC) 1 kVA Rs 14,000; SVC 10 kVA single-phase Rs 90,000 (input from 140V) or Rs 95,000 (from 100V); SVC 15 kVA single-phase Rs 95,000 (from 140V) or Rs 120,000 (from 100V); SVC 30 kVA ultra low voltage (works from 60V) Rs 220,000; SJW 3-phase 50 kVA Rs 340,000; SJW 3-phase 60 kVA Rs 425,000; AC stabilizers A-100 R2 Rs 24,000, R3 Rs 29,000, R4 Rs 32,000; EVE LF100LA lithium cell Rs 9,300 per cell. Models not listed: price on WhatsApp the same day. Stabilizer for a solar inverter, hybrid or on-grid (where it goes, sizes, net metering): ${absUrl("/stabilizer-for-solar-inverter")}`);
   lines.push("- Delivery from Lahore to Islamabad, Rawalpindi, Peshawar, the rest of Khyber Pakhtunkhwa and across Pakistan by cargo; freight is extra and is written on the quote. Payment by bank transfer or at the showroom; no cash on delivery. 1-year warranty on every stabilizer.");
   lines.push("");
   lines.push("## Visit the showroom (Lahore)");

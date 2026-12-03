@@ -1,6 +1,7 @@
 import "server-only";
 import { promises as dns } from "node:dns";
 import { getSupabaseAdmin } from "./supabase";
+import { crawlerOf, isAutomationUA, isDatacentreOrg, isOwnToolUA, PROD_HOSTS, type TrafficClass } from "./traffic";
 
 // Server-side event recorder for the "living site" dashboard.
 // Best-effort and non-throwing: enriches each event with a reverse-DNS lookup
@@ -13,6 +14,8 @@ interface IncomingEvent {
   path?: string;
   ref?: string;
   ts?: number;
+  /** Set by the browser when navigator.webdriver is on or its user agent is automation. */
+  auto?: boolean;
 }
 
 export function clientIp(req: Request): string {
@@ -60,16 +63,36 @@ function orgFromHostname(hostname: string | null): string | null {
   return parts[i] || hostname;
 }
 
-export async function recordEvent(req: Request, body: IncomingEvent): Promise<void> {
+/**
+ * Label an event (see lib/traffic.ts). Only "visitor" events go on to Meta CAPI, and the
+ * traffic report only counts a visitor as a real person once they interact or tap a contact.
+ */
+export function classifyTraffic(
+  req: Request,
+  ip: string,
+  ua: string,
+  org: string | null,
+  body: IncomingEvent,
+): TrafficClass {
+  const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
+  if (!PROD_HOSTS.includes(host) || !isPublicIp(ip) || isOwnToolUA(ua)) return "dev";
+  if (crawlerOf(ua)) return "crawler";
+  if (body.auto === true || isAutomationUA(ua) || isDatacentreOrg(org)) return "bot";
+  return "visitor";
+}
+
+export async function recordEvent(req: Request, body: IncomingEvent): Promise<TrafficClass> {
   const ip = clientIp(req);
   const ua = req.headers.get("user-agent") || "";
   const { hostname, org } = await reverseDns(ip);
+  const traffic = classifyTraffic(req, ip, ua, org, body);
+  const crawler = traffic === "crawler" ? crawlerOf(ua) : null;
 
   const record = {
     event: body.event,
     path: body.path || "",
     referrer: body.ref || "",
-    params: body.params || {},
+    params: { ...(body.params || {}), traffic, ...(crawler ? { bot: crawler.name, bot_kind: crawler.kind } : {}) },
     ip,
     ua,
     hostname,
@@ -90,5 +113,42 @@ export async function recordEvent(req: Request, body: IncomingEvent): Promise<vo
     } catch {
       /* never throw from the collector */
     }
+  }
+  return traffic;
+}
+
+/**
+ * A named crawler fetched a page (called from proxy.ts, which only runs for crawler user
+ * agents). Stored as a "crawl" event so the traffic report can show which AI assistants
+ * read which pages. No reverse DNS: crawlers say who they are.
+ */
+export async function recordCrawl(req: Request, path: string): Promise<void> {
+  const ua = req.headers.get("user-agent") || "";
+  const crawler = crawlerOf(ua);
+  if (!crawler) return;
+  const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
+  const traffic: TrafficClass = PROD_HOSTS.includes(host) ? "crawler" : "dev";
+  const record = {
+    event: "crawl",
+    path,
+    referrer: "",
+    params: { traffic, bot: crawler.name, bot_kind: crawler.kind },
+    ip: clientIp(req),
+    ua,
+    hostname: null,
+    org: null,
+    country: req.headers.get("x-vercel-ip-country") || null,
+    city: req.headers.get("x-vercel-ip-city") || null,
+  };
+  if (process.env.ANALYTICS_DEBUG === "1") {
+    // eslint-disable-next-line no-console
+    console.log("[crawl]", JSON.stringify(record));
+  }
+  const db = getSupabaseAdmin();
+  if (!db) return;
+  try {
+    await db.from("events").insert(record);
+  } catch {
+    /* never throw from the collector */
   }
 }

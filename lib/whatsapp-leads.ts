@@ -117,7 +117,8 @@ export async function ingestWhatsappWebhook(body: WaWebhookBody): Promise<Ingest
                 source_url: ref?.source_url ?? null,
                 headline: ref?.headline ?? null,
                 body: ref?.body ?? null,
-                first_message: textOf(m),
+                // first_message is NOT set here: on a repeat message the upsert would
+                // overwrite it with the newest text. It is filled once, below.
                 last_seen_at: new Date().toISOString(),
               },
               { onConflict: "wa_id,ctwa_clid", ignoreDuplicates: false },
@@ -138,6 +139,18 @@ export async function ingestWhatsappWebhook(body: WaWebhookBody): Promise<Ingest
               .maybeSingle();
             note(error);
             leadId = data?.id as string | undefined;
+          }
+
+          if (leadId) {
+            // The person's FIRST message says where they came from (the website's buttons
+            // all start "Hi Voltec!"), so it is written once and never replaced. Until
+            // 2026-12-04 every new message overwrote it, which hid most website chats.
+            const { error } = await db
+              .from("whatsapp_leads")
+              .update({ first_message: textOf(m) })
+              .eq("id", leadId)
+              .is("first_message", null);
+            note(error);
           }
 
           if (m.id) {

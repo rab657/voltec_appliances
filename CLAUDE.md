@@ -44,6 +44,13 @@ pre-filled **WhatsApp** message. Audience is ESL / non-technical Pakistani buyer
   shared `event_id`. Token is env-only (`META_CAPI_TOKEN`), never in code.
 - Every WhatsApp CTA should fire `whatsapp_click` (or `lead`) with useful params so spend ties to
   the funnel. `scripts/ads-report.py` reads per-creative spend / CTR / CPC / cost-per-lead.
+- **People vs bots** (`lib/traffic.ts`, 2026-12-04): GA4 + Pixel load only for people on
+  voltecappliances.com (inline guard in `components/Analytics.tsx`); the collector labels every
+  event `params.traffic` = visitor / bot / crawler / dev; only `visitor` goes to Meta CAPI. A visitor
+  is counted as a real person once they touch/click/type (`engaged`) or tap a contact.
+  `proxy.ts` logs named crawlers (AI assistants, search, link previews) as `crawl` events — its
+  matcher only fires for those user agents, so keep its regex in step with `CRAWLERS`.
+  Report: `python3 scripts/traffic-report.py --weeks 8`. Checks: `scripts/traffic-sim.mts`.
 
 ## Conventions
 - **Voice:** simple, short, problem-first. English-led with Roman-Urdu support; ad copy may be

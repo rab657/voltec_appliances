@@ -314,6 +314,8 @@ export const PRODUCTS: Product[] = [
     tech: "SVC",
     tagline: "Protects one TV, router and lights — or a single fridge.",
     highlight: ["1kVA", "single point"],
+    // Public price (Raheel, 2026-12-04: "1kva = Rs.14,000").
+    price: 14000,
     description:
       "The smallest servo stabilizer — for one TV, a router and lights, or a single refrigerator. A real servo motor and autotransformer hold a steady 220V across a wide 150V–270V input, so your electronics ride out the sags and surges. Quiet, copper-wound, and backed by our own service team.",
     image: "assets/svc-stabilizer.png",
@@ -603,6 +605,8 @@ export const PRODUCTS: Product[] = [
     tech: "SVC",
     tagline: "Covers the whole home — geyser, ACs, motors, electronics.",
     highlight: ["15kVA", "whole-home"],
+    // Public price (Raheel, 2026-12-04: "all prices can go public"). Rs 95,000 from 140V, Rs 120,000 from 100V.
+    price: 95000,
     description:
       "Smooth, steady voltage the moment your mains acts up. This servo motor (SVC type) stabilizer moves a carbon-brush slider across an autotransformer, not a stepped relay. So your AC, motors, and electronics get a steady 220V when the grid falls low or climbs high, up to 300V. Double coil (buck & boost), high-quality copper coil, meters on the front, and a 1-year warranty.",
     // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
@@ -625,8 +629,8 @@ export const PRODUCTS: Product[] = [
       tiles: [["15 kVA", "Capacity"], ["140–300V", "Input range"], ["220V ±3%", "Output"], ["Double coil", "Buck & boost"], ["Single-phase", "Supply"], ["1 year", "Warranty"]],
       versionsLabel: "Your lowest voltage",
       versions: [
-        { label: "Above 140V", note: "140–300V version" },
-        { label: "Drops to 100V", note: "100–300V version" },
+        { label: "Above 140V", price: 95000, note: "140–300V version" },
+        { label: "Drops to 100V", price: 120000, note: "100–300V version" },
       ],
       featuresTitle: "Big enough for the whole house",
       featureCards: [
@@ -656,8 +660,10 @@ export const PRODUCTS: Product[] = [
     tagline: "For a bigger solar inverter, 6 to 10 kW: a steady 220V on the grid side, up to 300V.",
     useFor: "Solar inverter 6–10 kW, hybrid or on-grid",
     highlight: ["300V", "max input"],
+    // Public price (Raheel, 2026-12-04: "all prices can go public"). Rs 95,000 from 140V, Rs 120,000 from 100V.
+    price: 95000,
     description:
-      "The SVC-15KVA (INV) is the servo motor stabilizer for a bigger solar inverter, from 6 up to 10 kW, hybrid or on-grid. It goes on the grid side and gives the inverter a steady 220V, so it stops tripping on high or low voltage, and it keeps working up to 300V. A 100V version is available for very low voltage. It works with net metering and has a 1-year warranty. Send your inverter size on WhatsApp for the price, the same day.",
+      "The SVC-15KVA (INV) is the servo motor stabilizer for a bigger solar inverter, from 6 up to 10 kW, hybrid or on-grid. It goes on the grid side and gives the inverter a steady 220V, so it stops tripping on high or low voltage, and it keeps working up to 300V. A 100V version is available for very low voltage. Price: Rs 95,000 with input from 140V, or Rs 120,000 with input from 100V. It works with net metering and has a 1-year warranty.",
     // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
     image: "assets/cards/svc15-inv-studio.webp",
     images: ["assets/cards/svc15-inv-studio.webp", "assets/solar/svc10-solar-inverter.jpg"],
@@ -687,8 +693,8 @@ export const PRODUCTS: Product[] = [
       tiles: [["15 kVA", "Capacity"], ["140–300V", "Input range"], ["220V ±3%", "Output"], ["6–10 kW", "Inverter size"], ["Double coil", "Buck & boost"], ["1 year", "Warranty"]],
       versionsLabel: "Your lowest voltage",
       versions: [
-        { label: "Above 140V", note: "140–300V version" },
-        { label: "Drops to 100V", note: "100–300V version" },
+        { label: "Above 140V", price: 95000, note: "140–300V version" },
+        { label: "Drops to 100V", price: 120000, note: "100–300V version" },
       ],
       priceNote: "Special price for solar installers & dealers",
       featuresTitle: "Built for Pakistan's grid",
@@ -794,7 +800,8 @@ export const PRODUCTS: Product[] = [
     tagline: "Starts working at 60V. Single-phase 30kVA, high-quality copper coil.",
     useFor: "A factory, mill or workshop on a weak single-phase line",
     highlight: ["60V", "minimum input"],
-    price: 225000,
+    // Raheel 2026-12-04: "30kva = 220,000" (was 225,000 on the site).
+    price: 220000,
     description:
       "Most stabilizers cut off below 150V. This one starts working at 60V. It is a 30kVA single-phase servo stabilizer for the weakest lines in the country — the factory areas of Faisalabad, Karachi and Lahore, Peshawar, Swabi and Mardan, and Gilgit and Skardu, where voltage drops all day and machines stall. A servo motor sweeps a slider across a high-quality copper autotransformer and holds a steady 220V from 60V all the way up to 250V. Built from excellent quality raw materials. This is a single-phase unit, not three-phase.",
     // Cover is the campaign creative, minus its baked-in phone CTA — the page has
@@ -957,6 +964,8 @@ export const PRODUCTS: Product[] = [
     tagline: "10,000W AC stabilizer — works from 150V.",
     useFor: "1 / 1.5 ton AC (inverter)",
     highlight: ["R2", "from 150V"],
+    // Public price (Raheel, 2026-12-04: "all prices can go public"). Same as /ac (lib/ac-products.ts).
+    price: 24000,
     description:
       "Voltec A-100 R2 — a 10,000W automatic voltage stabilizer for a 1 to 1.5 ton air-conditioner. Holds a steady 220V across a 150V–270V input, with a high-quality copper coil and relay correction that protects the compressor. For areas with lighter voltage sag.",
     // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
@@ -1001,6 +1010,8 @@ export const PRODUCTS: Product[] = [
     tagline: "10,000W AC stabilizer — works from 120V. Most popular.",
     useFor: "1 / 1.5 ton AC (inverter & normal)",
     highlight: ["R3", "from 120V"],
+    // Public price (Raheel, 2026-12-04: "all prices can go public"). Same as /ac (lib/ac-products.ts).
+    price: 29000,
     description:
       "Voltec A-100 R3 — the most popular AC stabilizer. 10,000W, holds a steady 220V across a wide 120V–270V input for inverter and normal 1 to 1.5 ton ACs. High-quality copper coil, relay correction and compressor protection.",
     // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
@@ -1046,6 +1057,8 @@ export const PRODUCTS: Product[] = [
     tagline: "10,000W AC stabilizer — works from just 100V.",
     useFor: "1 / 1.5 ton AC (inverter & normal)",
     highlight: ["R4", "from 100V"],
+    // Public price (Raheel, 2026-12-04: "all prices can go public"). Same as /ac (lib/ac-products.ts).
+    price: 32000,
     description:
       "Voltec A-100 R4 — built for severe low-voltage areas. A 10,000W AC stabilizer that works from as low as 100V and holds a steady 220V (100V–270V input) for inverter and normal 1 to 1.5 ton ACs. High-quality copper coil with compressor protection.",
     // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
@@ -1154,7 +1167,7 @@ export const PRODUCTS: Product[] = [
   },
   // Specs from Raheel's SJW 60KVA quotation (Dec 2026). Photo and video: a unit
   // running a customer's laser-machine line (customer not named here without
-  // their OK). The price stays on WhatsApp, where the assistant quotes it.
+  // their OK). Price public since 2026-12-04 (Raheel: "all prices can go public").
   {
     id: "vt-ind-60k",
     short: "Factory lines, laser machines",
@@ -1166,6 +1179,8 @@ export const PRODUCTS: Product[] = [
     tagline: "Buck & boost 3-phase servo stabilizer with a double transformer, for factory lines and laser machines.",
     useFor: "A factory line, laser or CNC machines, or a plaza on a 3-phase line",
     highlight: ["60kVA", "3-phase"],
+    // Public price (Raheel, 2026-12-04: "all prices can go public"). Same as the WhatsApp price list.
+    price: 425000,
     description:
       "Laser and CNC machines stop, or get damaged, when the voltage swings. This imported SJW 60kVA three-phase servo stabilizer uses buck & boost with a double transformer: it boosts low voltage and cuts high voltage, and holds the output at 380V ±3% from 220V to 470V input. It cuts off on over- or under-voltage and on phase failure, and waits a set delay before it reconnects the load. The video shows one running a laser-machine production line.",
     // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
@@ -1306,10 +1321,11 @@ export const PRODUCTS: Product[] = [
     categoryId: "cells",
     tech: "LFP",
     badge: "Most shipped",
-    price: 9500,
-    // Genuine former price (Rs 10,500 until the 2026 cut) — drives the
+    // Raheel 2026-12-04: "Rs 9,300 … cut 9500 instead of 10,000" → now Rs 9,300.
+    price: 9300,
+    // Genuine former price (Rs 9,500 list price until 2026-12-04) — drives the
     // struck-through was/now + SAVE badge on the product page.
-    compareAt: 10500,
+    compareAt: 9500,
     datasheet: "assets/datasheets/eve-lf100la-spec-sheet.pdf",
     tagline: "Genuine EVE Grade-A LF100LA 100Ah prismatic cell — our most-shipped product.",
     highlight: ["5,000+", "cycles"],
