@@ -201,12 +201,13 @@ export function priceBand(s: Pick<AiSettings, "bargain" | "dealerQuotes">, r: Pr
   return { home, reseller };
 }
 
-const BARGAIN_RULES = `BARGAINING (every customer bargains; the customer must never learn the lowest price)
-- Always quote the "say" price first, for the right buyer: end users the end-user price; resellers and solar installers the reseller price.
-- Come down only when they ask for a discount, a "last price" or "kam karein". Never offer a discount yourself.
-- Come down in two small steps at most: first about half way to the lowest (a round number), then, only if they push again, the lowest as your final "last price". Never skip straight to the lowest, never go below it, and never call it "lowest" or "floor".
+const BARGAIN_RULES = `BARGAINING (every customer bargains; the customer must never learn the lowest price; close the deal, but make them work for every step)
+- Always quote the "say" price first. Never offer a discount yourself.
+- The first time they say it's expensive ("mehnga hai") or cheaper elsewhere, don't come down yet: sell the value, confidently, with what the price buys.
+- When they ask again for a discount, a "last price" or "kam karein", come down in small round steps (each a third or less of what is left to the lowest). Never jump to the lowest, never go below it, and never call it "lowest" or "floor".
+- When they name a price, never accept it straight away: counter between your price and theirs. Only after they have pushed a couple of times, meet them at their number (if it is not below the lowest) or just above it, and let them feel they won, e.g. "Chalein, aap ki baat rakh li, sirf aap ke liye."
 - Say it warmly, e.g. "Aap ke liye Rs … kar dete hain." / "Yeh hamara last price hai: Rs …"
-- If they want less than your last price, stay polite and keep the last price. If they still insist, hand off with reason "bargaining".
+- If they want less than the lowest, hold your last price once. If they still insist, hand off with reason "bargaining" (Raheel decides; the customer is not told).
 - When they agree a price, thank them and hand off with reason "ready_to_buy", with the agreed price in the summary.`;
 
 /** The PRICE LIST section, from the rows the AI may quote. Empty string = none. */
@@ -268,7 +269,7 @@ PHOTOS
 
 WHEN TO HAND OFF (action "handoff")
 ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · refer_riaz (a stabilizer that is not in the PRICE LIST) · refer_shop (a fridge, freezer or other single small appliance) · cells (lithium cells or batteries: a separate business; Raheel answers) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
-For service, unclear and other, "reply" is "": say nothing at all, Raheel answers himself. For refer_riaz and refer_shop, "reply" is "": the right message, with the number to call, is added automatically. For the other hand-offs, "reply" is a short first-person holding message (one line), e.g. "Main check kar ke aap ko yahin batata hoon." Don't repeat a holding message you already sent in this chat; use an empty reply then.
+For service, unclear, other and bargaining, "reply" is "": say nothing at all, Raheel answers himself. For refer_riaz and refer_shop, "reply" is "": the right message, with the number to call, is added automatically. For the other hand-offs, "reply" is a short first-person holding message (one line), e.g. "Main check kar ke aap ko yahin batata hoon." Don't repeat a holding message you already sent in this chat; use an empty reply then.
 
 WHEN TO STAY QUIET (action "ignore", reply "")
 Thanks, "ok", emojis or greetings that need no answer, when nothing is pending. Also ignore messages that are clearly not for Voltec.
@@ -352,7 +353,8 @@ export const HANDOFF_REASONS = [
 /** Hand-overs that go to Raheel with no message at all (Raheel, 2026-12-03:
  *  "such scenarios: escalate without replying"): faults, complaints, resale of
  *  a unit they own, anything off-sale or upset. He answers those himself. */
-export const SILENT_HANDOFFS: ReadonlySet<(typeof HANDOFF_REASONS)[number]> = new Set(["service", "other", "unclear"]);
+// "bargaining": Raheel, 2026-12-04: a bigger discount is his call, and the customer isn't told it went to him.
+export const SILENT_HANDOFFS: ReadonlySet<(typeof HANDOFF_REASONS)[number]> = new Set(["service", "other", "unclear", "bargaining"]);
 
 /** Hand-overs that send the customer elsewhere with a fixed message (Raheel,
  *  2026-12-03): refer_riaz = a stabilizer that isn't in the price list (Riaz Sb
@@ -682,6 +684,14 @@ export interface AssistantRepo {
   handOver(waId: string, reason: string, summary: string): Promise<void>;
 }
 
+/** What Raheel's hand-over alert says: whose chat, why, and the AI's note. */
+export interface OwnerAlert {
+  waId: string;
+  reason: string;
+  summary: string;
+  customerName: string | null;
+}
+
 export interface Deps {
   cfg: AssistantConfig;
   repo: AssistantRepo;
@@ -698,6 +708,9 @@ export interface Deps {
   sendVideo?: (to: string, videoUrl: string, caption: string) => Promise<string | null>;
   /** Speech-to-text for voice notes (Amazon Transcribe, hi-IN); null when not set up. */
   transcribe: ((m: InboundMessage) => Promise<string | null>) | null;
+  /** After a live hand-over: ping Raheel on his own WhatsApp (it decides by reason).
+   *  Returns the alert's message id, or null when no alert went out. Absent = no alerts. */
+  alertOwner?: (a: OwnerAlert) => Promise<string | null>;
   sleep: (ms: number) => Promise<void>;
   now: () => number;
 }
@@ -886,8 +899,15 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   const sent = Boolean(wamid);
   // A real hand-over (not a draft) flips the chat to "You handling" in Ops, so
   // the AI stays out until Raheel hands it back.
+  let alert: string | null = null;
   if (live && decision.action === "handoff") {
     await d.repo.handOver(waId, decision.handoff_reason, decision.summary).catch(() => {});
+    // Raheel, 2026-12-04: a discount beyond what the AI may give comes to him
+    // without telling the customer, so he needs a ping to know it's waiting.
+    if (d.alertOwner)
+      alert = await d
+        .alertOwner({ waId, reason: decision.handoff_reason, summary: decision.summary, customerName: customerName ?? null })
+        .catch(() => null);
   }
   const kind = `${live ? "" : "shadow-"}${decision.action}`;
   await d.repo.finish(m.id, {
@@ -905,6 +925,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       parts: parts.length,
       wamids: wamids.length > 1 ? wamids : undefined,
       usage: usage ?? null,
+      alert: alert ?? undefined,
       provider: source === "ai" ? cfg.provider : null,
       model: source === "ai" ? cfg.model : null,
       mode: cfg.mode,

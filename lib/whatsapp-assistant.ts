@@ -18,6 +18,7 @@ import {
   type Decision,
   type Decider,
   type InboundMessage,
+  type OwnerAlert,
   type Recent,
   DEFAULT_MODEL,
   EMPTY_SETTINGS,
@@ -90,6 +91,58 @@ const sendImage = (to: string, link: string, caption: string) =>
 // WhatsApp takes MP4 with H.264 video and AAC audio, up to 16 MB.
 const sendVideo = (to: string, link: string, caption: string) =>
   graphSend({ to, type: "video", video: caption ? { link, caption: caption.slice(0, 1024) } : { link } });
+
+// ── Alerts to Raheel's own WhatsApp when the AI hands a chat over ─────────
+// Settings row whatsapp_ai_config key "alerts" (set in the database, not in this
+// public repo): { "to": "<his number, digits only>", "reasons": ["bargaining"] }.
+// An alert is business-initiated, so it goes as the approved template
+// "ai_handover_alert" (en): {{1}} what it is, {{2}} the customer, {{3}} the AI's
+// note; its URL button opens the chat in the Ops inbox.
+
+interface AlertSettings {
+  to: string;
+  reasons: string[];
+}
+let alertSettings: AlertSettings | null = null;
+
+const ALERT_LABEL: Record<string, string> = {
+  bargaining: "discount request",
+  ready_to_buy: "ready to buy",
+  dealer_or_quote: "dealer or big order",
+  price_missing: "price not in the list",
+  sizing: "needs sizing",
+  refer_riaz: "size we don't list",
+};
+
+// Template parameters can't hold line breaks, tabs or long runs of spaces.
+const oneLine = (s: string, max: number) => s.replace(/\s+/g, " ").trim().slice(0, max) || "-";
+
+async function alertOwner(a: OwnerAlert): Promise<string | null> {
+  const s = alertSettings;
+  if (!s?.to || !s.reasons.includes(a.reason)) return null;
+  const who = `${a.customerName ? `${oneLine(a.customerName, 60)}, ` : ""}+${a.waId}`;
+  const id = await graphSend({
+    to: s.to,
+    type: "template",
+    template: {
+      name: "ai_handover_alert",
+      language: { code: "en" },
+      components: [
+        {
+          type: "body",
+          parameters: [
+            { type: "text", text: ALERT_LABEL[a.reason] ?? a.reason.replace(/_/g, " ") },
+            { type: "text", text: who },
+            { type: "text", text: oneLine(a.summary, 600) },
+          ],
+        },
+        { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: a.waId }] },
+      ],
+    },
+  });
+  console.log(`[whatsapp-assistant] alert ${a.reason} sent=${Boolean(id)}`);
+  return id;
+}
 
 // ── Voice notes → text (Amazon Transcribe; see whatsapp-assistant-aws.ts) ──
 
@@ -237,6 +290,7 @@ export async function loadAiSettings(): Promise<AiSettings> {
   if (db) {
     const { data, error } = await db.from("whatsapp_ai_config").select("key,value");
     if (!error) {
+      alertSettings = null; // no "alerts" row = no alerts
       for (const row of (data ?? []) as Array<{ key: string; value: unknown }>) {
         const v = row.value as Record<string, unknown> | null;
         if (!v) continue;
@@ -251,6 +305,11 @@ export async function loadAiSettings(): Promise<AiSettings> {
           value.quickReplies = (v.items as Array<{ title?: unknown; text?: unknown; ai?: unknown }>)
             .filter((q) => q.ai !== false && typeof q.title === "string" && typeof q.text === "string")
             .map((q) => ({ title: String(q.title), text: String(q.text) }));
+        else if (row.key === "alerts")
+          alertSettings = {
+            to: String(v.to ?? "").replace(/\D/g, ""),
+            reasons: Array.isArray(v.reasons) ? v.reasons.map(String) : [],
+          };
         else if (row.key === "style") {
           value.style = typeof v.text === "string" ? v.text : "";
           value.split = Boolean(v.split);
@@ -302,6 +361,7 @@ async function assistantDeps(): Promise<Parameters<typeof handleMessage>[0] | st
     send: sendText,
     sendImage,
     sendVideo,
+    alertOwner,
     transcribe: aws ? (m: InboundMessage) => transcribeWithAws(aws, m) : null,
     sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
     now: () => Date.now(),

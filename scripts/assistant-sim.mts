@@ -220,6 +220,32 @@ test("service / other / unclear hand-overs go to Raheel with no message, even if
   assert.equal(outgoingReply(decision("handoff", "Main check kar ke batata hoon.", "ready_to_buy")), "Main check kar ke batata hoon.");
 });
 
+test("live hand-over pings Raheel with the reason and the AI's note; shadow drafts don't", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "Main dekh kar batata hoon.", "bargaining"));
+  const alerts: Array<{ waId: string; reason: string; summary: string; customerName: string | null }> = [];
+  h.deps.alertOwner = async (a) => { alerts.push(a); return "wamid.alert"; };
+  await handleMessage(h.deps, h.inbound(ALI, "80 hazar mein de do"), "Ali");
+  assert.equal(h.sent.length, 0, "the customer hears nothing");
+  assert.deepEqual(alerts, [{ waId: ALI, reason: "bargaining", summary: "test", customerName: "Ali" }]);
+  assert.equal(h.rows.find((r) => r.type === "assistant:handoff")!.raw?.alert, "wamid.alert");
+
+  const s = setup({ WHATSAPP_ASSISTANT: "shadow" }, () => decision("handoff", "", "bargaining"));
+  let pinged = 0;
+  s.deps.alertOwner = async () => { pinged++; return "wamid.alert"; };
+  await handleMessage(s.deps, s.inbound(ALI, "80 hazar mein de do"));
+  assert.equal(pinged, 0);
+
+  const r = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Ji, Rs 90,000."));
+  r.deps.alertOwner = async () => { pinged++; return "wamid.alert"; };
+  await handleMessage(r.deps, r.inbound(ALI, "10kva price?"));
+  assert.equal(pinged, 0, "a normal reply pings nobody");
+
+  const f = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "", "bargaining"));
+  f.deps.alertOwner = async () => { throw new Error("graph down"); };
+  assert.equal((await handleMessage(f.deps, f.inbound(ALI, "80 hazar"))).action, "handoff", "a failed alert never breaks the hand-over");
+  assert.equal(f.chat.handler, "human");
+});
+
 test("refer_riaz: an unlisted size gets Raheel's Riaz Sb message, no photo, and the chat comes to Raheel", async () => {
   const riaz = "Jee mil jayay ga. Is product ka rate, information aap ko Riaz Sb dain gay. Unhain aap 0300 0000000 par WhatsApp kr lain.";
   const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "200 kVA ka SJW model hai.", "refer_riaz", "vt-ind-50k"));
