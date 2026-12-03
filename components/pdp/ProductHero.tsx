@@ -1,0 +1,243 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { VOLTEC_WHATSAPP } from "@/lib/products";
+import { track } from "@/lib/analytics";
+import { useI18n } from "@/components/I18nProvider";
+import { WhatsAppIcon } from "@/components/icons";
+
+// Product page hero (redesign, 2026-12-03 — mock: claude.ai/artifact/Y499RAx5koTkhJKLkhmZDJ).
+// Gallery on one side; on the other: eyebrow, the model as the big heading, the
+// plain product line, one benefit sentence, six spec tiles, price options
+// (input-voltage versions, or cartons for cells), the price, one green WhatsApp
+// button + Call + a live-test button, and four trust lines. On phones a fixed
+// bar carries Call + WhatsApp only — no price (Raheel: "just the cta").
+
+export type HeroMedia = { type: "img" | "video"; src: string; poster?: string };
+
+export type HeroModel = {
+  id: string;
+  /** Canonical English name for the WhatsApp message. */
+  waName: string;
+  h1: string;
+  subtitle?: string;
+  eyebrow?: string;
+  lede?: string;
+  photoBadge?: string;
+  brandBadge?: { src: string; alt: string; label: string };
+  tiles: [string, string][];
+  versions?: { label: string; price?: number; note?: string }[];
+  versionsLabel?: string;
+  price?: number;
+  compareAt?: number;
+  priceNote?: string;
+  /** Cells sell by the carton: 8 per carton. */
+  cartonSize?: number;
+  media: HeroMedia[];
+  status?: "upcoming";
+  liveCta?: string;
+  /** "video" jumps to the live test on this page; "wa" asks for a live video on WhatsApp. */
+  liveTarget?: "video" | "wa";
+  /** Priced AC models: bank-transfer checkout. */
+  buyHref?: string;
+  inStock: boolean;
+};
+
+const fmt = (n: number) => "Rs " + n.toLocaleString("en-PK");
+const toUrl = (s: string) => (s.startsWith("/") || s.startsWith("http") ? s : `/${s}`);
+const wa = (msg: string) => `https://wa.me/${VOLTEC_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+
+export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroModel; phoneHref: string; phoneDisplay: string }) {
+  const { t } = useI18n();
+  const [mi, setMi] = useState(0);
+  const [vi, setVi] = useState(0);
+  const [cartons, setCartons] = useState<1 | 2 | 0>(1); // 0 = bulk
+
+  const media = m.media;
+  const cur = media[Math.min(mi, Math.max(0, media.length - 1))];
+  const version = m.versions?.[vi];
+  const price = version?.price ?? m.price;
+  const upcoming = m.status === "upcoming";
+  const cell = !!m.cartonSize && !!m.price;
+  const units = cell && cartons ? cartons * m.cartonSize! : 1;
+
+  const message = () => {
+    if (upcoming) return `Hi Voltec! I'd like to pre-order ${m.waName}. Please tell me the price and when it arrives.`;
+    if (cell) {
+      if (!cartons) return `Hi Voltec! I need ${m.waName} cells in bulk.\nQuantity: ___\nCity: ___\nPlease share the dealer rate.`;
+      return (
+        `Hi Voltec! I'd like to order ${m.waName}.\n\n` +
+        `Quantity: ${units} cells (${cartons} carton${cartons > 1 ? "s" : ""} of ${m.cartonSize})\n` +
+        `At ${fmt(m.price!)}/cell = ${fmt(m.price! * units)} (before delivery).\n\n` +
+        `Please confirm stock, packing and delivery to my city.`
+      );
+    }
+    if (price) {
+      const v = version ? ` (${version.label}${version.note ? `, ${version.note}` : ""})` : "";
+      return `Hi Voltec! I'd like to order ${m.waName}${v} at ${fmt(price)}. Please confirm stock and delivery to my city.`;
+    }
+    return `Hi Voltec! I'm interested in ${m.waName}. Please share today's price, stock and delivery time.`;
+  };
+  const order = (from: string) => {
+    track("whatsapp_click", { product: m.waName, channel: "whatsapp", from, ...(version ? { version: version.label } : {}), ...(cell ? { cartons } : {}) });
+    window.open(wa(message()), "_blank", "noopener");
+  };
+  const call = (from: string) => track("phone_click", { product: m.waName, from });
+  const liveWa = wa(`Hi Voltec! Please send a live test video of ${m.waName}.`);
+  const ctaLabel = upcoming ? t("p2.preorder") : price ? t("p2.order") : t("p2.ask");
+
+  return (
+    <div className="p2-hero">
+      {/* ===== Gallery ===== */}
+      <div className="p2-gal">
+        <div className="p2-main">
+          {cur?.type === "video" ? (
+            <video key={cur.src} src={toUrl(cur.src)} poster={cur.poster && toUrl(cur.poster)} controls playsInline />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={cur ? toUrl(cur.src) : ""} alt={m.h1} />
+          )}
+          {m.brandBadge ? (
+            <span className="p2-badge is-brand">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={toUrl(m.brandBadge.src)} alt={m.brandBadge.alt} />
+              <span className="mono">{m.brandBadge.label}</span>
+            </span>
+          ) : m.photoBadge ? (
+            <span className="p2-badge mono">{m.photoBadge}</span>
+          ) : null}
+        </div>
+        {media.length > 1 && (
+          <div className="p2-thumbs">
+            {media.map((x, i) => (
+              <button key={x.src + i} type="button" className={`p2-thumb ${i === mi ? "is-on" : ""}`} onClick={() => setMi(i)} aria-label={`${m.h1} — ${x.type} ${i + 1}`}>
+                {x.type === "video" && !x.poster ? (
+                  <video src={toUrl(x.src)} preload="metadata" muted playsInline />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={toUrl(x.type === "video" ? x.poster! : x.src)} alt="" loading="lazy" />
+                )}
+                {x.type === "video" && (
+                  <span className="p2-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></svg>
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* ===== Panel ===== */}
+      <div className="p2-panel">
+        <div>
+          {m.eyebrow && <p className="p2-eye mono" dir="auto">— {m.eyebrow}</p>}
+          <h1 className="p2-h1" dir="auto">{m.h1}</h1>
+          {m.subtitle && <p className="p2-sub" dir="auto">{m.subtitle}</p>}
+          {m.lede && <p className="p2-lede" dir="auto">{m.lede}</p>}
+        </div>
+
+        {m.tiles.length > 0 && (
+          <div className={`p2-tiles n${Math.min(m.tiles.length, 6)}`}>
+            {m.tiles.map(([v, l]) => (
+              <div className="p2-tile" key={l + v}>
+                <b dir="auto">{v}</b>
+                <span dir="auto">{l}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {m.versions && m.versions.length > 1 && (
+          <div>
+            {m.versionsLabel && <p className="p2-label">{m.versionsLabel}</p>}
+            <div className="p2-opts" role="radiogroup" aria-label={m.versionsLabel || "Version"}>
+              {m.versions.map((v, i) => (
+                <button key={v.label} type="button" role="radio" aria-checked={i === vi} className={`p2-opt ${i === vi ? "is-on" : ""}`} onClick={() => setVi(i)}>
+                  <b dir="auto">{v.label}</b>
+                  <span dir="auto">{v.price ? fmt(v.price) : v.note}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {cell && (
+          <div>
+            <p className="p2-label">{t("p2.cartons")}</p>
+            <div className="p2-opts n3" role="radiogroup" aria-label={t("p2.cartons")}>
+              {([1, 2] as const).map((c) => (
+                <button key={c} type="button" role="radio" aria-checked={cartons === c} className={`p2-opt ${cartons === c ? "is-on" : ""}`} onClick={() => setCartons(c)}>
+                  <b>{t(c === 1 ? "p2.carton1" : "p2.carton2")}</b>
+                  <span>
+                    {t("p2.cells").replace("{n}", String(c * m.cartonSize!))} · {fmt(c * m.cartonSize! * m.price!)}
+                  </span>
+                </button>
+              ))}
+              <button type="button" role="radio" aria-checked={cartons === 0} className={`p2-opt ${cartons === 0 ? "is-on" : ""}`} onClick={() => setCartons(0)}>
+                <b>{t("p2.bulk")}</b>
+                <span>{t("p2.bulkD")}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {price ? (
+          <div className="p2-price">
+            <span className="p2-now" dir="ltr">{fmt(price)}</span>
+            {m.compareAt && m.compareAt > price && <span className="p2-was" dir="ltr">{fmt(m.compareAt)}</span>}
+            {cell && <span className="p2-unit">{t("p2.perCell")}</span>}
+            {m.priceNote && <span className="p2-pill" dir="auto">{m.priceNote}</span>}
+          </div>
+        ) : null}
+
+        <div className="p2-ctas">
+          <button type="button" className="p2-wa" onClick={() => order("pdp")}>
+            <WhatsAppIcon />
+            <span>{ctaLabel}</span>
+          </button>
+          <div className="p2-ctas2">
+            <a className="p2-ghost is-dark" href={phoneHref} onClick={() => call("pdp")}>
+              {t("p2.call").replace("{p}", phoneDisplay)}
+            </a>
+            {m.buyHref && !upcoming ? (
+              <Link className="p2-ghost" href={m.buyHref}>
+                {t("pp.buynow")}
+              </Link>
+            ) : m.liveCta ? (
+              m.liveTarget === "wa" ? (
+                <a className="p2-ghost" href={liveWa} target="_blank" rel="noopener" onClick={() => track("whatsapp_click", { product: m.waName, from: "pdp-live" })}>
+                  {m.liveCta}
+                </a>
+              ) : (
+                <a className="p2-ghost" href="#live">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>
+                  {m.liveCta}
+                </a>
+              )
+            ) : null}
+          </div>
+        </div>
+
+        <ul className="p2-trust">
+          <li>{t("p2.t1")}</li>
+          <li>{t("p2.t2")}</li>
+          <li>{t("p2.t3")}</li>
+          <li>{cell ? t("p2.t4c") : t("p2.t4")}</li>
+        </ul>
+      </div>
+
+      {/* ===== Phone bar: Call + WhatsApp only ===== */}
+      <div className="p2-bar">
+        <a href={phoneHref} className="p2-bar-call" onClick={() => call("pdp-bar")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+          {t("p2.callShort")}
+        </a>
+        <button type="button" className="p2-bar-wa" onClick={() => order("pdp-bar")}>
+          <WhatsAppIcon />
+          {t("p2.wa")}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -8,13 +8,13 @@ import ProductCard from "@/components/products/ProductCard";
 import { tintOf } from "@/lib/product-tint";
 import JsonLd from "@/components/JsonLd";
 import ViewItemTracker from "@/components/ViewItemTracker";
-import CellDetail from "@/components/CellDetail";
-import PdpShell, { type PdpMedia, type PdpModel, type PdpTrust } from "@/components/pdp/PdpShell";
-import PdpDetails from "@/components/pdp/PdpDetails";
+import ProductHero, { type HeroMedia, type HeroModel } from "@/components/pdp/ProductHero";
+import { SpecsSection, FeaturesSection, ProblemSection, ExtraSection, LiveSection, FaqSection, AskBand } from "@/components/pdp/ProductSections";
 import "@/styles/stabilizer.css";
 import "@/styles/pdp.css";
+import "@/styles/pdp2.css";
 import { SITE, absUrl, VOLTEC_ORG } from "@/lib/site";
-import { productOffer, productPrice } from "@/lib/product-offer";
+import { productOffer } from "@/lib/product-offer";
 import { rescueProduct } from "@/lib/slug-rescue";
 import { getT, getContent } from "@/lib/i18n-server";
 import { getMediaMap, resolveProducts } from "@/lib/product-media";
@@ -82,7 +82,7 @@ export default async function ProductDetailPage({
   // Photos first, then any clips — the gallery only plays self-hosted files, so
   // a YouTube/Vimeo link (which the admin UI allows) is skipped rather than
   // rendered as a dead <video>.
-  const media: PdpMedia[] = [
+  const media: HeroMedia[] = [
     ...gallery.map((src) => ({ type: "img" as const, src })),
     ...(merged.videos || []).flatMap((url) => {
       const v = videoSource(url);
@@ -92,9 +92,8 @@ export default async function ProductDetailPage({
     }),
   ];
 
-  // Related products, Alladin-style: the OTHER capacities/models of this range
-  // come first (the buy panel stays purely single-product — user decision
-  // 2026-08-19), then other visible products from the same category.
+  // Related products: the OTHER visible models of this range first, then other
+  // visible products from the same category.
   const famMembers = family ? membersOf(family, resolved).filter((p) => !p.hidden) : [];
   const siblings = famMembers.filter((p) => p.id !== product.id);
   const sameCat = resolved.filter(
@@ -112,35 +111,74 @@ export default async function ProductDetailPage({
   const ac = rMatch ? acModel(rMatch[0]) : undefined;
   const price = merged.price ?? ac?.price;
   const isStab = product.categoryId === "stabilizers" || product.categoryId === "industrial";
-  const spec = (re: RegExp) => (product.specs.find((s) => re.test(s[0])) || [])[1];
-  const glance: [string, string][] | undefined = isStab
-    ? ([
-        [t("cfg.bestfor"), lc(product.useFor || spec(/capacity/i) || "")],
-        [t("cfg.input"), lc(spec(/input/i) || spec(/works from/i) || "")],
-        [t("cfg.output"), lc(spec(/output/i) || "")],
-        [t("cfg.efficiency"), lc(spec(/efficiency/i) || spec(/response|correction/i) || "")],
-      ] as [string, string][])
-    : undefined;
-  const trust: PdpTrust[] =
-    product.tech === "AVR"
-      ? [
-          { icon: "shield", k: "pp.trust.wty1" },
-          { icon: "store", k: "cfg.moq" },
-          { icon: "truck", k: "pp.trust.deliv" },
-          { icon: "bank", k: "pp.trust.pay" },
-        ]
-      : isStab
-        ? [
-            { icon: "check", k: "pp.trust.cert" },
-            { icon: "box", k: "pp.trust.custom" },
-            { icon: "truck", k: "pp.trust.deliv" },
-            { icon: "bank", k: "pp.trust.pay" },
-          ]
-        : [
-            { icon: "truck", k: "pp.trust.deliv" },
-            { icon: "bank", k: "pp.trust.pay" },
-            { icon: "store", k: "cfg.moq" },
-          ];
+  const pg = product.page || {};
+  const cell = product.cell;
+
+  // Cells keep their extra photos and clips on `cell`; fold them into the gallery.
+  const heroMedia: HeroMedia[] = cell
+    ? [
+        ...media.filter((x) => x.type === "img"),
+        ...(cell.gallery || []).map((src) => ({ type: "img" as const, src })),
+        ...(cell.videos || []).map((v) => ({ type: "video" as const, src: v.src, poster: v.poster })),
+      ]
+    : media;
+  const firstVideo = heroMedia.find((x) => x.type === "video");
+
+  // Spec tiles: the product's own, else short values from the spec table (+ the
+  // 1-year warranty every stabilizer carries).
+  const short = (v: string) => v.split(" (")[0].trim();
+  const tiles: [string, string][] = pg.tiles
+    ? pg.tiles.map(([v, l]) => [lc(v), lc(l)] as [string, string])
+    : (() => {
+        const out: [string, string][] = product.specs
+          .map(([k, v]) => [lc(short(v)), lc(k)] as [string, string])
+          .filter(([v]) => v.length > 0 && v.length <= 26)
+          .slice(0, isStab ? 5 : 6);
+        if (isStab && !out.some(([, l]) => /warranty/i.test(l))) out.push(["1 year", lc("Warranty")]);
+        return out;
+      })();
+
+  const h1 = lc(pg.h1 || product.name);
+  const specRows: [string, string][] = [
+    ...product.specs.map(([k, v]) => [lc(k), lc(v)] as [string, string]),
+    ...(cell?.certifications?.length ? [[lc("Certifications (EVE)"), cell.certifications.join(", ")] as [string, string]] : []),
+  ];
+  const download = product.brochure
+    ? { href: product.brochure.pdf, label: t("p2.brochure") }
+    : product.datasheet
+      ? { href: product.datasheet, label: t("p2.datasheet") }
+      : undefined;
+  const featureCards = pg.featureCards
+    ? pg.featureCards.map((c) => ({ title: lc(c.title), text: lc(c.text) }))
+    : (product.features || cell?.features || []).map((f) => ({ title: lc(f) }));
+  const faqs = [
+    ...(pg.faqs || []).map((f) => ({ q: lc(f.q), a: lc(f.a) })),
+    { q: t("p2.fq.pay"), a: t("p2.fa.pay") },
+    { q: t("p2.fq.see"), a: t("p2.fa.see") },
+  ];
+  const hero: HeroModel = {
+    id: product.id,
+    waName: product.name,
+    h1,
+    subtitle: pg.subtitle && lc(pg.subtitle),
+    eyebrow: lc(pg.eyebrow || product.category),
+    lede: lc(pg.lede || product.tagline),
+    photoBadge: pg.photoBadge ? lc(pg.photoBadge) : product.status === "upcoming" ? t("p2.soon") : t("p2.inStock"),
+    brandBadge: pg.brandBadge && { ...pg.brandBadge, label: lc(pg.brandBadge.label) },
+    tiles,
+    versions: pg.versions?.map((v) => ({ ...v, label: lc(v.label), note: v.note && lc(v.note) })),
+    versionsLabel: pg.versionsLabel && lc(pg.versionsLabel),
+    price,
+    compareAt: merged.compareAt,
+    priceNote: pg.priceNote && lc(pg.priceNote),
+    cartonSize: cell?.cartonSize,
+    media: heroMedia,
+    status: product.status,
+    liveCta: pg.liveCta ? lc(pg.liveCta) : firstVideo ? t("p2.watch") : undefined,
+    liveTarget: cell ? "wa" : "video",
+    buyHref: ac ? `/checkout?model=${ac.code}` : undefined,
+    inStock: product.status !== "upcoming",
+  };
 
   return (
     <>
@@ -193,192 +231,76 @@ export default async function ProductDetailPage({
           ],
         }}
       />
-      {product.cell ? (
-        <CellDetail product={{ ...product, image: gallery[0], images: gallery, price: merged.price }} />
-      ) : (
-      <main>
-        <section style={{ padding: "28px 0 0" }}>
-          <div className="container">
-            <div
-              className="crumbs"
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: 11,
-                letterSpacing: "0.14em",
-                color: "var(--ink-3)",
-                textTransform: "uppercase",
-                display: "flex",
-                gap: 10,
-              }}
-            >
-              <Link href="/">{t("nav.home")}</Link> <span>/</span>
-              <Link href="/products">{t("nav.products")}</Link> <span>/</span>
-              <Link href={`/products?cat=${product.categoryId}`}>{lc(product.category)}</Link>{" "}
-              <span>/</span>
-              <span>{lc(product.name)}</span>
-            </div>
-          </div>
-        </section>
+      {faqs.length > 0 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+          }}
+        />
+      )}
+      <main className="p2">
+        <div className="container">
+          <nav className="p2-crumbs mono" aria-label="Breadcrumb">
+            <Link href="/">{t("nav.home")}</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={family ? `/products?range=${family.slug}` : `/products?cat=${product.categoryId}`}>{family ? familyName : lc(product.category)}</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{h1}</span>
+          </nav>
 
-        <section>
-          <div className="container">
-            <PdpShell
-              h1={lc(product.name)}
-              lede={lc(product.tagline)}
-              model={
-                {
-                  id: product.id,
-                  name: lc(product.name),
-                  waName: product.name,
-                  sku: product.id.toUpperCase(),
-                  type: lc(product.category),
-                  price,
-                  compareAt: merged.compareAt,
-                  unitNote: price ? t("cfg.perunit") : undefined,
-                  media,
-                  status: product.status,
-                  tech: product.tech,
-                  badge: product.badge,
-                  glance,
-                  buyHref: ac ? `/checkout?model=${ac.code}` : undefined,
-                } satisfies PdpModel
-              }
-              familySlug={famSlug}
-              badges={
-                product.status === "upcoming"
-                  ? [t("pdp.preorderopen"), t("pp.since")]
-                  : [
-                      ...(productPrice(product) ? [t("pp.ready")] : []),
-                      t("pp.since"),
-                      ...(product.badge ? [lc(product.badge)] : []),
-                    ]
-              }
-              datasheet={product.datasheet}
-              trust={trust}
-              phone={phoneHref}
+          <ProductHero m={hero} phoneHref={phoneHref} phoneDisplay={SITE.phoneDisplay} />
+
+          <SpecsSection eyebrow={t("p2.eSpecs")} title={h1.length > 28 ? t("p2.eSpecs") : t("p2.specsT").replace("{n}", h1)} specs={specRows} download={download} />
+
+          <FeaturesSection eyebrow={t("p2.eFeat")} title={pg.featuresTitle ? lc(pg.featuresTitle) : t("p2.featT")} cards={featureCards} />
+
+          {pg.problems && pg.problems.length > 0 && (
+            <ProblemSection
+              eyebrow={t("p2.eProblem")}
+              title={lc(pg.problemsTitle || "")}
+              problems={pg.problems.map((p) => ({ when: p.when && lc(p.when), title: lc(p.title), text: lc(p.text) }))}
+              fixLabel={t("p2.fix")}
+              fix={pg.fix && lc(pg.fix)}
             />
+          )}
 
-            {family && siblings.length > 0 && (
-              <Link
-                href={`/products?range=${family.slug}`}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 16,
-                  padding: "16px 20px",
-                  margin: "0 auto 8px",
-                  maxWidth: 900,
-                  borderRadius: 12,
-                  background: "var(--ink)",
-                  color: "#fff",
-                  textDecoration: "none",
-                }}
-              >
-                <span style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                  <span
-                    className="mono"
-                    style={{
-                      fontSize: 10,
-                      letterSpacing: "0.14em",
-                      textTransform: "uppercase",
-                      color: "var(--steel-bright, oklch(68% 0.14 245))",
-                    }}
-                  >
-                    {familyName} · {t("pdp.allmodels")}
-                  </span>
-                  <span
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: 20,
-                      lineHeight: 1.1,
-                    }}
-                  >
-                    {t("pdp.seerange").replace("{n}", String(famMembers.length))}
-                  </span>
-                </span>
-                <span className="arrow" style={{ fontSize: 20 }}>
-                  →
-                </span>
-              </Link>
-            )}
+          {pg.extra && <ExtraSection title={lc(pg.extra.title)} cards={pg.extra.cards.map((c) => ({ title: lc(c.title), text: lc(c.text) }))} />}
 
-            <PdpDetails
-              description={lc(product.description)}
-              features={(product.features || []).map((f) => lc(f))}
-              specs={product.specs.map(([k, v]) => [lc(k), lc(v)] as [string, string])}
+          {firstVideo && (
+            <LiveSection
+              eyebrow={t("p2.eLive")}
+              title={pg.live ? lc(pg.live.title) : t("p2.liveT")}
+              text={pg.live ? lc(pg.live.text) : t("p2.liveD")}
+              stats={pg.live?.stats?.map(([v, l]) => [lc(v), lc(l)] as [string, string])}
+              video={firstVideo}
             />
+          )}
 
-            {/* Product brochure (e.g. the SVC-10KVA (INV) solar brochure): both pages + the PDF */}
-            {product.brochure && (
-              <section className="pp-brochure hyb-brochure" style={{ maxWidth: 900, margin: "0 auto 32px" }}>
-                <div>
-                  <h2 className="med-h2" style={{ fontSize: "clamp(26px,3vw,34px)" }}>The brochure</h2>
-                  <p className="med-body">
-                    Both pages: what it does, where it goes, and the full specifications. Share it with your installer.
-                  </p>
-                  <a href={`/${product.brochure.pdf}`} className="btn btn-ghost" download style={{ marginTop: 14 }}>
-                    Download the brochure (PDF)
-                  </a>
-                </div>
-                <div className="hyb-brochure-pages">
-                  {product.brochure.pages.map((src, i) => (
-                    <a key={src} href={`/${product.brochure!.pdf}`}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/${src}`} alt={`${product.name} brochure, page ${i + 1}`} loading="lazy" />
-                    </a>
-                  ))}
-                </div>
-              </section>
-            )}
+          {product.guide && (
+            <Link href={product.guide.href} className="p2-guide">
+              {lc(product.guide.label)} <span aria-hidden="true">→</span>
+            </Link>
+          )}
 
-            {product.guide && (
-              <Link
-                href={product.guide.href}
-                className="btn-link"
-                style={{ display: "block", maxWidth: 900, margin: "0 auto 28px", fontWeight: 600 }}
-              >
-                {product.guide.label} <span className="arrow">→</span>
-              </Link>
-            )}
+          <FaqSection title={t("p2.faqT")} faqs={faqs} />
 
-            <div
-              style={{
-                margin: "0 auto 40px",
-                maxWidth: 900,
-                padding: 24,
-                background: "var(--accent-soft)",
-                border: "1px solid var(--accent)",
-                borderRadius: 8,
-              }}
-            >
-              <div
-                className="mono"
-                style={{
-                  fontSize: 10,
-                  letterSpacing: "0.14em",
-                  textTransform: "uppercase",
-                  color: "var(--accent-deep)",
-                  marginBottom: 10,
-                }}
-              >
-                {t("pdp.note.k")}
-              </div>
-              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: "var(--ink)" }}>
-                {t("pdp.note.d")}
-              </p>
-            </div>
-          </div>
-        </section>
+          <AskBand
+            title={h1.length > 28 ? t("p2.askT2") : t("p2.askT").replace("{n}", h1)}
+            line={pg.askLine ? lc(pg.askLine) : t("p2.askD")}
+            waLabel={t("p2.waUs")}
+            waName={product.name}
+            callLabel={t("p2.call").replace("{p}", SITE.phoneDisplay)}
+            phoneHref={phoneHref}
+          />
 
-        {related.length > 0 && (
-          <section className="section">
-            <div className="container">
-              <div className="section-head">
-                <div className="num">{t("pdp.related.n")}</div>
-                <h2 dangerouslySetInnerHTML={{ __html: t("pdp.related.t") }} />
-                <Link href={`/products?cat=${product.categoryId}`} className="btn-link">
-                  {t("pdp.seeall")} <span className="arrow">→</span>
+          {related.length > 0 && (
+            <section className="p2-sec p2-related">
+              <div className="p2-head">
+                <h2 className="p2-h2">{t("p2.others")}</h2>
+                <Link href={family ? `/products?range=${family.slug}` : `/products?cat=${product.categoryId}`} className="p2-more">
+                  {t("p2.seeAll").replace("{n}", String(family ? famMembers.length : related.length + 1))} <span aria-hidden="true">→</span>
                 </Link>
               </div>
               <div className="pl-grid pl-pb">
@@ -386,11 +308,10 @@ export default async function ProductDetailPage({
                   <ProductCard key={p.id} p={p} tint={tintOf(p)} from="related" />
                 ))}
               </div>
-            </div>
-          </section>
-        )}
+            </section>
+          )}
+        </div>
       </main>
-      )}
     </>
   );
 }

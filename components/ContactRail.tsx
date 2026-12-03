@@ -23,6 +23,8 @@ export default function ContactRail() {
   const isLanding = /^\/(solar|ac)(\/|$)/.test(pathname);
   const waEvent = isLanding ? "lead" : "whatsapp_click";
   const from = isLanding ? pathname.split("/")[1] : "";
+  // Product pages carry their own phone bar (Call + WhatsApp for that product).
+  const isPdp = /^\/products\/[^/]+\/?$/.test(pathname);
 
   const tel = `tel:${SITE.phone.replace(/[^+\d]/g, "")}`;
   const wa = whatsappLink();
@@ -73,7 +75,7 @@ export default function ContactRail() {
   ];
 
   return (
-    <aside className="crail" aria-label="Contact Voltec">
+    <aside className={`crail${isPdp ? " is-pdp" : ""}`} aria-label="Contact Voltec">
       <ul className="crail-list">
         {items.map((it) => {
           const Icon = it.Icon;

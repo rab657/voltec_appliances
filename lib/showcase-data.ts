@@ -448,8 +448,8 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
         { icon: "pulse", title: "Commercial ESS", desc: "Large banks for shops, offices and industrial backup." },
       ],
     },
-    // "Built to last" advantages now live on the LF100LA product page (CellDetail),
-    // not the cells hub — see components/CellDetail.tsx BENEFITS.
+    // "Built to last" advantages now live on the LF100LA product page (page.featureCards),
+    // not the cells hub — see vt-eve-lf100 in lib/products.ts.
     faqs: [
       { q: "How many lithium cells do I need for a 48 V solar battery?", a: "Sixteen. A 48 V LFP battery is built from 16 cells in series (16S), each 3.2 V nominal. For 24 V use 8 cells, and for 12 V use 4 cells. Tell us your inverter voltage and backup hours and we will work out the cell count and capacity." },
       { q: "What cell size (Ah) should I choose?", a: "Match it to the energy you need. We stock the EVE LF100LA (3.2 V, 100 Ah): 16 cells in series make a 48 V bank of about 5 kWh, and two strings give about 10 kWh. Share your load in kW and the hours you need and we will size it." },

@@ -54,6 +54,10 @@ export interface Product {
   guide?: { href: string; label: string };
   /** Key feature bullets for the description section (Alladin-style PDP). */
   features?: string[];
+  /** Product page content (redesign, 2026-12-03): every field is optional and
+      falls back to defaults taken from the specs. Order on the page: hero →
+      full specs → key features → problem/fix → extra cards → live test → FAQ. */
+  page?: ProductPageContent;
   /** Packing / logistics info for the packing table. */
   packing?: {
     productSize: string;
@@ -118,4 +122,46 @@ export interface PostSeo {
   keywords: string[];
   takeaways: string[];
   faqs: Faq[];
+}
+
+/** Product page content (redesign, 2026-12-03; Raheel: "specs on the top for all models"). */
+export interface ProductPageContent {
+  /** Big heading — the model name as printed on the unit, e.g. "SVC-10KVA (INV)". Defaults to `name`. */
+  h1?: string;
+  /** Plain product line under the heading, e.g. "Servo Motor Stabilizer for Solar Inverter". */
+  subtitle?: string;
+  /** Small red line above the heading. */
+  eyebrow?: string;
+  /** One benefit sentence. Defaults to `tagline`. */
+  lede?: string;
+  /** Small badge on the main photo, e.g. "Works from 60V". */
+  photoBadge?: string;
+  /** Partner logo badge on the photo (EVE "Authorised distributor"). */
+  brandBadge?: { src: string; alt: string; label: string };
+  /** Spec tiles [value, label] — six read best. Defaults come from `specs`. */
+  tiles?: [string, string][];
+  /** Price options the buyer picks, e.g. input-voltage versions. */
+  versions?: { label: string; price?: number; note?: string }[];
+  /** Label above the versions, e.g. "Your lowest voltage". */
+  versionsLabel?: string;
+  /** Pill next to the price, e.g. "Special price for solar installers & dealers". */
+  priceNote?: string;
+  /** Title for the key features block. */
+  featuresTitle?: string;
+  /** Feature cards (title + one line). Falls back to `features`. */
+  featureCards?: { title: string; text: string }[];
+  /** Problem → fix block. */
+  problemsTitle?: string;
+  problems?: { when?: string; title: string; text: string }[];
+  fix?: string;
+  /** An extra card block, e.g. "How many cells?" or "Made for the weakest lines". */
+  extra?: { title: string; cards: { title: string; text: string }[] };
+  /** Live test block next to the first video. */
+  live?: { title: string; text: string; stats?: [string, string][] };
+  /** Label for the secondary hero button (jumps to the live test, or asks on WhatsApp). */
+  liveCta?: string;
+  /** Product questions (also FAQPage JSON-LD). Generic delivery/payment ones are added after. */
+  faqs?: { q: string; a: string }[];
+  /** Line under "Questions about the …?" */
+  askLine?: string;
 }
