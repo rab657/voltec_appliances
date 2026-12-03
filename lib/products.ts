@@ -421,9 +421,11 @@ export const PRODUCTS: Product[] = [
       "assets/svc/svc10-hero.webp",
       "assets/svc/svc10-feature.webp",
       "assets/svc/svc10-front.webp",
-      "assets/svc/svc10-inside.webp",
+      "assets/svc/svc10-inside-studio.webp",
+      "assets/svc/svc10-top-view.webp",
+      "assets/svc/svc10-system-inside.webp",
     ],
-    videos: ["assets/svc/svc10-demo.mp4"],
+    videos: ["assets/svc/svc10-walkaround.mp4", "assets/svc/svc10-demo.mp4"],
     specs: [
       ["Technology", "SVC — servo motor"],
       ["Capacity", "10kVA, single-phase"],
@@ -456,10 +458,13 @@ export const PRODUCTS: Product[] = [
     images: [
       "assets/solar/svc10-solar-studio.jpg",
       "assets/solar/svc10-solar-inverter.jpg",
+      "assets/svc/svc10-inside-studio.webp",
+      "assets/svc/svc10-top-view.webp",
+      "assets/svc/svc10-system-inside.webp",
       "assets/brochures/voltec-svc-10kva-solar-brochure-1.jpg",
       "assets/brochures/voltec-svc-10kva-solar-brochure-2.jpg",
     ],
-    videos: ["assets/svc/svc10-demo.mp4"],
+    videos: ["assets/svc/svc10-walkaround.mp4", "assets/svc/svc10-demo.mp4"],
     price: 90000,
     datasheet: "assets/brochures/voltec-svc-10kva-solar-inverter-stabilizer-brochure.pdf",
     brochure: {
@@ -606,8 +611,6 @@ export const PRODUCTS: Product[] = [
       "assets/svc-60v/svc60-hero.webp",
       "assets/svc-60v/svc60-cover.webp",
       "assets/svc-60v/svc60-unit.webp",
-      "assets/svc-60v/svc60-copper.webp",
-      "assets/svc-60v/svc60-servo.webp",
       "assets/svc-60v/svc60-260v.webp",
     ],
     videos: [
@@ -764,7 +767,7 @@ export const PRODUCTS: Product[] = [
     description:
       "Voltage swings burn motors and stop machines, and the repair costs far more than protection. This imported SJW 50kVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so your whole setup keeps running on stable power. It holds 220V per phase from 150V to 260V input, and cuts off on over- or under-voltage and on phase failure before damage reaches the load. Built for factories, workshops, cold storage, commercial buildings, clinics and plazas.",
     image: "assets/industrial/sjw50k-1.webp",
-    images: ["assets/industrial/sjw50k-1.webp", "assets/industrial/sjw50k-2.webp"],
+    images: ["assets/industrial/sjw50k-1.webp"],
     features: [
       "Per phase: 150V – 260V input → 220V ±2.5% output",
       "Three phase: 260V – 450V input → 385V ±3% output",
@@ -785,6 +788,43 @@ export const PRODUCTS: Product[] = [
       ["Protection", "Over/under voltage, phase failure, delay time"],
       ["Controls", "Digital volt & amp meter, bypass, reference voltage zero, on/off"],
       ["Warranty", "1 year on coils"],
+    ],
+  },
+  // Specs from Raheel's SJW 60KVA quotation (Dec 2026). Photo and video: a unit
+  // running a customer's laser-machine line (customer not named here without
+  // their OK). The price stays on WhatsApp, where the assistant quotes it.
+  {
+    id: "vt-ind-60k",
+    name: "Voltec 3-Phase SJW Industrial Stabilizer — 60kVA",
+    category: "3-Phase Industrial Stabilizers",
+    categoryId: "industrial",
+    tech: "SVC",
+    badge: "3-Phase",
+    tagline: "Buck & boost 3-phase servo stabilizer with a double transformer, for factory lines and laser machines.",
+    useFor: "A factory line, laser or CNC machines, or a plaza on a 3-phase line",
+    highlight: ["60kVA", "3-phase"],
+    description:
+      "Laser and CNC machines stop, or get damaged, when the voltage swings. This imported SJW 60kVA three-phase servo stabilizer uses buck & boost with a double transformer: it boosts low voltage and cuts high voltage, and holds the output at 380V ±3% from 220V to 470V input. It cuts off on over- or under-voltage and on phase failure, and waits a set delay before it reconnects the load. The video shows one running a laser-machine production line.",
+    image: "assets/industrial/sjw60k-1.webp",
+    images: ["assets/industrial/sjw60k-1.webp"],
+    videos: ["assets/industrial/sjw60k-laser.mp4"],
+    features: [
+      "Three phase: 220V – 470V input → 380V ±3% output (adjustable)",
+      "Buck & boost with a double transformer — fixes both low and high voltage",
+      "Over / under-voltage and phase-failure protection",
+      "Built-in delay time before the load reconnects",
+      "Digital volt and ampere meters",
+      "1 year warranty from delivery / installation",
+    ],
+    specs: [
+      ["Technology", "SVC — 3-phase servo (SJW), buck & boost"],
+      ["Capacity", "60kVA, 3-phase"],
+      ["Input range", "220V – 470V AC, 3-phase"],
+      ["Output (3-phase)", "380V ±3% (adjustable)"],
+      ["Frequency", "50–60 Hz"],
+      ["Protection", "Over/under voltage, phase failure, delay time"],
+      ["Controls", "Digital volt & ampere meter"],
+      ["Warranty", "1 year from delivery / installation"],
     ],
   },
   {

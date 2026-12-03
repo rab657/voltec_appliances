@@ -482,6 +482,17 @@ export default async function SolarInverterStabilizerPage() {
             </p>
           </div>
         </div>
+        {/* The current build, filmed from its good side (Riaz Sb, 2026-12-03). */}
+        <div className="container hyb-proof" style={{ marginTop: 48 }}>
+          <video src="/assets/svc/svc10-walkaround.mp4" poster="/assets/svc/svc10-walkaround-poster.webp" controls muted playsInline preload="none" />
+          <div>
+            <h2 className="med-h2">Inside the SVC-10KVA.</h2>
+            <p className="med-body">
+              Two transformers and a servo motor do the work. Our control board reads the voltage and moves the servo, and a
+              green light on the board comes on each time it corrects.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* ===== Installers and companies ===== */}

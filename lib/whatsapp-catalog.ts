@@ -13,8 +13,17 @@ const SITE_URL = "https://voltecappliances.com";
 // product gets a new photo.
 const WA_PHOTOS = new Set([
   "svc-stabilizer", "svc10-hero", "svc60-hero", "avr-a25", "avr-a50",
-  "r2_voltec", "r3_voltec", "r4_voltec", "sjw50k-1", "industrial-sjw", "svc15-solar",
+  "r2_voltec", "r3_voltec", "r4_voltec", "sjw50k-1", "sjw60k-1", "industrial-sjw", "svc15-solar",
 ]);
+
+// Products whose photo is followed by a video of the unit working (MP4, H.264 +
+// AAC, ≤16 MB, served from public/). SJW 60KVA: running a customer's laser-machine line.
+// SVC-10KVA: the walk-around inside the cabinet (Raheel, 2026-12-03), after the brochure.
+const WA_VIDEO: Record<string, string> = {
+  "vt-ind-60k": "assets/industrial/sjw60k-laser.mp4",
+  "vt-svc-10k": "assets/svc/svc10-walkaround.mp4",
+  "vt-svc-10k-inv": "assets/svc/svc10-walkaround.mp4",
+};
 
 // Products that send their brochure instead of the website photo, page 1 first.
 // SVC-10KVA and SVC-10KVA (INV): the 2-page solar brochure (creatives/brochures/solar-10kva/out, Raheel 2026-12-03).
@@ -42,6 +51,7 @@ export const CATALOG: CatalogItem[] = PRODUCTS.filter(
     facts: [p.tagline, spec("Capacity"), spec("Input range") && `Input: ${spec("Input range")}`].filter(Boolean).join(" · "),
     image: WA_BROCHURE[p.id] ? `${SITE_URL}/assets/wa/${WA_BROCHURE[p.id][0]}.jpg` : waPhoto(p.image),
     moreImages: WA_BROCHURE[p.id]?.slice(1).map((b) => `${SITE_URL}/assets/wa/${b}.jpg`),
+    video: WA_VIDEO[p.id] ? `${SITE_URL}/${WA_VIDEO[p.id]}` : undefined,
     lowVoltage: /60v/i.test(p.id),
   };
 });

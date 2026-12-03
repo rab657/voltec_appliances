@@ -22,6 +22,7 @@ import {
   DEFAULT_MODEL,
   EMPTY_SETTINGS,
   NO_LEAD,
+  applyReferral,
   formatPriceList,
   outgoingReply,
   quickReply,
@@ -86,6 +87,9 @@ async function graphSend(payload: Record<string, unknown>): Promise<string | nul
 const sendText = (to: string, body: string) => graphSend({ to, type: "text", text: { body } });
 const sendImage = (to: string, link: string, caption: string) =>
   graphSend({ to, type: "image", image: caption ? { link, caption: caption.slice(0, 1024) } : { link } });
+// WhatsApp takes MP4 with H.264 video and AAC audio, up to 16 MB.
+const sendVideo = (to: string, link: string, caption: string) =>
+  graphSend({ to, type: "video", video: caption ? { link, caption: caption.slice(0, 1024) } : { link } });
 
 // ── Voice notes → text (Amazon Transcribe; see whatsapp-assistant-aws.ts) ──
 
@@ -297,6 +301,7 @@ async function assistantDeps(): Promise<Parameters<typeof handleMessage>[0] | st
     split: ai.split,
     send: sendText,
     sendImage,
+    sendVideo,
     transcribe: aws ? (m: InboundMessage) => transcribeWithAws(aws, m) : null,
     sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
     now: () => Date.now(),
@@ -431,7 +436,11 @@ export async function previewReply(input: {
   }
   const decide = makeDecider(cfg, ai, awsClients(process.env));
   if (typeof decide === "string") throw new Error(decide);
-  const { decision } = await decide({ history, adHeadline: input.adHeadline ?? null, instructions: input.instructions ?? null });
+  const decision = applyReferral(
+    (await decide({ history, adHeadline: input.adHeadline ?? null, instructions: input.instructions ?? null })).decision,
+    ai.replies,
+    FACTS,
+  );
   const reply = outgoingReply(decision);
   return {
     source: "ai",

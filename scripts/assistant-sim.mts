@@ -28,8 +28,10 @@ import {
   splitReply,
   whatsappText,
   DEFAULT_STYLE,
+  DecisionSchema,
   EMPTY_SETTINGS,
   NO_LEAD,
+  applyReferral,
   type AssistantRepo,
   type CatalogItem,
   type ChatRow,
@@ -52,6 +54,7 @@ const CATALOG: CatalogItem[] = [
   { key: "vt-svc-10k", name: "SVC Servo Stabilizer — 10kVA", kva: 10, kind: "servo", phase: "single", facts: "Keeps two ACs and the rest of the house steady. · 10kVA, single-phase · Input: 100V – 280V AC", image: "https://voltecappliances.com/assets/wa/svc10-hero.jpg" },
   { key: "vt-svc-30k-60v", name: "SVC Servo Stabilizer — 30kVA Ultra Low Voltage (60V)", kva: 30, kind: "servo", phase: "single", facts: "Works from 60V input. · 30kVA, single-phase", image: "https://voltecappliances.com/assets/wa/svc60-hero.jpg", lowVoltage: true },
   { key: "vt-ind-50k", name: "Voltec 3-Phase SJW Industrial Stabilizer — 50kVA", kva: 50, kind: "industrial", phase: "three", facts: "For factories and machines. · 50kVA, 3-phase", image: "https://voltecappliances.com/assets/wa/sjw50k-1.jpg" },
+  { key: "vt-ind-60k", name: "Voltec 3-Phase SJW Industrial Stabilizer — 60kVA", kva: 60, kind: "industrial", phase: "three", facts: "For factory lines and laser machines. · 60kVA, 3-phase", image: "https://voltecappliances.com/assets/wa/sjw60k-1.jpg", video: "https://voltecappliances.com/assets/industrial/sjw60k-laser.mp4" },
 ];
 
 // ── Fake database ───────────────────────────────────────────────────────────
@@ -215,6 +218,53 @@ test("service / other / unclear hand-overs go to Raheel with no message, even if
     assert.equal(row.sent, false);
   }
   assert.equal(outgoingReply(decision("handoff", "Main check kar ke batata hoon.", "ready_to_buy")), "Main check kar ke batata hoon.");
+});
+
+test("refer_riaz: an unlisted size gets Raheel's Riaz Sb message, no photo, and the chat comes to Raheel", async () => {
+  const riaz = "Jee mil jayay ga. Is product ka rate, information aap ko Riaz Sb dain gay. Unhain aap 0300 0000000 par WhatsApp kr lain.";
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "200 kVA ka SJW model hai.", "refer_riaz", "vt-ind-50k"));
+  h.deps.replies = { refer_riaz: riaz };
+  const out = await handleMessage(h.deps, h.inbound(ALI, "Apne use k liye chahiye. 200 KVA"));
+  assert.equal(out.reason, "refer_riaz");
+  assert.deepEqual(h.sent, [{ to: ALI, text: riaz }]); // text only: the model's photo and wording are dropped
+  assert.deepEqual(h.chat.handovers, ["refer_riaz"]);
+  assert.equal(h.chat.handler, "human");
+  const raw = h.rows.find((r) => r.type === "assistant:handoff")!.raw as { decision: Decision; photo: string | null };
+  assert.equal(raw.decision.reply, riaz);
+  assert.equal(raw.decision.image, "none");
+  assert.equal(raw.photo, null);
+});
+
+test("refer_riaz with no saved wording: a holding line, never the model's own text", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "Riaz Sb ka number 0300 1234567 hai.", "refer_riaz"));
+  await handleMessage(h.deps, h.inbound(ALI, "100 kva 3 phase chahiye"));
+  assert.deepEqual(h.sent, [{ to: ALI, text: "Main check kar ke aap ko yahin batata hoon." }]);
+});
+
+test("refer_shop: fridge buyers get the shop number ({landline} filled), no photo", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "", "refer_shop", "vt-svc-10k"));
+  await handleMessage(h.deps, h.inbound(ALI, "fridge ke liye stabilizer chahiye"));
+  assert.equal(h.sent.length, 1);
+  assert.equal(h.sent[0].image, undefined);
+  assert.match(h.sent[0].text, /\+92 42 3636 8601/);
+  const mine = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "", "refer_shop"));
+  mine.deps.replies = { refer_shop: "Shop par call kar lain: {landline}" };
+  await handleMessage(mine.deps, mine.inbound(ALI, "fridge ke liye"));
+  assert.deepEqual(mine.sent, [{ to: ALI, text: "Shop par call kar lain: +92 42 3636 8601" }]);
+  // Other decisions are untouched by the referral step.
+  const plain = decision("reply", "Ji, bataiye.", "none", "vt-svc-10k");
+  assert.equal(applyReferral(plain, { refer_shop: "x" }, FACTS), plain);
+});
+
+test("the AI is told about refer_riaz / refer_shop, and its answer format accepts them", () => {
+  const sys = systemPrompt(FACTS, "- SVC 10 kVA: Rs 12,345 (TEST)", CATALOG);
+  assert.match(sys, /not in the PRICE LIST[\s\S]*"refer_riaz"/);
+  assert.match(sys, /fridge or freezer[\s\S]*"refer_shop"/);
+  assert.match(sys, /never with a refer_riaz or refer_shop hand-off/);
+  for (const r of ["refer_riaz", "refer_shop"]) {
+    const d = DecisionSchema.safeParse(normaliseDecision({ action: "handoff", reply: "", handoff_reason: r, summary: "x" }));
+    assert.ok(d.success, r);
+  }
 });
 
 test("Raheel typing from the phone silences the assistant", async () => {
@@ -527,6 +577,26 @@ test("two-page brochure: page 2 follows page 1 (which carries the text); a faile
   assert.equal(g.sent.length, 1);
   assert.equal(g.sent[0].text, "Yeh 10 kVA hai.");
   assert.equal(g.sent[0].image, undefined);
+});
+
+test("a product with a video: photo with the text, then the video; none if the photo failed", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "SJW 60KVA ki price Rs 425,000 hai.", "none", "vt-ind-60k"));
+  const videos: string[] = [];
+  h.deps.sendVideo = async (_to, url) => { videos.push(url); return `wamid.v${videos.length}`; };
+  await handleMessage(h.deps, h.inbound(ALI, "60 kva 3 phase rate?"));
+  assert.deepEqual(h.sent, [{ to: ALI, text: "SJW 60KVA ki price Rs 425,000 hai.", image: "https://voltecappliances.com/assets/wa/sjw60k-1.jpg" }]);
+  assert.deepEqual(videos, ["https://voltecappliances.com/assets/industrial/sjw60k-laser.mp4"]);
+  const raw = h.rows.find((r) => r.type === "assistant:reply")!.raw as { video: string | null; wamids?: string[] };
+  assert.equal(raw.video, "https://voltecappliances.com/assets/industrial/sjw60k-laser.mp4");
+  assert.equal(raw.wamids?.length, 2);
+  // Photo send fails → the text goes alone, and no video follows it.
+  const f = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Rs 425,000.", "none", "vt-ind-60k"));
+  const fv: string[] = [];
+  f.deps.sendImage = async () => null;
+  f.deps.sendVideo = async (_to, url) => { fv.push(url); return "wamid.v"; };
+  await handleMessage(f.deps, f.inbound(ALI, "60 kva rate?"));
+  assert.deepEqual(f.sent, [{ to: ALI, text: "Rs 425,000." }]);
+  assert.deepEqual(fv, []);
 });
 
 test("separate messages off: one message, even with a blank line in it", async () => {

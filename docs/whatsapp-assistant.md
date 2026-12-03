@@ -24,6 +24,7 @@ Answers stabilizer enquiries on the 0321 line inside WhatsApp's 24-hour reply wi
 |---|---|
 | **Reply** | Stabilizer questions: models, sizes, single or 3-phase, payment rules. It quotes a price **only if that model is in the private price list**. It may attach one product photo. |
 | **Hand over** | Ready to buy, bargaining, dealer or quantity rates, a price not in the list, sizing advice, lithium cells, repairs or complaints, photos or videos from the customer, or anything unclear. It sends one holding line ("Raheel will reply here soon"), then stays out of that chat for 48 hours. |
+| **Refer** | A stabilizer that isn't in the price list (20, 70, 100, 200 kVA, a 3-phase size that isn't listed, a custom build) → the "Send to Riaz Sb" message. A fridge, freezer or other small-appliance stabilizer → the "Send to the shop" message. Both are fixed texts from the Ops "Fixed replies" section, sent with no photo, and the chat comes to Raheel. Riaz Sb's number lives only in those settings, not in this repo. |
 | **Stay quiet** | "Thanks", "ok", emojis, nothing pending |
 
 **What it knows:**

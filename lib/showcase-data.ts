@@ -227,7 +227,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
         { n: "02", title: "±1% output accuracy", desc: "Holds voltage tight across the full input range.", img: "assets/svc/vp-accuracy.jpg" },
         { n: "03", title: "Wide 140–280 V input", desc: "Keeps working when evening voltage drops far.", img: "assets/svc/vp-wideinput.jpg" },
         { n: "04", title: "Voltage + load display", desc: "Dual LED / LCD screen shows live status.", img: "assets/svc/vp-display.jpg" },
-        { n: "05", title: "Excellent raw materials", desc: "High-quality copper coil and big contacts for the full load.", img: "assets/svc/vp-copper.jpg" },
+        { n: "05", title: "Excellent raw materials", desc: "High-quality copper coil and big contacts for the full load.", img: "assets/svc/vp-inside.jpg" },
         { n: "06", title: "Service you can reach", desc: "Backed by our own service network — the strongest in the market.", img: "assets/svc/vp-service.jpg" },
       ],
       protections: ["over-volt", "under-volt", "over-temp", "short"],

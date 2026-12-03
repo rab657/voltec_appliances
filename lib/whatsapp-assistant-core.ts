@@ -107,6 +107,7 @@ export interface CatalogItem {
   facts: string; // one line: tagline + capacity + input range
   image: string | null; // absolute https URL of a JPEG WhatsApp can send
   moreImages?: string[]; // further pages sent right after the first photo (the 10 kVA brochure's back page)
+  video?: string; // an MP4 (H.264 + AAC, ≤16 MB) sent after the photo: the unit working on site
   lowVoltage?: boolean; // the 30 kVA 60V model
 }
 
@@ -122,7 +123,7 @@ export interface PriceRow {
   quote: boolean; // may the AI quote this row
 }
 
-export type ReplyKey = "ad_first_message" | "location" | "hours" | "warranty" | "payment" | "greeting";
+export type ReplyKey = "ad_first_message" | "location" | "hours" | "warranty" | "payment" | "greeting" | "refer_riaz" | "refer_shop";
 
 export interface AiSettings {
   prices: PriceRow[];
@@ -133,7 +134,7 @@ export interface AiSettings {
   bargain: number;
   instructions: string; // standing instructions for every chat
   knowledge: Array<{ q: string; a: string }>;
-  replies: Partial<Record<ReplyKey, string>>; // fixed-reply texts; {address} {maps} {hours} {product} {facts}
+  replies: Partial<Record<ReplyKey, string>>; // fixed-reply texts; {address} {maps} {hours} {landline} {product} {facts}
   style: string; // how it writes (language, tone, length); empty = DEFAULT_STYLE
   split: boolean; // send a reply as separate short messages, cut at blank lines
   /** Raheel's saved quick replies the AI may use (the ⚡ list in the Ops inbox). */
@@ -158,7 +159,7 @@ const SPLIT_RULE =
 
 const ALWAYS_RULES = `ALWAYS, WHATEVER THE STYLE ABOVE SAYS
 - Be honest. If they sincerely ask whether this is a bot or a real person, never deny it: say some replies are written by an automatic assistant and that you read every chat yourself, e.g. "Ji, kuch jawab automatic assistant likhta hai, lekin main har chat khud parhta hoon."
-- Never mention other stabilizer brands. Never share personal phone numbers other than the showroom landline.
+- Never mention other stabilizer brands. Never write a phone number yourself other than the showroom landline (a referral message adds its own number).
 - Lines marked [voice note] are automatic transcripts of voice messages. The transcriber writes Urdu speech in Hindi (Devanagari) script and makes mistakes. If the meaning is unclear, ask them politely to type it, or hand off.`;
 
 function styleBlock(style: string | undefined, split: boolean | undefined): string {
@@ -248,22 +249,26 @@ PAYMENT AND DELIVERY
 STOCK
 - Every stabilizer is in stock; a size that isn't on the shelf can be made. Never say stock needs checking or confirming.
 
-PRICES
-- Quote a price ONLY if that exact model is in the PRICE LIST below, and only as the PRICE LIST allows (exactly as written, or a bargaining step its BARGAINING rules allow). Never estimate or invent a price, never go below what it allows, and never quote a price from memory or from the chat.
-- If the model they need is not in the price list, or the list is empty, hand off with reason "price_missing" after you know at least the size they need.
+PRICES AND WHAT WE SELL RIGHT NOW
+- The models in the PRICE LIST below are the ones you sell. Quote a price ONLY if that exact model is in the PRICE LIST, and only as the PRICE LIST allows (exactly as written, or a bargaining step its BARGAINING rules allow). Never estimate or invent a price, never go below what it allows, and never quote a price from memory or from the chat.
+- Any other stabilizer (a size or type that is not in the PRICE LIST, e.g. 20, 70, 100 or 200 kVA, a 3-phase size that isn't listed, a custom build): hand off with reason "refer_riaz" as soon as you know that is what they want. Riaz Sb gives the rate and details for those. Don't ask more questions first, don't describe or recommend that model, and send no photo.
+- If the PRICE LIST is empty, hand off with reason "price_missing" after you know at least the size they need.
 - Dealer, reseller or wholesale rates: quote only a rate the PRICE LIST shows for that buyer and quantity. Anything else (no such rate listed, credit terms, a bigger order) goes to Raheel: reason "dealer_or_quote".
 
+FRIDGES AND OTHER SMALL APPLIANCES
+- A stabilizer for a fridge or freezer, or for one other small home appliance (a TV, a washing machine): hand off with reason "refer_shop". Our shop handles those. No questions first.
+
 HOW TO HELP
-- To size a stabilizer you need: what it will run (number of ACs and tons, inverter kW, fridge, machine names), single or 3-phase, and the lowest voltage they see (for example 100V, 120V or 140V). Ask for what is missing, at most two questions per message.
-- When the need is clear and a listed model fits, recommend that model yourself (with its photo, and its price if it is in the price list). Hand off with reason "sizing" only when no listed model clearly fits: a very large or unusual load, or a custom build.
+- To size a stabilizer you need: what it will run (number of ACs and tons, inverter kW, machine names), single or 3-phase, and the lowest voltage they see (for example 100V, 120V or 140V). Ask for what is missing, at most two questions per message.
+- When the need is clear and a listed model fits, recommend that model yourself (with its photo and its price). When they clearly need something the PRICE LIST doesn't have (bigger, 3-phase, a custom build), use "refer_riaz". Hand off with reason "sizing" only when you can't tell what they need.
 - Ask their city once, early, if you don't know it.
 
 PHOTOS
-- "image" is a product key from the PRODUCTS list when you introduce or recommend one specific model and its photo would help; otherwise "none". Never send a photo already sent in this chat.
+- "image" is a product key from the PRODUCTS list when you introduce or recommend one specific model that is in the PRICE LIST and its photo would help; otherwise "none". It must be the size and type they asked about, never a different size. Never send a photo already sent in this chat, and never with a refer_riaz or refer_shop hand-off.
 
 WHEN TO HAND OFF (action "handoff")
-ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · cells (lithium cells or batteries: a separate business; Raheel answers) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
-For service, unclear and other, "reply" is "": say nothing at all, Raheel answers himself. For the other hand-offs, "reply" is a short first-person holding message (one line), e.g. "Main check kar ke aap ko yahin batata hoon." Don't repeat a holding message you already sent in this chat; use an empty reply then.
+ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · refer_riaz (a stabilizer that is not in the PRICE LIST) · refer_shop (a fridge, freezer or other single small appliance) · cells (lithium cells or batteries: a separate business; Raheel answers) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
+For service, unclear and other, "reply" is "": say nothing at all, Raheel answers himself. For refer_riaz and refer_shop, "reply" is "": the right message, with the number to call, is added automatically. For the other hand-offs, "reply" is a short first-person holding message (one line), e.g. "Main check kar ke aap ko yahin batata hoon." Don't repeat a holding message you already sent in this chat; use an empty reply then.
 
 WHEN TO STAY QUIET (action "ignore", reply "")
 Thanks, "ok", emojis or greetings that need no answer, when nothing is pending. Also ignore messages that are clearly not for Voltec.
@@ -335,6 +340,8 @@ export const HANDOFF_REASONS = [
   "dealer_or_quote",
   "price_missing",
   "sizing",
+  "refer_riaz",
+  "refer_shop",
   "cells",
   "service",
   "media",
@@ -346,6 +353,39 @@ export const HANDOFF_REASONS = [
  *  "such scenarios: escalate without replying"): faults, complaints, resale of
  *  a unit they own, anything off-sale or upset. He answers those himself. */
 export const SILENT_HANDOFFS: ReadonlySet<(typeof HANDOFF_REASONS)[number]> = new Set(["service", "other", "unclear"]);
+
+/** Hand-overs that send the customer elsewhere with a fixed message (Raheel,
+ *  2026-12-03): refer_riaz = a stabilizer that isn't in the price list (Riaz Sb
+ *  gives its rate); refer_shop = a fridge or other small-appliance stabilizer
+ *  (call the shop). The wording, with the number, is the Ops fixed reply of the
+ *  same name, so Riaz Sb's mobile number stays in the database, not in this
+ *  public repo. Never with a photo. */
+export const REFERRALS = ["refer_riaz", "refer_shop"] as const;
+type Referral = (typeof REFERRALS)[number];
+const isReferral = (r: string): r is Referral => (REFERRALS as readonly string[]).includes(r);
+
+/** Built-in referral wording. refer_riaz has none here (his number lives in the
+ *  Ops settings), so with nothing saved it sends a holding line and the chat
+ *  comes to Raheel, as price_missing did. */
+export const REFERRAL_DEFAULTS: Record<Referral, string> = {
+  refer_riaz: "Main check kar ke aap ko yahin batata hoon.",
+  refer_shop: "Ji, mil jayega. Is stabilizer ka rate aur information hamari shop se mil jayegi. Shop par call kar lein: {landline}",
+};
+
+/** Fill {address} {maps} {hours} {landline} (and any extra vars) in a fixed reply. */
+export function fillReply(text: string, facts: ShopFacts, vars: Record<string, string> = {}): string {
+  const all: Record<string, string> = { address: facts.address, maps: facts.mapsUrl, hours: facts.hours, landline: facts.landline, ...vars };
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => all[k] ?? m);
+}
+
+/** A referral hand-over carries the fixed referral message (Raheel's wording
+ *  from Ops, else the built-in) and no photo, whatever the model wrote. Other
+ *  decisions pass through unchanged. */
+export function applyReferral(d: Decision, replies: Partial<Record<ReplyKey, string>> | undefined, facts: ShopFacts): Decision {
+  if (d.action !== "handoff" || !isReferral(d.handoff_reason)) return d;
+  const text = replies?.[d.handoff_reason]?.trim() || REFERRAL_DEFAULTS[d.handoff_reason];
+  return { ...d, reply: fillReply(text, facts), image: "none" };
+}
 
 /** What actually goes to the customer for a decision: nothing for "ignore" or a
  *  silent hand-over, whatever the model wrote. */
@@ -464,9 +504,7 @@ export function quickReply(
   // Raheel's own wording from the Ops page wins over the built-in text.
   const say = (key: ReplyKey, builtIn: string, vars: Record<string, string> = {}) => {
     const custom = ctx.replies?.[key]?.trim();
-    if (!custom) return builtIn;
-    const all: Record<string, string> = { address: ctx.facts.address, maps: ctx.facts.mapsUrl, hours: ctx.facts.hours, ...vars };
-    return custom.replace(/\{(\w+)\}/g, (m, k: string) => all[k] ?? m);
+    return custom ? fillReply(custom, ctx.facts, vars) : builtIn;
   };
   const t = text.trim();
   const sentBefore = (reply: string) => ctx.history.some((r) => r.direction === "out" && r.sent && r.body === reply);
@@ -656,6 +694,8 @@ export interface Deps {
   split?: boolean;
   send: (to: string, text: string) => Promise<string | null>;
   sendImage: (to: string, imageUrl: string, caption: string) => Promise<string | null>;
+  /** Send a product video after its photo; absent = photos only. */
+  sendVideo?: (to: string, videoUrl: string, caption: string) => Promise<string | null>;
   /** Speech-to-text for voice notes (Amazon Transcribe, hi-IN); null when not set up. */
   transcribe: ((m: InboundMessage) => Promise<string | null>) | null;
   sleep: (ms: number) => Promise<void>;
@@ -780,7 +820,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       } else {
         source = "ai";
         const out = await d.decide({ history, adHeadline: m.referral?.headline ?? null, customerName, instructions: r.instructions });
-        decision = out.decision;
+        decision = applyReferral(out.decision, d.replies, d.facts);
         usage = out.usage;
       }
     } catch (e) {
@@ -812,6 +852,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   // rest, so the customer never gets them out of order.
   const parts = splitReply(reply, Boolean(d.split));
   const wamids: string[] = [];
+  let videoSent: string | null = null;
   if (live && reply) {
     for (let i = 0; i < parts.length; i++) {
       if (i > 0) await d.sleep(1_200);
@@ -822,12 +863,21 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       if (!id) break;
       wamids.push(id);
       // A two-page brochure: page 2 follows page 1 straight away, with no caption.
+      // Then the product's video, if it has one (the unit working on site).
       if (photoSent) {
         for (const url of photo?.moreImages ?? []) {
           await d.sleep(800);
           const more = await d.sendImage(waId, url, "");
           if (!more) break;
           wamids.push(more);
+        }
+        if (photo?.video && d.sendVideo) {
+          await d.sleep(800);
+          const vid = await d.sendVideo(waId, photo.video, "");
+          if (vid) {
+            wamids.push(vid);
+            videoSent = photo.video;
+          }
         }
       }
     }
@@ -848,6 +898,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       source,
       template: template ?? null,
       photo: photo?.image ?? null,
+      video: videoSent,
       voice,
       voice_text: voice ? text : null,
       wamid,
