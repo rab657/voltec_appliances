@@ -54,6 +54,12 @@ const FEED_COPY: Record<string, string> = {
   "vt-eve-lf100": "Genuine EVE LF100LA Grade-A lithium iron phosphate (LiFePO4) prismatic cell, 3.2V 100Ah, 5,000+ cycles, QR-traceable, direct from EVE Energy, with the batch test report. For battery pack assemblers, dealers and factories building lithium batteries. Excellent customer service: tested in front of you before you pay, and WhatsApp support 24/7. Voltec, Lahore: trusted by government and defence institutions and Pakistani industry since 1995.",
 };
 
+// The ChatGPT Business Hub profile's website is https://www.voltecappliances.com, and the hub
+// rejects rows whose url is on another host ("The domain in url was not verified for this
+// profile"), so product links use www. It 308-redirects to the bare domain, which serves the
+// page. Images stay on the bare domain (a direct 200, as OpenAI asks).
+const PROFILE_SITE = "https://www.voltecappliances.com";
+
 const money = (n: number) => `${n.toFixed(2)} PKR`;
 const rs = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
 const plain = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -71,10 +77,10 @@ function row(p: Product) {
     item_id: p.id,
     title: title.slice(0, 150),
     description: plain(`${FEED_COPY[p.id] ?? p.description ?? p.tagline ?? ""}${versionLine}${isCell ? " Sold by the carton of 8 cells." : ""} Order on WhatsApp +92 321 1644447 or at our Abid Market showroom, Lahore.`).slice(0, 5000),
-    url: absUrl(`/products/${p.id}`),
+    url: `${PROFILE_SITE}/products/${p.id}`,
     brand: isCell ? "EVE" : "Voltec",
     seller_name: "Voltec Appliances",
-    seller_url: absUrl("/"),
+    seller_url: `${PROFILE_SITE}/`,
     image_url: absUrl(`/assets/feed/${p.id}.jpg`),
     availability: "in_stock",
     // A real price cut shows as sale_price under the former price (OpenAI: sale_price < price).
