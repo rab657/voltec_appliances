@@ -315,7 +315,13 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
     inputRange = "60–250V in, 220V ±3% out";
   } else if (recommended?.id.startsWith("vt-avr-a100")) {
     inputRange = recommended.id.endsWith("r2") ? "150–270V in" : recommended.id.endsWith("r3") ? "120–270V in" : "100–270V in";
-  } else if (recommended?.id.endsWith("-inv") || (!recommended && basis === "solar_inverter")) {
+  } else if (
+    // The 10 and 15 kVA cabinets (home and INV) come as 140–300V or 100–300V.
+    recommended?.id.endsWith("-inv") ||
+    recommended?.id === "vt-svc-10k" ||
+    recommended?.id === "vt-svc-15k" ||
+    (!recommended && basis === "solar_inverter")
+  ) {
     inputRange = v === 0 || v >= 140 ? "140–300V in, 220V ±3% out" : "100–300V version, 220V ±3% out";
     if (v > 0 && v < 140) notes.push("Your voltage drops below 140V, so order the 100V version. Say your lowest reading when you order.");
   } else if (recommended?.id === "vt-avr-a25") {
@@ -327,7 +333,7 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
     inputRange = "Low-voltage version, from 100V in, 220V ±3% out";
     notes.push("Your voltage drops below 150V, so order the low-voltage version. Say your lowest reading when you order.");
     if (recommended && recommended.kva < 10 && requiredVA <= 10000) {
-      const ten = pick("vt-svc-10k", "Its input range is chosen when you order, from 100V up to 280V.");
+      const ten = pick("vt-svc-10k", "Comes as 140–300V or, for very low voltage, 100–300V. Say your lowest reading when you order.");
       if (ten && !alternatives.some((a) => a.id === ten.id)) alternatives.push(ten);
     }
   }
