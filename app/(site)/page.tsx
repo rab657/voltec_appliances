@@ -85,11 +85,11 @@ export default async function HomePage() {
           <div className="hm-logos">
             <span>{t("hm.trustedby")}</span>
             {/* eslint-disable @next/next/no-img-element */}
-            <img src="/assets/client-kns.png" alt="K&N's" />
-            <img src="/assets/client-chughtai.png" alt="Chughtai Labs" />
-            <img src="/assets/client-fauji.png" alt="Fauji Fertilizer" />
-            <img src="/assets/client-4.png" alt="Client" />
-            <img src="/assets/client-5.png" alt="Client" />
+            <img src="/assets/client-kns-88.webp" alt="K&N's" width={154} height={88} loading="lazy" decoding="async" />
+            <img src="/assets/client-chughtai.png" alt="Chughtai Labs" width={500} height={165} loading="lazy" decoding="async" />
+            <img src="/assets/client-fauji-88.webp" alt="Fauji Fertilizer" width={254} height={88} loading="lazy" decoding="async" />
+            <img src="/assets/client-4-88.webp" alt="Client" width={194} height={88} loading="lazy" decoding="async" />
+            <img src="/assets/client-5.png" alt="Client" width={166} height={64} loading="lazy" decoding="async" />
             {/* eslint-enable @next/next/no-img-element */}
           </div>
         </div>
@@ -105,7 +105,7 @@ export default async function HomePage() {
           <div className="partner-inner">
             <div className="partner-mark">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/partners/eve-logo.png" alt="EVE Energy" className="partner-logo" />
+              <img src="/assets/partners/eve-logo-88.webp" alt="EVE Energy" className="partner-logo" width={180} height={88} loading="lazy" decoding="async" />
             </div>
             <div className="partner-copy">
               <div className="eyebrow">{t("partner.eyebrow")}</div>

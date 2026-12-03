@@ -5,8 +5,19 @@
 .hs-hero { --hm-x: max(var(--hm-g), calc((100% - var(--maxw)) / 2 + var(--gutter))); position: relative; background: var(--hm-night); color: #fff; height: min(100svh, 900px); min-height: 640px; overflow: hidden; isolation: isolate; touch-action: pan-y; font-family: var(--font-ui); }
 .hs { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s linear .9s; }
 .hs.on { opacity: 1; visibility: visible; transition: opacity .9s ease; }
-.hs-scene { position: absolute; inset: 0; overflow: hidden; }
-.hs-stage { position: absolute; inset: 0; }
+.hs-scene { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+/* Stage = the photo's own box: covers the scene (× zoom on desktop) and keeps the
+   focal point in view, clamped to the edges. Same maths the old JS did, in CSS, so
+   the photo and its energy line are placed on the first paint. */
+.hs-stage {
+  --zz: var(--z, 1); --ffx: var(--fx, .5); --ffy: var(--fy, .5);
+  --sw: calc(max(100cqw, 100cqh * var(--ar)) * var(--zz));
+  --sh: calc(var(--sw) / var(--ar));
+  position: absolute; right: auto; bottom: auto; width: var(--sw); height: var(--sh);
+  left: calc(-1 * clamp(0px, var(--ffx) * var(--sw) - 50cqw, var(--sw) - 100cqw));
+  top: calc(-1 * clamp(0px, var(--ffy) * var(--sh) - 50cqh, var(--sh) - 100cqh));
+}
+@media (max-width: 860px) { .hs-stage { --zz: 1; --ffx: var(--mfx, .5); --ffy: var(--mfy, .5); } }
 .hs-img { object-fit: cover; }
 .hs-lines { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hs-stage.is-pending .hs-lines { opacity: 0; }
@@ -15,7 +26,7 @@
 .hs-flow.is-core { stroke-width: 2; stroke-opacity: .95; }
 .hs-flow.is-run { stroke: #fffbe8; stroke-width: 4; stroke-dasharray: 2 22; }
 .hs.on .hs-flow.is-run { animation: hs-run 1.2s linear infinite; }
-.hs-node { fill: var(--hm-gold); }
+.hs-node { fill: none; stroke: var(--hm-gold); stroke-width: 10; stroke-linecap: round; }
 @keyframes hs-run { to { stroke-dashoffset: -24; } }
 
 .hs-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(18,12,10,.8) 0%, rgba(18,12,10,.42) 36%, rgba(18,12,10,0) 58%), linear-gradient(0deg, rgba(18,12,10,.88) 0%, rgba(18,12,10,.25) 34%, rgba(18,12,10,0) 50%), linear-gradient(180deg, rgba(18,12,10,.55) 0%, rgba(18,12,10,0) 16%); }

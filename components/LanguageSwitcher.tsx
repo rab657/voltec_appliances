@@ -1,5 +1,5 @@
 "use client";
-import { LOCALES, LOCALE_COOKIE, localeMeta } from "@/lib/i18n";
+import { LOCALES, LOCALE_COOKIE, localeMeta } from "@/lib/i18n-core";
 import { useI18n } from "./I18nProvider";
 
 // Flag dropdown. Native <select> can't render flag images, so this is a custom

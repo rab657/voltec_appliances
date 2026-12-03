@@ -2,20 +2,7 @@ import type { Product, Category } from "./types";
 import { SITE } from "./site";
 
 // Single source of truth: the Pakistan WhatsApp line in lib/site.ts.
-export const VOLTEC_WHATSAPP = SITE.whatsapp;
-
-// Pre-filled WhatsApp inquiry text — reads like a message the customer would
-// actually type. Keep it to one natural line; just carry the product name so
-// the lead is self-identifying (never a bare "10kw stabilizer" — we sell SVC,
-// IGBT and SCR 10kVA plus a 10,000W AC unit, so the model name matters).
-export function whatsappLink(productName?: string, message?: string): string {
-  const text = message
-    ? message
-    : productName
-    ? `Hi Voltec! I want to inquire about ${productName}.`
-    : "Hi Voltec! I want to inquire about your voltage stabilizers.";
-  return `https://wa.me/${VOLTEC_WHATSAPP}?text=${encodeURIComponent(text)}`;
-}
+export { VOLTEC_WHATSAPP, whatsappLink } from "./wa-link";
 
 // Voltec sells electrical PRODUCTS across Pakistan — voltage stabilizers (IGBT,
 // SVC, AVR), industrial stabilizers, lithium cells, and supporting electronics.

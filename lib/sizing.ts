@@ -28,7 +28,8 @@ import { absUrl } from "./site";
  * out of the sitemap, llms.txt and the price page. The engineers' checklist is at
  * /stabilizer-size/review. Flip to true only after the figures are signed off.
  */
-export const SIZING_PUBLIC = false;
+export { SIZING_PUBLIC } from "./sizing-flag";
+import { SIZING_PUBLIC } from "./sizing-flag";
 
 /** Robots meta for every sizing page while the review gate is closed. */
 export const SIZING_ROBOTS = SIZING_PUBLIC ? undefined : { index: false, follow: false };

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { whatsappLink } from "@/lib/products";
+import { whatsappLink } from "@/lib/wa-link";
 import { track } from "@/lib/analytics";
 import { WhatsAppIcon } from "@/components/icons";
 import { useI18n } from "@/components/I18nProvider";
@@ -13,7 +13,7 @@ import { useI18n } from "@/components/I18nProvider";
 // solar inverter", "EVE Grade A Cells for Lithium Battery", "Servo motor
 // stabilizer for CNC machines". Copy lives in i18n (hm.*).
 //
-// Each scene is drawn in a "stage" box sized and offset in JS (cover + focal
+// Each scene is drawn in a "stage" box sized and offset in CSS (cover + focal
 // point, optional desktop zoom) so the gold energy line (SVG in image pixels)
 // stays pinned to the product at every screen size.
 
@@ -92,7 +92,6 @@ const SLIDES: Slide[] = [
   },
 ];
 
-interface Box { l: number; t: number; w: number; h: number; s: number }
 
 const pts = (d: Scene, l: Pt[]) =>
   "M" + l.map(([x, y]) => `${(x / 100) * d.W},${(y / 100) * d.H}`).join(" L");
@@ -105,48 +104,20 @@ export default function HomeHero() {
   const [run, setRun] = useState(0);
   const [hidden, setHidden] = useState(false);
   const [reduce, setReduce] = useState(false);
-  const [boxes, setBoxes] = useState<(Box | null)[]>(() => SLIDES.map(() => null));
   // The energy line only shows once the photo under it has loaded.
   const [loaded, setLoaded] = useState<boolean[]>(() => SLIDES.map(() => false));
   const hero = useRef<HTMLElement>(null);
-  const scenes = useRef<(HTMLDivElement | null)[]>([]);
   const x0 = useRef<number | null>(null);
   const n = SLIDES.length;
 
-  // Size each scene's stage: cover the box, honour the focal point, keep the
-  // energy line on the product.
+  // Slides 2–4 wait until the first photo is on screen and the page is idle, so
+  // the first paint only downloads one hero image (2026-12-04 speed pass).
+  const [warm, setWarm] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 860px)");
-    const measure = () => {
-      setBoxes(
-        SLIDES.map((sl, k) => {
-          const el = scenes.current[k];
-          if (!el) return null;
-          const cw = el.clientWidth;
-          const ch = el.clientHeight;
-          if (!cw || !ch) return null;
-          const d = sl.scene;
-          const mob = mq.matches;
-          const s = Math.max(cw / d.W, ch / d.H) * (mob ? 1 : d.z ?? 1);
-          const w = d.W * s;
-          const h = d.H * s;
-          const fx = mob ? d.mfx : d.fx;
-          const fy = mob ? d.mfy : d.fy;
-          const l = -Math.min(Math.max(fx * w - cw / 2, 0), w - cw);
-          const tp = -Math.min(Math.max(fy * h - ch / 2, 0), h - ch);
-          return { l, t: tp, w, h, s };
-        }),
-      );
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (hero.current) ro.observe(hero.current);
-    mq.addEventListener("change", measure);
-    return () => {
-      ro.disconnect();
-      mq.removeEventListener("change", measure);
-    };
-  }, []);
+    if (!loaded[0] || warm) return;
+    const id = setTimeout(() => setWarm(true), 1200);
+    return () => clearTimeout(id);
+  }, [loaded, warm]);
 
   useEffect(() => {
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -193,7 +164,6 @@ export default function HomeHero() {
     >
       {SLIDES.map((sl, k) => {
         const d = sl.scene;
-        const box = boxes[k];
         const on = k === i;
         return (
           <div
@@ -205,12 +175,14 @@ export default function HomeHero() {
             aria-hidden={!on}
             inert={!on}
           >
-            <div className="hs-scene" ref={(el) => { scenes.current[k] = el; }}>
+            <div className="hs-scene">
+              {/* The stage box (cover + zoom + focal point) is pure CSS from these
+                  numbers, so the photo is in place on the first paint (no layout shift). */}
               <div
-                className={`hs-stage ${box && loaded[k] ? "" : "is-pending"}`}
-                style={box ? { left: box.l, top: box.t, width: box.w, height: box.h } : undefined}
+                className={`hs-stage ${loaded[k] ? "" : "is-pending"}`}
+                style={{ "--ar": d.W / d.H, "--z": d.z ?? 1, "--fx": d.fx, "--fy": d.fy, "--mfx": d.mfx, "--mfy": d.mfy } as React.CSSProperties}
               >
-                <Image
+                {(k === 0 || warm || on) && <Image
                   src={d.img}
                   alt={d.alt}
                   fill
@@ -218,8 +190,7 @@ export default function HomeHero() {
                   preload={k === 0}
                   className="hs-img"
                   onLoad={() => setLoaded((v) => (v[k] ? v : v.map((x, j) => (j === k ? true : x))))}
-                  style={{ objectPosition: `${(box ? 0.5 : d.fx) * 100}% ${(box ? 0.5 : d.fy) * 100}%` }}
-                />
+                />}
                 <svg className="hs-lines" viewBox={`0 0 ${d.W} ${d.H}`} preserveAspectRatio="none" aria-hidden="true">
                   {d.lines.map((l, j) => {
                     const p = pts(d, l);
@@ -229,7 +200,8 @@ export default function HomeHero() {
                         <path className="hs-flow is-halo" d={p} vectorEffect="non-scaling-stroke" />
                         <path className="hs-flow is-core" d={p} vectorEffect="non-scaling-stroke" />
                         <path className="hs-flow is-run" d={p} vectorEffect="non-scaling-stroke" />
-                        <circle className="hs-node" cx={(e[0] / 100) * d.W} cy={(e[1] / 100) * d.H} r={box ? 5 / box.s : 6} />
+                        {/* end dot: a zero-length round-capped stroke stays 10px whatever the zoom */}
+                        <path className="hs-node" d={`M${(e[0] / 100) * d.W} ${(e[1] / 100) * d.H}h0.01`} vectorEffect="non-scaling-stroke" />
                       </g>
                     );
                   })}
@@ -251,7 +223,7 @@ export default function HomeHero() {
                   VOLTEC
                   <span className="hs-badge">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/assets/logo.png" alt="" />
+                    <img src="/assets/logo-globe-200.webp" alt="" width={200} height={200} />
                   </span>
                 </div>
               </div>

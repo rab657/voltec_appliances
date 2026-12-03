@@ -228,11 +228,11 @@ export default async function MedicalPage() {
           </div>
           <div className="clients-list" style={{ marginTop: 36, justifyContent: "center" }}>
             {/* eslint-disable @next/next/no-img-element */}
-            <img src="/assets/client-kns.png" alt="K&N's" className="client-logo" />
-            <img src="/assets/client-chughtai.png" alt="Chughtai Labs" className="client-logo" />
-            <img src="/assets/client-fauji.png" alt="Fauji Fertilizer" className="client-logo" />
-            <img src="/assets/client-4.png" alt="Client" className="client-logo" />
-            <img src="/assets/client-5.png" alt="Client" className="client-logo" />
+            <img src="/assets/client-kns-88.webp" alt="K&N's" className="client-logo" width={154} height={88} loading="lazy" decoding="async" />
+            <img src="/assets/client-chughtai.png" alt="Chughtai Labs" className="client-logo" width={500} height={165} loading="lazy" decoding="async" />
+            <img src="/assets/client-fauji-88.webp" alt="Fauji Fertilizer" className="client-logo" width={254} height={88} loading="lazy" decoding="async" />
+            <img src="/assets/client-4-88.webp" alt="Client" className="client-logo" width={194} height={88} loading="lazy" decoding="async" />
+            <img src="/assets/client-5.png" alt="Client" className="client-logo" width={166} height={64} loading="lazy" decoding="async" />
             {/* eslint-enable @next/next/no-img-element */}
           </div>
         </div>

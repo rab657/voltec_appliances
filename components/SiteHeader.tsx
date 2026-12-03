@@ -3,11 +3,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { whatsappLink } from "@/lib/products";
+import { whatsappLink } from "@/lib/wa-link";
 import { SITE } from "@/lib/site";
 import { track } from "@/lib/analytics";
-import { LOCALES, LOCALE_COOKIE } from "@/lib/i18n";
-import { SIZING_PUBLIC } from "@/lib/sizing";
+import { LOCALES, LOCALE_COOKIE } from "@/lib/i18n-core";
+import { SIZING_PUBLIC } from "@/lib/sizing-flag";
 import { WhatsAppIcon } from "./icons";
 import { useI18n } from "./I18nProvider";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -173,7 +173,7 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         <div className="sh-in">
           <Link href="/" className="sh-chip" aria-label="Voltec Appliances — home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/logo.png" alt="Voltec Appliances" width={102} height={34} />
+            <img src="/assets/logo-306.webp" alt="Voltec Appliances" width={102} height={34} />
           </Link>
 
           <nav className="sh-links" aria-label="Main" ref={navRef} onMouseLeave={hoverClose}>
@@ -266,7 +266,7 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         <div className="sh-shead">
           <span className="sh-chip">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/logo.png" alt="Voltec Appliances" width={102} height={34} />
+            <img src="/assets/logo-306.webp" alt="Voltec Appliances" width={102} height={34} />
           </span>
           <button ref={closeBtn} type="button" className="sh-close" aria-label={t("nav.closeMenu")} onClick={() => { setSheet(false); menuBtn.current?.focus(); }}>
             ✕

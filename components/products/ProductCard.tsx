@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Product } from "@/lib/types";
-import { whatsappLink } from "@/lib/products";
+import { whatsappLink } from "@/lib/wa-link";
 import { track } from "@/lib/analytics";
 import { WhatsAppIcon } from "@/components/icons";
 import { useI18n } from "@/components/I18nProvider";

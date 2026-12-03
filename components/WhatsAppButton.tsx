@@ -1,5 +1,5 @@
 "use client";
-import { whatsappLink } from "@/lib/products";
+import { whatsappLink } from "@/lib/wa-link";
 import { WhatsAppIcon } from "./icons";
 import { track } from "@/lib/analytics";
 

@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
   // (1–2 MB each). Allowing that one bucket lets next/image serve them resized
   // as WebP; any other remote host stays blocked.
   images: {
+    // AVIF first (about a third smaller than WebP for the hero photos), WebP for
+    // browsers without it. Optimized images are cached for 31 days; every deploy
+    // gets fresh URLs on Vercel, so a swapped photo still shows on the next deploy.
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: "https",

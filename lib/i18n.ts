@@ -2,39 +2,9 @@
 // CTAs, contact rail). Arabic & Urdu render right-to-left. Page/product content
 // is translated in a later phase — chrome + RTL + switcher ship now.
 
-export type LocaleCode = "en" | "ur" | "de" | "ar" | "ru" | "id";
-
-export interface Locale {
-  code: LocaleCode;
-  label: string; // English name
-  native: string; // endonym shown in the switcher
-  flag: string; // emoji flag
-  rtl: boolean;
-}
-
-// Only fully-translated locales are exposed in the switcher. German/Russian/
-// Indonesian are kept (commented) for easy re-enable once their content lands.
-export const LOCALES: Locale[] = [
-  { code: "en", label: "English", native: "English", flag: "🇬🇧", rtl: false },
-  { code: "ur", label: "Urdu", native: "اردو", flag: "🇵🇰", rtl: true },
-  { code: "ar", label: "Arabic", native: "العربية", flag: "🇸🇦", rtl: true },
-  // { code: "de", label: "German", native: "Deutsch", flag: "🇩🇪", rtl: false },
-  // { code: "ru", label: "Russian", native: "Русский", flag: "🇷🇺", rtl: false },
-  // { code: "id", label: "Indonesian", native: "Bahasa Indonesia", flag: "🇮🇩", rtl: false },
-];
-
-export const DEFAULT_LOCALE: LocaleCode = "en";
-export const LOCALE_COOKIE = "locale";
-
-export function isLocale(x: string | undefined): x is LocaleCode {
-  return Boolean(x) && LOCALES.some((l) => l.code === x);
-}
-export function localeMeta(code: LocaleCode): Locale {
-  return LOCALES.find((l) => l.code === code) || LOCALES[0];
-}
-export function isRtl(code: LocaleCode): boolean {
-  return localeMeta(code).rtl;
-}
+import { LOCALES, type LocaleCode } from "./i18n-core";
+export { LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, localeMeta, isRtl } from "./i18n-core";
+export type { LocaleCode, Locale } from "./i18n-core";
 
 type Dict = Record<string, string>;
 
@@ -511,4 +481,9 @@ const DICT: Record<LocaleCode, Dict> = {
 
 export function translate(locale: LocaleCode, key: string): string {
   return DICT[locale]?.[key] ?? DICT.en[key] ?? key;
+}
+
+/** The one dictionary a visitor's browser needs: English with their language on top. */
+export function clientDict(locale: LocaleCode): Dict {
+  return locale === "en" ? DICT.en : { ...DICT.en, ...DICT[locale] };
 }

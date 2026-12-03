@@ -6,7 +6,8 @@ import "../styles/styles.css";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { SITE, VOLTEC_ORG, VOLTEC_STORE } from "@/lib/site";
-import { LOCALE_COOKIE, isLocale, isRtl, DEFAULT_LOCALE } from "@/lib/i18n";
+import { LOCALE_COOKIE, isLocale, isRtl, DEFAULT_LOCALE, clientDict } from "@/lib/i18n";
+import { contentMap } from "@/lib/content-i18n";
 import { I18nProvider } from "@/components/I18nProvider";
 import Analytics from "@/components/Analytics";
 import JsonLd from "@/components/JsonLd";
@@ -87,7 +88,7 @@ export default async function RootLayout({
       className={`${outfit.variable} ${mono.variable}`}
     >
       <body>
-        <I18nProvider locale={locale}>
+        <I18nProvider locale={locale} dict={clientDict(locale)} content={contentMap(locale)}>
         <JsonLd
           id="ld-org"
           data={{

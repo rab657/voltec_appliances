@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { whatsappLink } from "@/lib/products";
+import { whatsappLink } from "@/lib/wa-link";
 import { SITE } from "@/lib/site";
 import { WhatsAppIcon, PhoneIcon, PinIcon, MailIcon, QrIcon } from "./icons";
 import { track } from "@/lib/analytics";
@@ -153,7 +153,7 @@ export default function ContactRail() {
         onClick={() => track(waEvent, { product: "rail-agent", channel: "whatsapp", from })}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/engineer.jpg" alt={t("rail.agent.t")} />
+        <img src="/assets/engineer-120.webp" alt={t("rail.agent.t")} width={120} height={120} loading="lazy" decoding="async" />
         <span className="crail-agent-dot" aria-hidden="true"></span>
         <span className="crail-pop" aria-hidden="true">
           <strong>{t("rail.agent.t")}</strong>

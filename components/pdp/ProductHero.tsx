@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { VOLTEC_WHATSAPP } from "@/lib/products";
+import Image from "next/image";
+import { VOLTEC_WHATSAPP } from "@/lib/wa-link";
 import { track } from "@/lib/analytics";
 import { useI18n } from "@/components/I18nProvider";
 import { SITE } from "@/lib/site";
@@ -93,10 +94,10 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
         <div className="p2-main">
           {cur?.type === "video" ? (
             <video key={cur.src} src={toUrl(cur.src)} poster={cur.poster && toUrl(cur.poster)} controls playsInline />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={cur ? toUrl(cur.src) : ""} alt={m.h1} />
-          )}
+          ) : cur ? (
+            // Through the image optimizer: right size per screen, AVIF/WebP (2026-12-04).
+            <Image key={cur.src} src={toUrl(cur.src)} alt={m.h1} fill sizes="(max-width: 960px) 100vw, 50vw" preload={mi === 0} />
+          ) : null}
           {m.brandBadge ? (
             <span className="p2-badge is-brand">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -114,8 +115,8 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
                 {x.type === "video" && !x.poster ? (
                   <video src={toUrl(x.src)} preload="metadata" muted playsInline />
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={toUrl(x.type === "video" ? x.poster! : x.src)} alt="" loading="lazy" />
+                  // Thumbnails are 78–92px: ask the optimizer for that size, not the full photo.
+                  <Image src={toUrl(x.type === "video" ? x.poster! : x.src)} alt="" width={92} height={92} sizes="92px" />
                 )}
                 {x.type === "video" && (
                   <span className="p2-play" aria-hidden="true">

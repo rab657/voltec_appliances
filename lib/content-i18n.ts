@@ -3,7 +3,7 @@
 // returns the translation or the original English (graceful fallback while the
 // map is being filled). `deepLocalize` walks an object/array and translates
 // every string via L — used to localize a whole showcase-content object at once.
-import type { LocaleCode } from "./i18n";
+import type { LocaleCode } from "./i18n-core";
 
 type Map = Record<string, string>;
 
@@ -1458,6 +1458,11 @@ const AR: Map = {
 };
 
 const MAPS: Partial<Record<LocaleCode, Map>> = { ur: UR, ar: AR };
+
+/** The content translations one visitor's browser needs (none for English). */
+export function contentMap(locale: LocaleCode): Map {
+  return locale === "en" ? {} : MAPS[locale] ?? {};
+}
 
 export function L(locale: LocaleCode, text: string): string {
   if (!text || locale === "en") return text;

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { VOLTEC_WHATSAPP } from "@/lib/products";
+import { VOLTEC_WHATSAPP } from "@/lib/wa-link";
 import { track } from "@/lib/analytics";
 import { useI18n } from "@/components/I18nProvider";
 import { WhatsAppIcon } from "@/components/icons";

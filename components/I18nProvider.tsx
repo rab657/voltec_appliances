@@ -1,25 +1,26 @@
 "use client";
 import { createContext, useContext } from "react";
-import { translate, type LocaleCode } from "@/lib/i18n";
-import { L } from "@/lib/content-i18n";
+import type { LocaleCode } from "@/lib/i18n-core";
 
-const Ctx = createContext<LocaleCode>("en");
+// The server (app/layout.tsx) hands over only this visitor's language: the chrome
+// dictionary (English + their locale on top) and, for Urdu/Arabic, the content map.
+type Value = { locale: LocaleCode; dict: Record<string, string>; content: Record<string, string> };
+const Ctx = createContext<Value>({ locale: "en", dict: {}, content: {} });
 
 export function I18nProvider({
   locale,
+  dict,
+  content,
   children,
-}: {
-  locale: LocaleCode;
-  children: React.ReactNode;
-}) {
-  return <Ctx.Provider value={locale}>{children}</Ctx.Provider>;
+}: Value & { children: React.ReactNode }) {
+  return <Ctx.Provider value={{ locale, dict, content }}>{children}</Ctx.Provider>;
 }
 
 export function useI18n() {
-  const locale = useContext(Ctx);
+  const { locale, dict, content } = useContext(Ctx);
   return {
     locale,
-    t: (key: string) => translate(locale, key),
-    lc: (text: string) => L(locale, text),
+    t: (key: string) => dict[key] ?? key,
+    lc: (text: string) => (!text || locale === "en" ? text : content[text] ?? text),
   };
 }
