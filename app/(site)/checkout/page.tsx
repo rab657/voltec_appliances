@@ -123,7 +123,7 @@ function CheckoutInner() {
             <div style={{ fontFamily: "var(--font-display)", fontSize: 24 }}>{m.name}</div>
             <div className="mono" style={{ fontSize: 12, color: "var(--accent-deep)", letterSpacing: "0.04em", marginTop: 4 }}>WORKS FROM {m.fromV} · {m.fits}</div>
             <ul style={{ listStyle: "none", padding: 0, margin: "16px 0", display: "flex", flexDirection: "column", gap: 7, fontSize: 14, color: "var(--ink-2)" }}>
-              <li>✓ 10,000W · 99% pure copper</li>
+              <li>✓ 10,000W · high-quality copper coil</li>
               <li>✓ Energy saver · 1-year warranty</li>
               <li>✓ Lahore delivery · or showroom pickup</li>
             </ul>

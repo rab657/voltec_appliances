@@ -60,7 +60,7 @@ const post = {
 <div class="table-scroll"><table>
 <thead><tr><th>Brand</th><th>Servo range listed</th><th>Input range (as listed)</th><th>Output (as listed)</th><th>Winding (as stated)</th><th>Warranty (as stated)</th></tr></thead>
 <tbody>
-<tr><td><strong>VOLTEC</strong></td><td>1–30 kVA single-phase; 50 kVA 3-phase</td><td>10 kVA: 100–280V · standard: 150–270V · 30 kVA: from 60V</td><td>220V ±1% (30 kVA: ±3%)</td><td>Copper (30 kVA: 100% pure copper)</td><td>1 year, all models</td></tr>
+<tr><td><strong>VOLTEC</strong></td><td>1–30 kVA single-phase; 50 kVA 3-phase</td><td>10 kVA: 100–280V · standard: 150–270V · 30 kVA: from 60V</td><td>220V ±1% (30 kVA: ±3%)</td><td>High-quality copper coil</td><td>1 year, all models</td></tr>
 <tr><td>Super World</td><td>0.5–10 kVA (TND / SVC)</td><td>140–250V</td><td>Not stated</td><td>Copper (reseller listing)</td><td>Not stated</td></tr>
 <tr><td>Powerage</td><td>0.5–50 kVA single-phase (PAE-SR); 3-phase TNS</td><td>140–270V (PAE-SR)</td><td>±2.5%</td><td>Copper (reseller wording)</td><td>"Manufacturer-backed", length not stated</td></tr>
 <tr><td>Delux</td><td>1–30 kVA (TND)</td><td>140–260V</td><td>±0–2%</td><td>Not stated</td><td>Not stated</td></tr>
@@ -79,7 +79,7 @@ const post = {
 <p>A servo stabilizer moves a carbon-brush slider across a copper autotransformer, so correction is smooth, not stepped. VOLTEC servo models hold 220V ±1%. Where a brand states its output, compare the ± figure: smaller is steadier.</p>
 
 <h2>4. Copper or aluminium?</h2>
-<p>Copper windings run cooler and last longer under continuous load; aluminium is cheaper. Several listings do not say which they use. VOLTEC uses copper windings, and the 30 kVA is 100% pure copper. Whatever brand you choose, ask for the winding in writing.</p>
+<p>Copper windings run cooler and last longer under continuous load; aluminium is cheaper. Several listings do not say which they use. VOLTEC uses a high-quality copper coil and excellent quality raw materials. Whatever brand you choose, ask for the winding in writing.</p>
 
 <h2>5. Is the warranty written, and who services it?</h2>
 <p>A warranty only helps if someone near you honours it. Many listings do not state a warranty length at all. Every VOLTEC stabilizer carries a 1-year warranty, serviced by our own team from the Abid Market showroom in Lahore.</p>

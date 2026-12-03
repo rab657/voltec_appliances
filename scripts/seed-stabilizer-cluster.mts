@@ -51,7 +51,7 @@ const price = {
 
 <h2>What decides the price of a real stabilizer</h2>
 <ul>
-<li><strong>Winding metal.</strong> The transformer is most of the cost. Copper carries more current, runs cooler and lasts decades; aluminium is why one "10 kVA" unit costs half of another. Every Voltec unit is 100% copper.</li>
+<li><strong>Winding metal.</strong> The transformer is most of the cost. Copper carries more current, runs cooler and lasts decades; aluminium is why one "10 kVA" unit costs half of another. Voltec uses a high-quality copper coil and excellent quality raw materials.</li>
 <li><strong>Real vs printed kVA.</strong> A rating on a sticker costs nothing. A unit that holds its output at full load at low input costs real money — ask for the full-load test report.</li>
 <li><strong>Input range.</strong> Correcting from 150 V is standard. Correcting from 120 V — or from 100 V in severe-sag areas — needs a physically bigger transformer, and that is what you pay for.</li>
 <li><strong>Service.</strong> A stabilizer is a 10-year machine. A brand that services its own units prices that support in; a container importer does not.</li>
@@ -81,7 +81,7 @@ const price = {
     { q: "What is the price of a voltage stabilizer in Pakistan?",
       a: "It depends on the type, the real kVA, the winding metal and the input range — which is why the same printed size can differ 2x between brands. WhatsApp Voltec your appliance or load (+92 321 1644447) and you get the exact written price the same day, and that number holds." },
     { q: "How much does a 10 kVA servo stabilizer cost in Pakistan?",
-      a: "A genuine 100% copper 10 kVA — enough for a whole home or a 6–8 kVA solar inverter — costs meaningfully more than the aluminium-wound units sold at the same printed size. Send your inverter size or load on WhatsApp and Voltec quotes it in writing the same day." },
+      a: "A genuine copper-coil 10 kVA — enough for a whole home or a 6–8 kVA solar inverter — costs meaningfully more than the aluminium-wound units sold at the same printed size. Send your inverter size or load on WhatsApp and Voltec quotes it in writing the same day." },
     { q: "What is the price of a 3-phase industrial stabilizer?",
       a: "Three-phase units from 30 to 500 kVA are built to order against your measured load, so honest sellers quote rather than list a price. Send Voltec your load details on WhatsApp and you get a written quote, with tender documentation if required." },
     { q: "Which stabilizer do I need for a 1.5 ton AC?",
@@ -117,7 +117,7 @@ const servo = {
   body: `<p>Servo stabilizers do one job better than any other technology at their price: continuous, smooth correction under real load. A servo motor drives a variable transformer, so output tracks input constantly instead of jumping between relay taps. That is why every serious installation — from a 10-kVA home to a 500-kVA plant — ends up on servo or better.</p>
 
 <h2>Single-phase SVC: home, shop, solar</h2>
-<p>From 1 kVA (a TV and router) to 30 kVA (commercial), with the 10 kVA the workhorse for whole homes and 6–8 kVA solar inverters. All sizes are 100% copper throughout — see <a href="/blog/voltage-stabilizer-price-in-pakistan">what decides the price</a>, or WhatsApp your inverter/home load for a same-day written quote.</p>
+<p>From 1 kVA (a TV and router) to 30 kVA (commercial), with the 10 kVA the workhorse for whole homes and 6–8 kVA solar inverters. All sizes use a high-quality copper coil and excellent quality raw materials — see <a href="/blog/voltage-stabilizer-price-in-pakistan">what decides the price</a>, or WhatsApp your inverter/home load for a same-day written quote.</p>
 
 <h2>When you need three-phase</h2>
 <p>Any site fed by three phases — factories, workshops with machinery, elevators, hospitals, cold storage — needs a three-phase stabilizer, and not three single-phase units strapped together. Real three-phase units handle <strong>per-phase imbalance</strong>, which is what actually kills motors in Pakistani industrial estates: one sagging phase overheats a winding while the nameplate voltage looks fine.</p>
@@ -184,7 +184,7 @@ const brands = {
   body: `<p>Every brand in Pakistan says "heavy duty" and "guaranteed." Sales talk is free. Here are the five checks that actually separate stabilizers — they work on ours too, which is the point.</p>
 
 <h2>1. Copper or aluminium winding?</h2>
-<p>The transformer winding is most of the cost of a real stabilizer. Copper carries more current, runs cooler and lasts decades; aluminium is cheap, runs hot, and is the usual reason one "10 kVA" unit costs half of another. Ask directly, and get it on the invoice. Every Voltec unit is 100% copper — that is not a slogan, it is why our prices are what they are.</p>
+<p>The transformer winding is most of the cost of a real stabilizer. Copper carries more current, runs cooler and lasts decades; aluminium is cheap, runs hot, and is the usual reason one "10 kVA" unit costs half of another. Ask directly, and get it on the invoice. Voltec uses a high-quality copper coil and excellent quality raw materials — that is why our prices are what they are.</p>
 
 <h2>2. Is the kVA real?</h2>
 <p>A printed rating costs nothing. Ask for the <strong>full-load test report</strong> — output voltage held at rated load at low input. A unit that "is" 10 kVA but sags at 7 is a 7 kVA unit with a bigger sticker and a smaller price.</p>

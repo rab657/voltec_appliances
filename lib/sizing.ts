@@ -273,7 +273,7 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
   } else if (onlyOneAc && input.phase === "single") {
     const avr = v >= 150 || v === 0 ? "vt-avr-a100-r2" : v >= 120 ? "vt-avr-a100-r3" : "vt-avr-a100-r4";
     const from = avr.endsWith("r2") ? "150V" : avr.endsWith("r3") ? "120V" : "100V";
-    recommended = pick(avr, `Built for one 1–2 ton AC (inverter or normal). 10,000 W, 100% copper, works from ${from}.`);
+    recommended = pick(avr, `Built for one 1–2 ton AC (inverter or normal). 10,000 W, high-quality copper coil, works from ${from}.`);
     if (servo) {
       const alt = pick(servo.id, "A servo for the same AC if you prefer ±1% output, or plan to add more load later.");
       if (alt) alternatives.push(alt);

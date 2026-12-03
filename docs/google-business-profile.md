@@ -75,7 +75,7 @@ UAE contact (for UAE listings only): +971 52 541 4894
    16 cells = a 48 V solar bank. 16 cells = 5.12 kWh, exactly what a hybrid inverter expects. QR-traceable, 5,000+ cycles, test report with every carton. Ask for a quote.
 
 3. **"Works from as low as 75 V"**
-   The Voltec A-120SP keeps your fridge and AC protected even where evening voltage collapses. 100% pure copper. Plug & play.
+   The Voltec A-120SP keeps your fridge and AC protected even where evening voltage collapses. High-quality copper coil. Plug & play.
 
 4. **"Trusted by industry"**
    We've solved voltage problems for plants like K&N's in Kasur — imported three-phase stabilizers, made to spec. Talk to our engineers.

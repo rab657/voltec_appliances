@@ -1,6 +1,6 @@
 // Medical cluster (2026-11-16, Raheel: "create a dedicated medical page —
 // multiple actually. use IGBT/SCR too → custom order option. but servo → we
-// need to come across as specialists. we use pure copper. we handle high
+// need to come across as specialists. we use a high-quality copper coil. we handle high
 // voltage issue — not a lot of stabilizers do").
 //
 // One hub (/medical) + one page per equipment type (/medical/[slug]).
@@ -46,8 +46,8 @@ export const SERVO_STRENGTHS: { t: string; d: string }[] = [
     d: "A servo motor moves a carbon-brush slider across the autotransformer, so correction is smooth and stepless — no relay clicks, no stepped jumps reaching your machine.",
   },
   {
-    t: "Pure copper windings",
-    d: "Copper autotransformer and coils, no aluminium — they run cooler under the long, continuous load of a busy clinic day.",
+    t: "High-quality copper coil",
+    d: "Excellent quality raw materials — they run cooler under the long, continuous load of a busy clinic day.",
   },
   {
     t: "Works on weak lines too",
@@ -89,9 +89,9 @@ export const MEDICAL_PAGES: MedicalPage[] = [
   {
     slug: "laser-machines",
     nav: "Laser machines",
-    title: "Voltage Stabilizer for Laser Machines in Pakistan — Servo, Pure Copper",
+    title: "Voltage Stabilizer for Laser Machines in Pakistan — Servo Motor Type",
     description:
-      "Servo motor stabilizers for diode, IPL, Nd:YAG and CO₂ laser machines. Steady 220V ±1%, cuts high voltage up to 280V, pure copper. 10 kVA for one laser room. Lahore, nationwide delivery.",
+      "Servo motor stabilizers for diode, IPL, Nd:YAG and CO₂ laser machines. Steady 220V ±1%, cuts high voltage up to 280V, high-quality copper coil. 10 kVA for one laser room. Lahore, nationwide delivery.",
     eyebrow: "Aesthetic & dermatology lasers",
     h1: "Voltage stabilizer for laser machines",
     lede: "A laser machine costs lakhs and earns every day it runs. One voltage swing — low in the evening, a spike when power returns after load-shedding — can stop a session or damage its power boards. A Voltec servo motor stabilizer keeps it on a steady 220V.",
@@ -109,7 +109,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     setups: [
       { title: "One laser room", kva: "10 kVA servo", points: ["Our most-ordered size for laser rooms", "One laser plus room AC and lights", "Input from 100V or 140V — choose your range"], href: "/products/vt-svc-10k" },
       { title: "Two machines or a full clinic", kva: "15–20 kVA servo", points: ["Two lasers, or laser + AC + reception", "Single-phase; 20 kVA also in 3-phase"], href: "/products/vt-svc-15k" },
-      { title: "Very weak line", kva: "30 kVA (from 60V)", points: ["For areas where voltage drops below 100V", "Single-phase, 100% pure copper"], href: "/products/vt-svc-30k-60v" },
+      { title: "Very weak line", kva: "30 kVA (from 60V)", points: ["For areas where voltage drops below 100V", "Single-phase, high-quality copper coil"], href: "/products/vt-svc-30k-60v" },
     ],
     notes: [
       "Sell or import laser machines? Bundle protection with every machine you install — ask for our dealer rate on WhatsApp.",
@@ -118,7 +118,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
       { q: "What size stabilizer do I need for a laser machine?", a: "Check the machine's nameplate for its power in kVA or watts (watts ÷ 0.8 gives kVA), add 25%, and add anything else on the same supply, such as the room AC. For a single laser room most clinics use a 10 kVA servo stabilizer. Send us the model and we will size it for you." },
       { q: "Is a servo stabilizer fast enough for a laser?", a: "For the voltage swings a Pakistani clinic actually sees — slow sags in the evening and the jump when power returns — yes. A Voltec servo corrects at about 28–30 volts per second and holds 220V ±1%, and its cutoff disconnects the machine if voltage goes beyond the safe range. If your machine maker asks for solid-state protection, we supply IGBT and SCR stabilizers on custom order." },
       { q: "Does it protect against high voltage?", a: "Yes. Voltec servo stabilizers bring high input — up to about 270–280V depending on the model — back down to 220V, and cut off above their limit. They do not only boost low voltage." },
-      { q: "Are the windings copper?", a: "Yes, copper windings and autotransformer. Our 30 kVA model is 100% pure copper with no aluminium." },
+      { q: "Are the windings copper?", a: "Yes. A high-quality copper coil and autotransformer, made from excellent quality raw materials." },
       { q: "What warranty do I get?", a: "One year on all Voltec stabilizers, with service from our own team in Lahore." },
     ],
     waMessage: WA("laser machine"),
@@ -128,7 +128,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     nav: "Ultrasound & X-ray",
     title: "Stabilizer for Ultrasound & X-Ray Machines in Pakistan — Servo Specialists",
     description:
-      "Servo motor stabilizers for ultrasound, digital X-ray, CR/DR and OPG units. Steady 220V ±1%, high and low voltage protection, pure copper windings. Sized to your machine by Voltec, Lahore.",
+      "Servo motor stabilizers for ultrasound, digital X-ray, CR/DR and OPG units. Steady 220V ±1%, high and low voltage protection, high-quality copper coil. Sized to your machine by Voltec, Lahore.",
     eyebrow: "Diagnostic imaging",
     h1: "Stabilizer for ultrasound and X-ray machines",
     lede: "Ultrasound and X-ray machines are expensive to repair and slow to replace. A steady 220V supply protects their power supplies and keeps scans running through the evening sag and the surge after load-shedding.",
@@ -163,7 +163,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     nav: "Dental clinics",
     title: "Voltage Stabilizer for Dental Clinics in Pakistan — Chair, Compressor, X-Ray",
     description:
-      "Protect dental chairs, compressors, autoclaves, OPG and intraoral scanners with a Voltec servo motor stabilizer. Steady 220V ±1%, high voltage cutoff, pure copper. 10–15 kVA for a whole clinic.",
+      "Protect dental chairs, compressors, autoclaves, OPG and intraoral scanners with a Voltec servo motor stabilizer. Steady 220V ±1%, high voltage cutoff, high-quality copper coil. 10–15 kVA for a whole clinic.",
     eyebrow: "Dental clinics",
     h1: "Voltage stabilizer for dental clinics",
     lede: "A dental clinic runs motors, heaters and electronics on one supply — the chair, the compressor, the autoclave and the X-ray. One Voltec servo stabilizer on the clinic's main line keeps all of them on a steady 220V.",
@@ -193,7 +193,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     nav: "Labs & hospitals",
     title: "Voltage Stabilizer for Laboratories & Hospitals in Pakistan — 1 to 50 kVA",
     description:
-      "Servo stabilizers for lab analysers, centrifuges, incubators and hospital wings — single-phase 1–30 kVA and 3-phase 50 kVA SJW. High and low voltage protection, pure copper, tender documentation.",
+      "Servo stabilizers for lab analysers, centrifuges, incubators and hospital wings — single-phase 1–30 kVA and 3-phase 50 kVA SJW. High and low voltage protection, high-quality copper coil, tender documentation.",
     eyebrow: "Laboratories & hospitals",
     h1: "Voltage stabilizer for laboratories and hospitals",
     lede: "Lab analysers, centrifuges, incubators and lab refrigerators need a stable supply to give reliable results and to last. Voltec supplies single-phase servo stabilizers for single machines and 3-phase servo systems for whole floors and hospital wings.",
@@ -243,7 +243,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     setups: [
       { title: "Inverter (IGBT)", kva: "Custom order", points: ["220V ±2% from 90–310V", "0 ms rated, pure sine, THD under 3%"] },
       { title: "SCR (thyristor)", kva: "Custom order", points: ["220V ±5% from 95–250V", "About 20 ms response"] },
-      { title: "Servo — available now", kva: "1–50 kVA", points: ["220V ±1%, cuts high voltage", "Pure copper, 1-year warranty"], href: "/medical/laser-machines" },
+      { title: "Servo — available now", kva: "1–50 kVA", points: ["220V ±1%, cuts high voltage", "High-quality copper coil, 1-year warranty"], href: "/medical/laser-machines" },
     ],
     faqs: [
       { q: "How do I order an IGBT or SCR stabilizer?", a: "Message us on WhatsApp with the machine model, its power rating and your city, or fill in the custom order form. We reply with the specification, price and lead time in writing." },

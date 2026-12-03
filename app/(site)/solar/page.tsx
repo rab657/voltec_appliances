@@ -18,7 +18,7 @@ const BENEFITS: string[] = [
   "No more sudden shutdowns — your inverter stays on",
   "Your appliances are safe — no surge reaches them, nothing gets blown",
   "Works even when the voltage is very high",
-  "100% pure copper inside — built to last",
+  "High-quality copper coil — built to last",
 ];
 
 // Inverter size → the stabilizer that handles it. Same rule as the WhatsApp
@@ -33,7 +33,7 @@ const SIZES: { svc: string; inv: string }[] = [
 const PROTECTIONS = ["over-current", "over-volt", "under-volt", "over-temp", "short", "delay"];
 
 const WHY: string[] = [
-  "100% pure copper inside — lasts much longer",
+  "High-quality copper coil and excellent raw materials — lasts much longer",
   "Works on very high voltage (up to 300V)",
   "1-year warranty",
   "Delivery in Lahore, or pickup",
@@ -54,8 +54,8 @@ const FAQS: { q: string; a: string }[] = [
     a: "It depends on your inverter. An inverter up to 6 kW needs a 10 kVA stabilizer. Over 6 kW and up to 10 kW needs a 15 kVA. Over 10 kW, send us the size and we'll size it. The 10 kVA is Rs 90,000 (works from 140V) or Rs 95,000 (works from 100V). Tell us your inverter size on WhatsApp and we'll confirm it — free.",
   },
   {
-    q: "Is it pure copper?",
-    a: "Yes — 100% pure copper inside. Copper stays cooler and lasts much longer than cheaper aluminium units.",
+    q: "What is it made of?",
+    a: "A high-quality copper coil and excellent quality raw materials, so it stays cool and lasts for years.",
   },
   {
     q: "Do you deliver? What about warranty?",
@@ -66,7 +66,7 @@ const FAQS: { q: string; a: string }[] = [
 export const metadata: Metadata = {
   title: "Solar Inverter Keeps Shutting Down? The Easy Fix",
   description:
-    "Is your solar inverter switching off when the voltage goes high? A Voltec stabilizer keeps the voltage steady so your inverter stays on. Pure copper, 1-year warranty, delivery in Lahore. Message us on WhatsApp.",
+    "Is your solar inverter switching off when the voltage goes high? A Voltec stabilizer keeps the voltage steady so your inverter stays on. High-quality copper coil, 1-year warranty, delivery in Lahore. Message us on WhatsApp.",
   alternates: { canonical: "/solar" },
   openGraph: {
     type: "website",
@@ -223,7 +223,7 @@ export default async function SolarPage() {
                 <div className="med-vs-tag">For a {s.inv}</div>
                 <div className="med-size-kva">{s.svc}</div>
                 <p style={{ margin: "8px 0 0", fontSize: 15.5, lineHeight: 1.5, color: "var(--ink-2)" }}>
-                  stabilizer · pure copper
+                  stabilizer · high-quality copper coil
                 </p>
               </div>
             ))}

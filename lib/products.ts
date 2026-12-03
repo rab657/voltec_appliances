@@ -593,12 +593,12 @@ export const PRODUCTS: Product[] = [
     categoryId: "stabilizers",
     tech: "SVC",
     badge: "New",
-    tagline: "Starts working at 60V. Single-phase 30kVA, 100% pure copper.",
+    tagline: "Starts working at 60V. Single-phase 30kVA, high-quality copper coil.",
     useFor: "A factory, mill or workshop on a weak single-phase line",
     highlight: ["60V", "minimum input"],
     price: 225000,
     description:
-      "Most stabilizers cut off below 150V. This one starts working at 60V. It is a 30kVA single-phase servo stabilizer for the weakest lines in the country — the factory areas of Faisalabad, Karachi and Lahore, Peshawar, Swabi and Mardan, and Gilgit and Skardu, where voltage drops all day and machines stall. A servo motor sweeps a slider across a 100% pure copper autotransformer and holds a steady 220V from 60V all the way up to 250V. Copper windings only, no aluminium. This is a single-phase unit, not three-phase.",
+      "Most stabilizers cut off below 150V. This one starts working at 60V. It is a 30kVA single-phase servo stabilizer for the weakest lines in the country — the factory areas of Faisalabad, Karachi and Lahore, Peshawar, Swabi and Mardan, and Gilgit and Skardu, where voltage drops all day and machines stall. A servo motor sweeps a slider across a high-quality copper autotransformer and holds a steady 220V from 60V all the way up to 250V. Built from excellent quality raw materials. This is a single-phase unit, not three-phase.",
     // Cover is the campaign creative, minus its baked-in phone CTA — the page has
     // its own WhatsApp/call buttons, and the printed number was a digit short.
     image: "assets/svc-60v/svc60-hero.webp",
@@ -617,7 +617,7 @@ export const PRODUCTS: Product[] = [
     ],
     features: [
       "Works from 60V — where an ordinary stabilizer has already cut off",
-      "100% pure copper windings and autotransformer. No aluminium.",
+      "High-quality copper coil and autotransformer, from excellent quality raw materials.",
       "30kVA single-phase — this is not a three-phase unit",
       "Holds 220V ±3% from 60V right up to 250V input",
       "LED panel shows input volts, output volts, load current and temperature",
@@ -630,7 +630,7 @@ export const PRODUCTS: Product[] = [
       ["Input range", "60V – 250V AC"],
       ["Output", "220V ±3%"],
       ["Rated current", "136A at 220V"],
-      ["Windings", "100% pure copper — autotransformer and coils"],
+      ["Windings", "High-quality copper coil and autotransformer"],
       ["Efficiency", "> 96%"],
       ["Display", "LED — input, output, load current, temperature"],
       ["Protection", "High/low-voltage cutoff, overload, over-temp, time-delay restart"],
@@ -644,11 +644,11 @@ export const PRODUCTS: Product[] = [
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
     tech: "AVR",
-    tagline: "Automatic stabilizer for fridges and deep freezers — 2500W, pure copper.",
+    tagline: "Automatic stabilizer for fridges and deep freezers — 2500W, high-quality copper coil.",
     useFor: "6–18 cu ft fridge or deep freezer",
     highlight: ["A-25", "2500W"],
     description:
-      "Voltec's A-25 is an automatic voltage stabilizer for refrigerators and deep freezers (6–18 cubic feet). 2500W, 100% pure copper, with fast, accurate relay correction and a time-delay system that protects the compressor. Works from very low voltage and holds a steady 220V. Available in 150V, 120V, 100V and 70V input versions with 3, 4, 5 or 7 relays.",
+      "Voltec's A-25 is an automatic voltage stabilizer for refrigerators and deep freezers (6–18 cubic feet). 2500W, high-quality copper coil, with fast, accurate relay correction and a time-delay system that protects the compressor. Works from very low voltage and holds a steady 220V. Available in 150V, 120V, 100V and 70V input versions with 3, 4, 5 or 7 relays.",
     image: "assets/avr-a25.png",
     specs: [
       ["Model", "Voltec A-25"],
@@ -657,7 +657,7 @@ export const PRODUCTS: Product[] = [
       ["Output", "220V"],
       ["Input options", "150V / 120V / 100V / 70V"],
       ["Relays", "3 / 4 / 5 / 7"],
-      ["Contact material", "100% pure copper"],
+      ["Contact material", "High-quality copper"],
       ["Protection", "Time-delay, high/low-voltage cutoff"],
     ],
   },
@@ -671,7 +671,7 @@ export const PRODUCTS: Product[] = [
     useFor: "1 / 1.5 ton split AC",
     highlight: ["A-50", "5000W"],
     description:
-      "Voltec's A-50 (Energy Saver) is a 5000W automatic voltage stabilizer for 1 to 1.5 ton split air-conditioners. 100% pure copper, with a wide 100–260V input held to a steady 220V output, relay correction and overload protection. Available in 150V input with 2 relays.",
+      "Voltec's A-50 (Energy Saver) is a 5000W automatic voltage stabilizer for 1 to 1.5 ton split air-conditioners. High-quality copper coil, with a wide 100–260V input held to a steady 220V output, relay correction and overload protection. Available in 150V input with 2 relays.",
     image: "assets/avr-a50.png",
     specs: [
       ["Model", "Voltec A-50 (Energy Saver)"],
@@ -680,7 +680,7 @@ export const PRODUCTS: Product[] = [
       ["Input range", "100V – 260V AC"],
       ["Output", "220V"],
       ["Relays", "2"],
-      ["Contact material", "100% pure copper"],
+      ["Contact material", "High-quality copper"],
     ],
   },
   {
@@ -693,7 +693,7 @@ export const PRODUCTS: Product[] = [
     useFor: "1 / 1.5 ton AC (inverter)",
     highlight: ["R2", "from 150V"],
     description:
-      "Voltec A-100 R2 — a 10,000W automatic voltage stabilizer for a 1 to 1.5 ton air-conditioner. Holds a steady 220V across a 150V–270V input, with 99.99% pure copper and relay correction that protects the compressor. For areas with lighter voltage sag.",
+      "Voltec A-100 R2 — a 10,000W automatic voltage stabilizer for a 1 to 1.5 ton air-conditioner. Holds a steady 220V across a 150V–270V input, with a high-quality copper coil and relay correction that protects the compressor. For areas with lighter voltage sag.",
     image: "assets/r2_voltec.webp",
     specs: [
       ["Model", "Voltec A-100 R2"],
@@ -701,7 +701,7 @@ export const PRODUCTS: Product[] = [
       ["Best for", "1 / 1.5 ton AC (inverter)"],
       ["Input range", "150V – 270V AC"],
       ["Output", "220V"],
-      ["Contact material", "99.99% pure copper"],
+      ["Contact material", "High-quality copper"],
     ],
   },
   {
@@ -714,7 +714,7 @@ export const PRODUCTS: Product[] = [
     useFor: "1 / 1.5 ton AC (inverter & normal)",
     highlight: ["R3", "from 120V"],
     description:
-      "Voltec A-100 R3 — the most popular AC stabilizer. 10,000W, holds a steady 220V across a wide 120V–270V input for inverter and normal 1 to 1.5 ton ACs. 99.99% pure copper, relay correction and compressor protection.",
+      "Voltec A-100 R3 — the most popular AC stabilizer. 10,000W, holds a steady 220V across a wide 120V–270V input for inverter and normal 1 to 1.5 ton ACs. High-quality copper coil, relay correction and compressor protection.",
     image: "assets/r3_voltec.webp",
     specs: [
       ["Model", "Voltec A-100 R3"],
@@ -722,7 +722,7 @@ export const PRODUCTS: Product[] = [
       ["Best for", "1 / 1.5 ton AC (inverter & normal)"],
       ["Input range", "120V – 270V AC"],
       ["Output", "220V"],
-      ["Contact material", "99.99% pure copper"],
+      ["Contact material", "High-quality copper"],
     ],
   },
   {
@@ -735,7 +735,7 @@ export const PRODUCTS: Product[] = [
     useFor: "1 / 1.5 ton AC (inverter & normal)",
     highlight: ["R4", "from 100V"],
     description:
-      "Voltec A-100 R4 — built for severe low-voltage areas. A 10,000W AC stabilizer that works from as low as 100V and holds a steady 220V (100V–270V input) for inverter and normal 1 to 1.5 ton ACs. 99.99% pure copper with compressor protection.",
+      "Voltec A-100 R4 — built for severe low-voltage areas. A 10,000W AC stabilizer that works from as low as 100V and holds a steady 220V (100V–270V input) for inverter and normal 1 to 1.5 ton ACs. High-quality copper coil with compressor protection.",
     image: "assets/r4_voltec.webp",
     specs: [
       ["Model", "Voltec A-100 R4"],
@@ -743,7 +743,7 @@ export const PRODUCTS: Product[] = [
       ["Best for", "1 / 1.5 ton AC (inverter & normal)"],
       ["Input range", "100V – 270V AC"],
       ["Output", "220V"],
-      ["Contact material", "99.99% pure copper"],
+      ["Contact material", "High-quality copper"],
     ],
   },
 
@@ -939,14 +939,14 @@ export const PRODUCTS: Product[] = [
     tagline: "Compact PCB power relay (JQC-3F) for control boards — up to 10A.",
     highlight: ["T73", "up to 10A"],
     description:
-      "The small power relay every control board needs — Wirell's JQC-3F (T73). Silver-alloy contacts switch up to 10A, with a 99% pure-copper coil for a long, reliable life. Built for stabilizer controllers, inverters, solar charge controllers and automation panels. Standard PCB through-hole footprint. Stocked by the thousand for next-day dispatch.",
+      "The small power relay every control board needs — Wirell's JQC-3F (T73). Silver-alloy contacts switch up to 10A, with a high-quality copper coil for a long, reliable life. Built for stabilizer controllers, inverters, solar charge controllers and automation panels. Standard PCB through-hole footprint. Stocked by the thousand for next-day dispatch.",
     image: "assets/relay-t73.webp",
     specs: [
       ["Model", "Wirell JQC-3F (T73)"],
       ["Contact rating", "7A @ 250VAC · 10A @ 125VAC · 5A @ 30VDC"],
       ["Max switching power", "1750VA / 120W"],
       ["Contact material", "Silver alloy"],
-      ["Coil", "Pure copper (99%)"],
+      ["Coil", "High-quality copper"],
       ["Operate / release time", "≤ 10ms / ≤ 5ms"],
       ["Electrical life", "100,000+ cycles"],
       ["Mechanical life", "2,000,000+ cycles"],

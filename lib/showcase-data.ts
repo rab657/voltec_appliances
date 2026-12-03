@@ -207,7 +207,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
       pillars: [
         { icon: "fan", title: "Motorised slider", desc: "A servo motor moves a carbon brush along the winding to hold exactly 220 V." },
         { icon: "chip", title: "Continuously variable", desc: "No fixed taps, so correction is smooth and your AC compressor never gets a jolt." },
-        { icon: "terminal", title: "Real copper autotransformer", desc: "Heavy copper windings and big contacts carry the full load without sagging." },
+        { icon: "terminal", title: "High-quality copper coil", desc: "Heavy copper windings and big contacts carry the full load without sagging." },
         { icon: "shield", title: "Thermal-protected control", desc: "A controller proven in Pakistani homes and shops for over 15 years." },
       ],
     },
@@ -227,7 +227,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
         { n: "02", title: "±1% output accuracy", desc: "Holds voltage tight across the full input range.", img: "assets/svc/vp-accuracy.jpg" },
         { n: "03", title: "Wide 140–280 V input", desc: "Keeps working when evening voltage drops far.", img: "assets/svc/vp-wideinput.jpg" },
         { n: "04", title: "Voltage + load display", desc: "Dual LED / LCD screen shows live status.", img: "assets/svc/vp-display.jpg" },
-        { n: "05", title: "Copper, not aluminium", desc: "Real copper windings and big contacts for the full load.", img: "assets/svc/vp-copper.jpg" },
+        { n: "05", title: "Excellent raw materials", desc: "High-quality copper coil and big contacts for the full load.", img: "assets/svc/vp-copper.jpg" },
         { n: "06", title: "Service you can reach", desc: "Backed by our own service network — the strongest in the market.", img: "assets/svc/vp-service.jpg" },
       ],
       protections: ["over-volt", "under-volt", "over-temp", "short"],
@@ -302,8 +302,8 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
 
   // ====================================================================== AVR
   "stab-avr": {
-    tagline: "The Voltec A-series — pure-copper relay stabilizers for fridges, deep freezers and air-conditioners, working from as low as 75V.",
-    stats: [["75", "V", "Works from"], ["2.5–12", "kW", "Capacity"], ["220", "V", "Output"], ["100", "%", "Pure copper"]],
+    tagline: "The Voltec A-series — relay stabilizers with a high-quality copper coil for fridges, deep freezers and air-conditioners, working from as low as 75V.",
+    stats: [["75", "V", "Works from"], ["2.5–12", "kW", "Capacity"], ["220", "V", "Output"], ["1", "yr", "Warranty"]],
     hero: {
       eyebrow: "At a glance", title: "Honest protection, <em>plug & play</em>.",
       intro: "A small relay AVR with a clear LED voltage meter. Hang it on the wall, plug it in, and it protects your appliance right away. No installation needed.",
@@ -351,7 +351,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
       { q: "What is an AVR (relay) stabilizer best for?", a: "A single appliance. The Voltec A-series is made to protect one fridge, deep freezer or air-conditioner. It is small, wall-mountable and plug-and-play, with a built-in over/under-voltage cutoff and a time-delay restart that keeps the compressor safe." },
       { q: "Which Voltec A-series model do I need?", a: "Match it to the appliance. A-25 (2500 W) suits a fridge or deep freezer; A-50 (5000 W) suits a 1–1.5 ton split AC; A-100 (10000 W) suits a larger AC; the A-120SP works from as low as 75 V for very low-voltage areas. Send us the appliance and your area voltage and we will pick the right one." },
       { q: "How low a voltage can the Voltec A-series work from?", a: "The A-120SP starts working from about 75 V, which is why it is popular in areas with very weak evening voltage. The rest of the A-series holds output across a wide range and cuts off safely if the voltage goes too low or too high." },
-      { q: "Is the Voltec A-series pure copper?", a: "Yes. The A-series uses 100% pure-copper windings, which carry the load without overheating and last far longer than the aluminium-wound stabilizers common in the market." },
+      { q: "What is the Voltec A-series made of?", a: "A high-quality copper coil and excellent quality raw materials, so it carries the load without overheating and lasts for years." },
       { q: "AVR or servo (SVC) — which should I buy?", a: "AVR is the cheapest and is perfect for protecting one appliance like a fridge or a single AC. A servo (SVC) costs more but corrects more smoothly and covers a whole home or shop. For one appliance on a budget, the A-series AVR is the right choice." },
       { q: "Do I need an electrician to install it?", a: "No. The A-series is plug-and-play — hang it on the wall, plug the appliance in, and it protects right away. No wiring or electrician needed." },
     ],
@@ -519,7 +519,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
       slot: "Drop relay render",
       callouts: [
         { pos: "tl", icon: "bolt", title: "Silver-alloy contacts", desc: "Switch motor loads without welding." },
-        { pos: "bl", icon: "chip", title: "Pure-copper coil", desc: "12 V / 24 V DC options." },
+        { pos: "bl", icon: "chip", title: "High-quality copper coil", desc: "12 V / 24 V DC options." },
         { pos: "tr", icon: "terminal", title: "Through-hole pins", desc: "Standard PCB footprint." },
         { pos: "br", icon: "shield", title: "Two sizes", desc: "T73 for control, T90 for power." },
       ],
@@ -719,7 +719,7 @@ export const FAMILIES: FamilyMeta[] = [
     key: "stab-svc",
     seoTitle: "Servo Stabilizer SVC Series: Specs, Models & Features (1–30 kVA)",
     seoDescription:
-      "Imported servo motor (SVC) stabilizers from 1 kVA to 30 kVA for homes, shops and solar inverters. Pure copper windings, wide input range, 1-year warranty.",
+      "Imported servo motor (SVC) stabilizers from 1 kVA to 30 kVA for homes, shops and solar inverters. High-quality copper coil, wide input range, 1-year warranty.",
     name: "Servo Motor Stabilizers (SVC)",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
@@ -746,11 +746,11 @@ export const FAMILIES: FamilyMeta[] = [
     key: "stab-avr",
     seoTitle: "AVR Stabilizer for AC & Fridge — Works From 75V",
     seoDescription:
-      "The Voltec A-series relay (AVR) stabilizers protect one air conditioner, fridge or deep freezer. 100% pure copper, works from as low as 75V, 1-year warranty.",
+      "The Voltec A-series relay (AVR) stabilizers protect one air conditioner, fridge or deep freezer. High-quality copper coil, works from as low as 75V, 1-year warranty.",
     name: "AVR Voltage Stabilizers",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
-    blurb: "Relay-type automatic stabilizers — the Voltec A-series for fridges, deep freezers and air-conditioners. Pure copper, and they work from very low voltage.",
+    blurb: "Relay-type automatic stabilizers — the Voltec A-series for fridges, deep freezers and air-conditioners. High-quality copper coil, and they work from very low voltage.",
     image: "assets/avr-a25.png",
     tag: "From 75V",
     originTagKey: "cfg.madepk",

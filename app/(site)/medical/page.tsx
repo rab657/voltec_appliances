@@ -7,7 +7,7 @@ import { SITE, absUrl, VOLTEC_ORG } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
 
 // Industries → Medical hub (rewritten 2026-11-16). Servo motor stabilizers lead —
-// Voltec as servo specialists (pure copper, cuts HIGH voltage too); IGBT/SCR are
+// Voltec as servo specialists (high-quality copper coil, cuts HIGH voltage too); IGBT/SCR are
 // a custom-order option. Sub-pages per equipment type: /medical/[slug], data in
 // lib/medical-pages.ts. No "medical-grade"/IEC claims (no certificate).
 // Content is English (matches the site's content layer); chrome stays localized.
@@ -54,13 +54,13 @@ const FAQS: { q: string; a: string }[] = [
 export const metadata: Metadata = {
   title: "Voltage Stabilizers for Medical & Laser Equipment in Pakistan — Servo Specialists",
   description:
-    "Servo motor stabilizers for laser, ultrasound, X-ray, dental and lab equipment. Steady 220V ±1%, cuts high voltage up to 280V, pure copper windings, 1-year warranty. IGBT & SCR on custom order. VOLTEC — manufacturer and importer since 1995. Supplied to Chughtai Labs.",
+    "Servo motor stabilizers for laser, ultrasound, X-ray, dental and lab equipment. Steady 220V ±1%, cuts high voltage up to 280V, high-quality copper coil, 1-year warranty. IGBT & SCR on custom order. VOLTEC — manufacturer and importer since 1995. Supplied to Chughtai Labs.",
   alternates: { canonical: "/medical" },
   openGraph: {
     type: "website",
     title: "Voltage Stabilizers for Medical & Laser Equipment | Voltec",
     description:
-      "Servo motor stabilizer specialists: steady 220V ±1%, high-voltage protection, pure copper. IGBT & SCR on custom order.",
+      "Servo motor stabilizer specialists: steady 220V ±1%, high-voltage protection, high-quality copper coil. IGBT & SCR on custom order.",
     url: absUrl("/medical"),
   },
 };
@@ -95,7 +95,7 @@ export default async function MedicalPage() {
           <p className="page-lede" style={{ maxWidth: "62ch" }}>
             Your laser, ultrasound or dental unit cost lakhs. Pakistan&apos;s supply swings from a low evening
             sag to a high-voltage spike when power returns. A VOLTEC servo motor stabilizer holds it at a
-            steady 220V ±1%, boosting low voltage and cutting high voltage, on pure copper windings. Chughtai Labs and
+            steady 220V ±1%, boosting low voltage and cutting high voltage, on a high-quality copper coil. Chughtai Labs and
             medical equipment importers already run on VOLTEC.
           </p>
           <div className="med-cta">

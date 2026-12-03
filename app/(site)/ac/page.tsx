@@ -19,7 +19,7 @@ import { getT } from "@/lib/i18n-server";
 
 const VALUE_PROPS: { title: string; desc: string }[] = [
   { title: "Built for ACs — 10,000W", desc: "Sized and tuned for 1 and 1.5 ton air conditioners, inverter or normal." },
-  { title: "99% pure copper transformer", desc: "Real copper, not aluminium — runs cooler and lasts for years." },
+  { title: "High-quality copper coil", desc: "Excellent quality raw materials — runs cooler and lasts for years." },
   { title: "Energy saver — 10% less current", desc: "Draws about 10% less current, so your AC runs on a lower electricity bill." },
   { title: "Starts your AC on low voltage", desc: "Boosts a weak night-time grid back to a steady 220V, so the AC starts and runs." },
   { title: "Protects the compressor", desc: "Low voltage burns AC compressors. Steady output keeps yours safe." },
@@ -44,7 +44,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Does it really lower my electricity bill?",
-    a: "It draws about 10% less current thanks to the pure-copper, energy-saver design. Over a hot summer of nightly AC use, that adds up on your bill.",
+    a: "It draws about 10% less current thanks to the high-quality copper coil and energy-saver design. Over a hot summer of nightly AC use, that adds up on your bill.",
   },
   {
     q: "Where can I buy? Do you deliver?",
@@ -55,13 +55,13 @@ const FAQS: { q: string; a: string }[] = [
 export const metadata: Metadata = {
   title: "AC Stabilizer for Low Voltage at Night — 1 & 1.5 Ton | Voltec",
   description:
-    "Heat wave nights drop the grid voltage and your AC won't start. Voltec AC stabilizers (10,000W, 99% copper) boost low voltage to a steady 220V so your 1 / 1.5 ton AC runs all night. Works from 150V, 120V or 100V. 1-year warranty. Message us on WhatsApp.",
+    "Heat wave nights drop the grid voltage and your AC won't start. Voltec AC stabilizers (10,000W, high-quality copper coil) boost low voltage to a steady 220V so your 1 / 1.5 ton AC runs all night. Works from 150V, 120V or 100V. 1-year warranty. Message us on WhatsApp.",
   alternates: { canonical: "/ac" },
   openGraph: {
     type: "website",
     title: "AC Stabilizer for Low Voltage at Night | Voltec",
     description:
-      "Your AC dies at night when the grid voltage drops? A Voltec AC stabilizer boosts it back to a steady 220V. 10,000W, 99% copper, energy saver, 1-year warranty.",
+      "Your AC dies at night when the grid voltage drops? A Voltec AC stabilizer boosts it back to a steady 220V. 10,000W, high-quality copper coil, energy saver, 1-year warranty.",
     url: absUrl("/ac"),
   },
 };
@@ -140,7 +140,7 @@ export default async function AcPage() {
                   <div className="ac-mcard-name">Voltec {m.code}</div>
                   <div className="ac-mcard-from">Works from {m.fromV}</div>
                   <ul className="ac-mcard-feats">
-                    {[m.fits, "10,000W · 99% pure copper", "Energy saver — ~10% less current", "1 year warranty"].map((f) => (
+                    {[m.fits, "10,000W · high-quality copper coil", "Energy saver — ~10% less current", "1 year warranty"].map((f) => (
                       <li key={f}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M20 6 9 17l-5-5" />

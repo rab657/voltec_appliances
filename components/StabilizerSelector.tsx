@@ -51,12 +51,12 @@ const SERIES: Record<Protect, { name: string; slug: string; why: string }> = {
   appliance: {
     name: "AVR A-series",
     slug: "avr",
-    why: "Plug-and-play protection for a single appliance, in 100% pure copper.",
+    why: "Plug-and-play protection for a single appliance, with a high-quality copper coil.",
   },
   home: {
     name: "Servo (SVC) stabilizer",
     slug: "svc",
-    why: "Smooth, stepless ±1% correction sized for a whole home or shop — pure copper, wide input.",
+    why: "Smooth, stepless ±1% correction sized for a whole home or shop — high-quality copper coil, wide input.",
   },
   sensitive: {
     name: "Inverter (IGBT) stabilizer",
