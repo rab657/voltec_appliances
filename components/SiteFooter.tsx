@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { MEDICAL_PAGES } from "@/lib/medical-pages";
-import { getT } from "@/lib/i18n-server";
+import { getT, getContent } from "@/lib/i18n-server";
 
 export default async function SiteFooter() {
   const t = await getT();
+  const { lc } = await getContent();
   return (
     <footer className="site">
       <div className="container">
@@ -15,6 +16,9 @@ export default async function SiteFooter() {
             </h2>
             <p>{t("foot.blurb")}</p>
           </div>
+          {/* Footer columns (Raheel, 2026-12-04): Products · Solutions · Company ·
+              Reach us. The medical pages stay linked site-wide (under Solutions) —
+              Google had not found them while nothing linked to them (2026-11-18). */}
           <div>
             <h4>{t("foot.products")}</h4>
             <ul>
@@ -22,43 +26,44 @@ export default async function SiteFooter() {
                 <Link href="/products?range=svc">{t("foot.igbt")}</Link>
               </li>
               <li>
+                <Link href="/products?range=industrial">{t("foot.industrial")}</Link>
+              </li>
+              <li>
                 <Link href="/products?cat=cells">{t("foot.cells")}</Link>
-              </li>
-              <li>
-                <Link href="/products?cat=industrial">{t("foot.industrial")}</Link>
-              </li>
-              <li>
-                <Link href="/products?cat=stabilizers">{t("foot.homeavr")}</Link>
               </li>
               <li>
                 <Link href="/products?cat=parts">{t("foot.parts")}</Link>
               </li>
               <li>
-                <Link href="/voltage-stabilizer-price-in-pakistan">Stabilizer price list</Link>
-              </li>
-              <li>
-                <Link href="/stabilizer-for-solar-inverter">Stabilizer for solar inverter</Link>
+                <Link href="/products">{t("nav.viewAll")}</Link>
               </li>
             </ul>
           </div>
-          {/* Site-wide internal links to the medical cluster (2026-11-18): Google had not
-              found the /medical/[slug] pages because nothing linked to them. */}
           <div>
-            <h4>Medical equipment</h4>
+            <h4>{t("nav.solutions")}</h4>
             <ul>
-              {MEDICAL_PAGES.map((p) => (
+              <li>
+                <Link href="/stabilizer-for-solar-inverter">{t("mn.sol.solar.t")}</Link>
+              </li>
+              <li>
+                <Link href="/ac">{t("mn.sol.home.t")}</Link>
+              </li>
+              <li>
+                <Link href="/industrial">{t("mn.sol.ind.t")}</Link>
+              </li>
+              <li>
+                <Link href="/medical">{t("foot.medical")}</Link>
+              </li>
+              {MEDICAL_PAGES.filter((p) => p.slug !== "igbt-scr-custom-order").map((p) => (
                 <li key={p.slug}>
-                  <Link href={`/medical/${p.slug}`}>{p.nav}</Link>
+                  <Link href={`/medical/${p.slug}`}>{lc(p.nav)}</Link>
                 </li>
               ))}
             </ul>
           </div>
-          <div>
+          <div className="foot-company">
             <h4>{t("foot.company")}</h4>
             <ul>
-              <li>
-                <Link href="/medical">{t("foot.medical")}</Link>
-              </li>
               <li>
                 <Link href="/about">{t("foot.about")}</Link>
               </li>
@@ -66,13 +71,16 @@ export default async function SiteFooter() {
                 <Link href="/blog">{t("foot.blog")}</Link>
               </li>
               <li>
+                <Link href="/voltage-stabilizer-price-in-pakistan">{t("mn.res.prices.t")}</Link>
+              </li>
+              <li>
+                <Link href="/contact">{t("foot.contact")}</Link>
+              </li>
+              <li>
                 <Link href="/pre-order">{t("foot.preorder")}</Link>
               </li>
               <li>
                 <Link href="/admin">{t("foot.editor")}</Link>
-              </li>
-              <li>
-                <Link href="/contact">{t("foot.contact")}</Link>
               </li>
             </ul>
           </div>
