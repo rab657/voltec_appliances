@@ -31,8 +31,8 @@ const ROWS: Row[] = [
   { use: "One AC, voltage drops to 120V", model: "Voltec A-100 R3", handles: "10,000 W, inverter and normal AC", href: "/products/vt-avr-a100-r3", price: "Rs 29,000" },
   { use: "One AC, voltage drops to 100V", model: "Voltec A-100 R4", handles: "10,000 W, severe low-voltage areas", href: "/products/vt-avr-a100-r4", price: "Rs 32,000" },
   { use: "TV, computer, router or one fridge", model: "Servo (SVC) 1 kVA", handles: "220V ±3%, single-phase", href: "/products/vt-svc-1k", price: "Rs 14,000" },
-  { use: "Whole home with two ACs, or a solar inverter up to 6 kW", model: "Servo (SVC) 10 kVA", handles: "220V ±3%, input from 140V (Rs 90,000) or from 100V (Rs 95,000)", href: "/products/vt-svc-10k", price: "Rs 90,000", note: "from 140V" },
-  { use: "Large home with two or three ACs, or a 6–10 kW solar inverter", model: "Servo (SVC) 15 kVA", handles: "220V ±3%, input from 140V (Rs 95,000) or from 100V (Rs 120,000)", href: "/products/vt-svc-15k", price: "Rs 95,000", note: "from 140V" },
+  { use: "Loads up to 6 kW: a solar inverter up to 6 kW, CNC or laser machine", model: "Servo (SVC) 10 kVA", handles: "220V ±3%, input from 140V (Rs 90,000) or from 100V (Rs 95,000)", href: "/products/vt-svc-10k", price: "Rs 90,000", note: "from 140V" },
+  { use: "Loads of 6–10 kW: a 6–10 kW solar inverter, CNC or laser machine", model: "Servo (SVC) 15 kVA", handles: "220V ±3%, input from 140V (Rs 95,000) or from 100V (Rs 120,000)", href: "/products/vt-svc-15k", price: "Rs 95,000", note: "from 140V" },
   { use: "Very weak line: works from 60V", model: "Servo (SVC) 30 kVA ultra low voltage", handles: "60–250V in, 220V ±3% out, single-phase", href: "/products/vt-svc-30k-60v", price: "Rs 220,000" },
   { use: "Factory or any three-phase load", model: "SJW 3-phase 50 kVA", handles: "150–260V per phase in, 220V ±2.5% out", href: "/products/vt-ind-50k", price: "Rs 340,000" },
   { use: "Laser or CNC machines, a factory line on three-phase", model: "SJW 3-phase 60 kVA", handles: "220–470V in, 380V ±3% out, buck & boost, double transformer", href: "/products/vt-ind-60k", price: "Rs 425,000" },
@@ -71,11 +71,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Which size stabilizer do I need?",
-    a: "For one AC, use the A-100. For a home with one inverter AC, a fridge and lights, about 5 kVA. For two ACs and the rest of the house, 10 kVA. For a full home with a geyser, motors and two or three ACs, 15 kVA. For a solar inverter, hybrid or on-grid: 10 kVA for an inverter up to 6 kW, 15 kVA for 6–10 kW (see voltecappliances.com/stabilizer-for-solar-inverter). For your exact load, use the free size calculator at voltecappliances.com/stabilizer-size-calculator, or send your appliance list on WhatsApp and we will size it.",
+    a: "Size a servo stabilizer by your load in kW: 10 kVA for loads up to 6 kW, 15 kVA for 6–10 kW. The same rule works for a solar inverter, hybrid or on-grid: 10 kVA for an inverter up to 6 kW, 15 kVA for 6–10 kW (see voltecappliances.com/stabilizer-for-solar-inverter), and for CNC and laser machines. For one AC, use the A-100. For your exact load, use the free size calculator at voltecappliances.com/stabilizer-size-calculator, or send your appliance list on WhatsApp and we will size it.",
   },
   {
     q: "What is a servo stabilizer, and is it better than a relay stabilizer?",
-    a: "A servo (SVC) stabilizer uses a small motor to move a carbon brush over a copper winding, so it corrects voltage smoothly and holds 220V within about ±3%. A relay stabilizer corrects in steps. For a whole home, a solar inverter, clinic machines or a CNC, choose servo; for one AC, the A-100 relay stabilizer is enough.",
+    a: "A servo (SVC) stabilizer uses a small motor to move a carbon brush over a copper winding, so it corrects voltage smoothly and holds 220V within about ±3%. A relay stabilizer corrects in steps. For a solar inverter, CNC or laser machines, clinic equipment or any bigger load, choose servo; for one AC, the A-100 relay stabilizer is enough.",
   },
   {
     q: "What is the servo motor stabilizer price in Pakistan?",
@@ -125,9 +125,10 @@ export default async function StabilizerPricePage() {
           <div className="med-eyebrow">Prices checked December 2026 · 1-year warranty</div>
           <h1>Voltage stabilizer price in Pakistan</h1>
           <p className="page-lede" style={{ maxWidth: "62ch" }}>
-            A stabilizer guards equipment worth many times its price: your inverter, ACs, fridge
-            and machines. Every Voltec has a high-quality copper coil, is tested live in front of you
-            before you pay, and carries a 1-year warranty from our own Lahore team.
+            Voltec stabilizers are built a level above ordinary ones: high-quality copper coil, double
+            coil and correction up to 300V, tested live in front of you before you pay. Trusted by
+            government and defence institutions and Pakistani industry since 1995, and now supplying
+            customers across Pakistan.
           </p>
           <div className="med-cta">
             <WhatsAppButton
@@ -154,7 +155,8 @@ export default async function StabilizerPricePage() {
             <li><strong>Double coil, buck &amp; boost</strong> in the 10 and 15 kVA servo: it raises low voltage and brings high voltage down.</li>
             <li><strong>Keeps correcting up to 300V</strong> (10 and 15 kVA), where many stabilizers cut off at 250–270V and leave you on the bad grid.</li>
             <li><strong>Tested live before you buy:</strong> see it hold 220V on a live demo at our Lahore showroom.</li>
-            <li><strong>1-year warranty</strong>, repaired by our own team in Lahore. In the stabilizer business since 1995.</li>
+            <li><strong>Trusted since 1995</strong> by government and defence institutions and Pakistani industry; now across Pakistan.</li>
+            <li><strong>Excellent customer service:</strong> 1-year warranty, repairs by our own team in Lahore, WhatsApp support 24/7.</li>
           </ul>
           <h2 className="med-h2">Stabilizer prices</h2>
           {/* Three columns, no minimum width: on a phone the price must be on screen

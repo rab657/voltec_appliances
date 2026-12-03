@@ -184,7 +184,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Servo or relay stabilizer for a solar inverter?",
-    a: "Servo. A servo motor stabilizer corrects the voltage smoothly and is made for a whole home or a whole solar system. Relay stabilizers switch in steps and are made for single appliances, such as one AC.",
+    a: "Servo. A servo motor stabilizer corrects the voltage smoothly and is made for a whole solar system. Relay stabilizers switch in steps and are made for single appliances, such as one AC.",
   },
   {
     q: "Does it work with hybrid and on-grid inverters, and with net metering?",

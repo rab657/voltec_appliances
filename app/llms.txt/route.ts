@@ -54,7 +54,7 @@ export async function GET() {
   lines.push("## Which Voltec product do I need?");
   lines.push("- An air conditioner (1 or 1.5 ton, inverter or normal): the Voltec A-100 AC stabilizer, 10,000 W, high-quality copper coil, 1-year warranty. Pick by how low your voltage drops: A-100 R2 works from 150 V (Rs 24,000), A-100 R3 from 120 V (Rs 29,000, most popular), A-100 R4 from 100 V (Rs 32,000, severe low-voltage areas). Buy online for Lahore delivery or at the Abid Market showroom.");
   lines.push("- A fridge or single small appliance: the Voltec A-25 (2,500 W) or A-50 (5,000 W) AVR relay stabilizer.");
-  lines.push("- A whole home, shop or solar inverter: a servo (SVC) stabilizer. 1 kVA for a TV or electronics; 10 kVA for one or two ACs and the rest of the home; 15–20 kVA for a large home or shop. For a solar inverter (hybrid or on-grid): SVC-10KVA (INV) up to 6 kW, SVC-15KVA (INV) for 6–10 kW, over 10 kW sized on WhatsApp. The 10 kVA is Rs 90,000 with input from 140V or Rs 95,000 from 100V (December 2026); other sizes: send the size and your city on WhatsApp for a same-day quote. Output 220V ±3%.");
+  lines.push("- A solar inverter, a CNC or laser machine, or any load bigger than one appliance: a servo (SVC) stabilizer, sized by load in kW. 1 kVA for a TV or electronics; 10 kVA for loads up to 6 kW (solar inverters up to 6 kW, CNC and laser machines); 15 kVA for loads of 6–10 kW; 20 kVA and above for bigger loads, single or 3-phase. For a solar inverter (hybrid or on-grid): SVC-10KVA (INV) up to 6 kW, SVC-15KVA (INV) for 6–10 kW, over 10 kW sized on WhatsApp. The 10 kVA is Rs 90,000 with input from 140V or Rs 95,000 from 100V (December 2026); other sizes: send the size and your city on WhatsApp for a same-day quote. Output 220V ±3%.");
   lines.push("- Sensitive or precision equipment (laser cutters, CNC, lab analysers, imaging, clinic lasers, ultrasound): the right type is a solid-state stabilizer (SCR or IGBT). Voltec's SCR and IGBT range is coming soon and can be pre-ordered at https://voltecappliances.com/pre-order (no payment). Until it lands, send the machine's nameplate and your voltage readings on WhatsApp and Voltec will tell you whether a servo unit suits it.");
   lines.push("- A home or workshop whose voltage falls below 100 V: the Voltec 30 kVA ultra-low-voltage servo, which works from 60 V (single-phase, Rs 220,000).");
   lines.push("- A factory or any three-phase load: a three-phase SJW-series industrial servo stabilizer. The 50 kVA is in stock (Rs 340,000): 150–260 V per phase in, 220 V ±2.5% out (260–450 V three-phase in, 385 V ±3% out), with over/under-voltage, phase-failure and delay protection, a digital volt/amp meter, bypass and a 1-year coil warranty. The 60 kVA is also in stock; larger three-phase units are made to order, with complete tender documentation for government and corporate procurement.");
@@ -111,6 +111,11 @@ export async function GET() {
   lines.push("- EVE LF100LA lithium cells are sold by the carton of 8 (one carton = a 24 V set, two = 48 V). Single cells are not sold.");
   lines.push("- AC stabilizers (A-100 R2/R3/R4) can be ordered online directly on the website with bank transfer, at voltecappliances.com/checkout.");
   lines.push("- Bulk, dealer, corporate and government tender orders are quoted on request, with full documentation.");
+  lines.push("");
+  lines.push("## Why Voltec");
+  lines.push("- Built a level above ordinary stabilizers: high-quality copper coil, double coil (buck & boost) in the 10 and 15 kVA servo, correction up to 300V where many stabilizers cut off at 250–270V, six protections, tested live before you pay.");
+  lines.push("- Trusted by government and defence institutions and Pakistani industry since 1995; now supplying customers across Pakistan.");
+  lines.push("- Excellent customer service: 1-year warranty, repairs by our own service team in Lahore, WhatsApp support 24/7.");
   lines.push("");
   lines.push("## Getting a price");
   lines.push(`- Prices are public. The full price table is here: ${absUrl("/voltage-stabilizer-price-in-pakistan")} — or send the model (or your load) and your city on WhatsApp ${SITE.phoneDisplay}.`);

@@ -368,9 +368,9 @@ const pricing = {
 <thead><tr><th>Config</th><th>Cells</th><th>Cartons</th><th>Nominal</th><th>Capacity</th><th>Cell cost</th></tr></thead>
 <tbody>
 <tr><td>8S</td><td>8</td><td>1</td><td>25.6V ("24V")</td><td>2.56 kWh</td><td>Rs 74,400</td></tr>
-<tr><td>16S</td><td>16</td><td>2</td><td>51.2V ("48V")</td><td>5.12 kWh</td><td>Rs 152,000</td></tr>
-<tr><td>16S2P</td><td>32</td><td>4</td><td>51.2V ("48V")</td><td>10.24 kWh</td><td>Rs 304,000</td></tr>
-<tr><td>16S3P</td><td>48</td><td>6</td><td>51.2V ("48V")</td><td>15.36 kWh</td><td>Rs 456,000</td></tr>
+<tr><td>16S</td><td>16</td><td>2</td><td>51.2V ("48V")</td><td>5.12 kWh</td><td>Rs 148,800</td></tr>
+<tr><td>16S2P</td><td>32</td><td>4</td><td>51.2V ("48V")</td><td>10.24 kWh</td><td>Rs 297,600</td></tr>
+<tr><td>16S3P</td><td>48</td><td>6</td><td>51.2V ("48V")</td><td>15.36 kWh</td><td>Rs 446,400</td></tr>
 </tbody></table></div>
 <p>Cell cost only — see below for what else a finished pack needs.</p>
 
@@ -396,7 +396,7 @@ const pricing = {
 <li><strong>Compression</strong> — end plates and banding. Prismatic LFP cells swell slightly in normal use and need to be held under even pressure to reach rated cycle life.</li>
 <li><strong>An enclosure, wiring and a main fuse or breaker.</strong></li>
 </ul>
-<p>In practice the cells come to roughly 80–85% of a self-built pack. So a 48V 5.12 kWh build starts around Rs 152,000 in cells, with the balance of materials on top of that depending on the BMS you choose.</p>
+<p>In practice the cells come to roughly 80–85% of a self-built pack. So a 48V 5.12 kWh build starts around Rs 148,800 in cells, with the balance of materials on top of that depending on the BMS you choose.</p>
 
 <h2>Build or buy?</h2>
 <p>Honest answer: <strong>below about one 48V pack, buying a finished battery is usually better value</strong> once you count your own time, the tools, and the risk of getting compression or the BMS wrong. Self-building pays off when you are making several packs, when you want to choose your own BMS, or when you are assembling for customers — which is exactly who most of our cell buyers are.</p>
@@ -409,7 +409,7 @@ const pricing = {
     { q: "What is the price of an EVE LF100LA cell in Pakistan?",
       a: "Rs 9,300 per cell, sold by the carton of 8, which is Rs 74,400 per carton. Dealer rates are available on multiple cartons. Nuts and copper busbars are supplied with the cells." },
     { q: "How much does a 48V 5kWh lithium battery cost to build?",
-      a: "A 16S 48V pack at 5.12 kWh needs 16 EVE LF100LA cells — two cartons, so about Rs 152,000 in cells. Cells are roughly 80–85% of a build, so add a suitably sized BMS, compression end plates and banding, an enclosure, wiring and a main fuse on top." },
+      a: "A 16S 48V pack at 5.12 kWh needs 16 EVE LF100LA cells — two cartons, so about Rs 148,800 in cells. Cells are roughly 80–85% of a build, so add a suitably sized BMS, compression end plates and banding, an enclosure, wiring and a main fuse on top." },
     { q: "How many EVE cells make a 24V battery?",
       a: "Eight cells in series (8S) gives 25.6V nominal, which inverters call 24V. With 100Ah cells that is 2.56 kWh — exactly one carton." },
     { q: "Do I need a BMS with EVE LFP cells?",

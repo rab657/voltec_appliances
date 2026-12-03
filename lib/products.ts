@@ -344,7 +344,7 @@ export const PRODUCTS: Product[] = [
         { title: "LED display", text: "Shows voltage and load on the front." },
       ],
       faqs: [
-        { q: "What can I run on 1 kVA?", a: "One TV, a router and lights, or one fridge. For an AC, use a Voltec A-100 AC stabilizer. For the whole house, see the SVC-10KVA." },
+        { q: "What can I run on 1 kVA?", a: "One TV, a router and lights, or one fridge. For an AC, use a Voltec A-100 AC stabilizer. For loads up to 6 kW, see the SVC-10KVA." },
         { q: "My voltage drops below 150V. Will it work?", a: "Ask on WhatsApp for a lower input range. Send your lowest voltage reading." },
       ],
       askLine: "Send what you want to run and your lowest voltage. We reply the same day.",
@@ -421,18 +421,18 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-10k",
-    short: "Two ACs, whole house",
+    short: "Loads up to 6 kW",
     // Clean product photo for listing cards (the cover is a campaign poster).
     name: "SVC Servo Stabilizer — 10kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
     tech: "SVC",
-    tagline: "Keeps two ACs and the rest of the house steady.",
+    tagline: "A steady 220V for loads up to 6 kW: solar inverters, CNC and laser machines.",
     // Public price (Raheel, 2026-12-02): Rs 90,000 from 140V, Rs 95,000 from 100V.
     price: 90000,
     highlight: ["±3%", "output accuracy"],
     description:
-      "Step up to whole-home coverage. This 10kVA servo stabilizer moves a carbon-brush slider across a variable autotransformer for smooth correction, not the stepped jumps of cheap relay units. It handles two inverter ACs plus the fridge, fans, and electronics. Double coil (buck & boost), high-quality copper coil, and meters on the front that show input and output voltage. 1-year warranty.",
+      "Built a level above ordinary stabilizers. A real servo motor moves a carbon brush over a high-quality copper coil for smooth, stepless correction, not the jumps of cheap relay units. The double coil (buck & boost) raises low voltage and brings high voltage down, and it keeps correcting up to 300V where many stabilizers cut off at 250–270V. Six protections, meters for input and output voltage. For loads up to 6 kW: solar inverters, CNC and laser machines. Trusted by government and defence institutions and Pakistani industry since 1995, now supplying across Pakistan. 1-year warranty.",
     // Cover is the campaign creative cropped square (like the 30kVA 60V) so the
     // listing card shows it whole, minus its baked-in "Inquire now" strip.
     // Clean studio front as the face; the campaign creatives follow (2026-12-03).
@@ -458,11 +458,11 @@ export const PRODUCTS: Product[] = [
     ],
     page: {
       h1: "SVC-10KVA",
-      subtitle: "Servo Motor Stabilizer for the Whole Home",
-      eyebrow: "Servo motor stabilizer · whole home",
-      lede: "Runs two ACs, the fridge, fans and lights at a steady 220V — when the voltage falls in the evening or climbs high in the day.",
+      subtitle: "Servo Motor Stabilizer for Loads up to 6 kW",
+      eyebrow: "Servo motor stabilizer · up to 6 kW",
+      lede: "A steady 220V for loads up to 6 kW — solar inverters, CNC and laser machines — when the grid falls low or climbs high.",
       photoBadge: "In stock · Lahore",
-      tiles: [["10 kVA", "Capacity"], ["140–300V", "Input range"], ["220V ±3%", "Output"], ["2 ACs + home", "Load"], ["Double coil", "Buck & boost"], ["1 year", "Warranty"]],
+      tiles: [["10 kVA", "Capacity"], ["140–300V", "Input range"], ["220V ±3%", "Output"], ["Up to 6 kW", "Load"], ["Double coil", "Buck & boost"], ["1 year", "Warranty"]],
       versionsLabel: "Your lowest voltage",
       versions: [
         { label: "Above 140V", price: 90000, note: "140–300V version" },
@@ -472,18 +472,18 @@ export const PRODUCTS: Product[] = [
       featureCards: [
         { title: "Works up to 300V", text: "High voltage burns appliances. It keeps correcting up to 300V." },
         { title: "Double coil, buck & boost", text: "Two transformers raise low voltage and bring high voltage down." },
-        { title: "Smooth servo correction", text: "No steps or clicks. Easy on AC compressors and motors." },
+        { title: "Smooth servo correction", text: "No steps or clicks. Easy on motors, inverters and electronics." },
         { title: "6 protections", text: "High and low cut-off, overload, short circuit, over-heat, start-up delay." },
         { title: "Meters on the front", text: "See input and output voltage at a glance." },
         { title: "1-year warranty", text: "Service from our own team in Lahore." },
       ],
-      problemsTitle: "What bad voltage does at home",
+      problemsTitle: "What bad voltage does to your equipment",
       problems: [
-        { when: "Summer evening", title: "Low voltage", text: "Every AC comes on and the voltage falls to 160V. ACs trip and the fridge struggles." },
+        { when: "Evening peak", title: "Low voltage", text: "Demand peaks and the voltage falls to 160V. Inverters trip, motors overheat and machines stop." },
         { when: "Daytime", title: "High voltage", text: "The line climbs past 260V. Bulbs, chargers and TV boards burn." },
         { when: "After load-shedding", title: "Surges", text: "Power comes back with a jump and hits everything at once." },
       ],
-      fix: "the SVC-10KVA sits at the main supply and holds the whole house at a steady 220V.",
+      fix: "the SVC-10KVA sits on the supply and holds everything behind it at a steady 220V.",
       live: {
         title: "See it inside, and see it working.",
         text: "Walk around the SVC-10KVA and see the double coil inside. In the second video the input is swept from 109V to 283V and the output stays close to 220V. Or come and see it at our Abid Market showroom.",
@@ -491,7 +491,7 @@ export const PRODUCTS: Product[] = [
       },
       liveCta: "Watch the walk-around",
       faqs: [
-        { q: "What can it run?", a: "Two 1.5-ton ACs plus the fridge, fans, lights and TV. For more load, send your list on WhatsApp and we will check the size." },
+        { q: "What can it run?", a: "Loads up to 6 kW: a solar inverter up to 6 kW, a CNC or laser machine, or other equipment up to 6 kW. For more, the SVC-15KVA covers 6–10 kW. Send your load on WhatsApp and we will check the size." },
         { q: "Which version do I need?", a: "Check your lowest voltage. If it stays above 140V, take the 140V version. If it drops to 100V, take the 100V version." },
         { q: "I have a solar inverter. Is this the right one?", a: "For a hybrid or on-grid inverter up to 6 kW, see the SVC-10KVA (INV). It is made for solar inverters." },
       ],
@@ -598,17 +598,17 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-15k",
-    short: "For the whole home",
+    short: "Loads of 6–10 kW",
     name: "SVC Servo Stabilizer — 15kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
     tech: "SVC",
-    tagline: "Covers the whole home — geyser, ACs, motors, electronics.",
-    highlight: ["15kVA", "whole-home"],
+    tagline: "A steady 220V for loads of 6–10 kW: solar inverters, CNC and laser machines.",
+    highlight: ["15kVA", "6–10 kW"],
     // Public price (Raheel, 2026-12-04: "all prices can go public"). Rs 95,000 from 140V, Rs 120,000 from 100V.
     price: 95000,
     description:
-      "Smooth, steady voltage the moment your mains acts up. This servo motor (SVC type) stabilizer moves a carbon-brush slider across an autotransformer, not a stepped relay. So your AC, motors, and electronics get a steady 220V when the grid falls low or climbs high, up to 300V. Double coil (buck & boost), high-quality copper coil, meters on the front, and a 1-year warranty.",
+      "Built a level above ordinary stabilizers. A real servo motor moves a carbon brush over a high-quality copper coil for smooth, stepless correction, not a stepped relay. The double coil (buck & boost) raises low voltage and brings high voltage down, up to 300V. Six protections and meters on the front. For loads of 6–10 kW: bigger solar inverters, CNC and laser machines. Trusted by government and defence institutions and Pakistani industry since 1995, now supplying across Pakistan. 1-year warranty.",
     // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
     image: "assets/cards/svc15-studio.webp",
     specs: [
@@ -623,26 +623,26 @@ export const PRODUCTS: Product[] = [
     ],
     page: {
       h1: "SVC-15KVA",
-      subtitle: "Servo Motor Stabilizer for a Large Home",
-      eyebrow: "Servo motor stabilizer · whole home",
-      lede: "For a bigger house: more ACs, motors and a water pump — all at a steady 220V.",
+      subtitle: "Servo Motor Stabilizer for Loads of 6–10 kW",
+      eyebrow: "Servo motor stabilizer · 6–10 kW",
+      lede: "For loads of 6–10 kW — bigger solar inverters, CNC and laser machines — at a steady 220V.",
       tiles: [["15 kVA", "Capacity"], ["140–300V", "Input range"], ["220V ±3%", "Output"], ["Double coil", "Buck & boost"], ["Single-phase", "Supply"], ["1 year", "Warranty"]],
       versionsLabel: "Your lowest voltage",
       versions: [
         { label: "Above 140V", price: 95000, note: "140–300V version" },
         { label: "Drops to 100V", price: 120000, note: "100–300V version" },
       ],
-      featuresTitle: "Big enough for the whole house",
+      featuresTitle: "Built for bigger loads",
       featureCards: [
         { title: "Works up to 300V", text: "High voltage burns appliances. It keeps correcting up to 300V." },
         { title: "Double coil, buck & boost", text: "Two transformers raise low voltage and bring high voltage down." },
-        { title: "Smooth servo correction", text: "No steps or clicks. Easy on AC compressors and motors." },
+        { title: "Smooth servo correction", text: "No steps or clicks. Easy on motors, inverters and electronics." },
         { title: "Meters on the front", text: "See input and output voltage at a glance." },
         { title: "High-quality copper coil", text: "Copper windings and excellent raw materials." },
         { title: "1-year warranty", text: "Service from our own team in Lahore." },
       ],
       faqs: [
-        { q: "10 kVA or 15 kVA?", a: "One or two ACs with the rest of the house: SVC-10KVA. More ACs or heavy motors: SVC-15KVA. Send your load list on WhatsApp and we will check it." },
+        { q: "10 kVA or 15 kVA?", a: "Loads up to 6 kW: SVC-10KVA. Loads of 6–10 kW, a bigger solar inverter or heavy machines: SVC-15KVA. Send your load on WhatsApp and we will check it." },
         { q: "Which version do I need?", a: "Check your lowest voltage. If it stays above 140V, take the 140V version. If it drops to 100V, take the 100V version." },
         { q: "Can it run a solar inverter?", a: "For a hybrid or on-grid inverter from 6 to 10 kW, see the SVC-15KVA (INV). It is made for solar inverters." },
       ],
@@ -723,15 +723,15 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "vt-svc-20k",
-    short: "Large home or shop",
+    short: "Bigger loads",
     name: "SVC Servo Stabilizer — 20kVA",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
     tech: "SVC",
-    tagline: "For a large home or shop — available single or 3-phase.",
-    highlight: ["20kVA", "home or shop"],
+    tagline: "For bigger loads and machines — single or 3-phase.",
+    highlight: ["20kVA", "single or 3-phase"],
     description:
-      "A 20kVA servo stabilizer for a large home, shop or light commercial load. Stepless servo correction holds a steady 220V across a wide 150V–270V input, with heavy copper windings and large contacts built for continuous load. Available single-phase or three-phase, made to your supply.",
+      "A 20kVA servo stabilizer for bigger loads: large solar inverters, CNC and laser machines, and light commercial loads. Stepless servo correction holds a steady 220V across a wide 150V–270V input, with heavy copper windings and large contacts built for continuous load. Available single-phase or three-phase, made to your supply.",
     image: "assets/svc-stabilizer.png",
     specs: [
       ["Technology", "SVC — servo motor"],
@@ -744,22 +744,22 @@ export const PRODUCTS: Product[] = [
     ],
     page: {
       h1: "SVC-20KVA",
-      subtitle: "Servo Motor Stabilizer for a Large Home or Shop",
-      eyebrow: "Servo motor stabilizer · home or shop",
-      lede: "For a large home, shop or office. Single-phase or three-phase.",
+      subtitle: "Servo Motor Stabilizer for Bigger Loads",
+      eyebrow: "Servo motor stabilizer · bigger loads",
+      lede: "For bigger loads, large solar inverters and machines. Single-phase or three-phase.",
       tiles: [["20 kVA", "Capacity"], ["150–270V", "Input range"], ["220V ±3%", "Output"], ["1 or 3-phase", "Supply"], ["> 96%", "Efficiency"], ["1 year", "Warranty"]],
       featuresTitle: "For bigger loads",
       featureCards: [
         { title: "Single or three-phase", text: "Tell us your supply and we send the right one." },
         { title: "Double coil on single-phase", text: "Two transformers raise low voltage and bring high voltage down." },
-        { title: "Smooth servo correction", text: "No steps or clicks. Easy on AC compressors and motors." },
+        { title: "Smooth servo correction", text: "No steps or clicks. Easy on motors, inverters and electronics." },
         { title: "High and low cut-off", text: "Switches off before bad voltage reaches your load." },
         { title: "Overload protection", text: "Cuts off if the load is too big, and waits before it restarts." },
         { title: "1-year warranty", text: "Service from our own team in Lahore." },
       ],
       faqs: [
         { q: "Single-phase or three-phase?", a: "Check your meter, or send a photo of it on WhatsApp and we will tell you." },
-        { q: "What can it run?", a: "A large home with several ACs, or a shop or office. Send your load list on WhatsApp and we will check the size." },
+        { q: "What can it run?", a: "Bigger loads: a large solar inverter, CNC or laser machines, or a light commercial load. Send your load on WhatsApp and we will check the size." },
       ],
       askLine: "Send your load and whether your supply is single or three-phase. We reply the same day.",
     },
