@@ -4,7 +4,8 @@ import { SITE } from "@/lib/site";
 import { showcaseFor, siblingFamilies, type FamilyMeta } from "@/lib/showcase-data";
 import { getT, getContent } from "@/lib/i18n-server";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import EcomCard from "@/components/EcomCard";
+import ProductCard from "@/components/products/ProductCard";
+import { tintOf } from "@/lib/product-tint";
 import { SbIcon, SbWave, PROT_ICONS, AnnoStage, Slot } from "./primitives";
 import ShowcaseSpec from "./ShowcaseSpec";
 import { variantLabel } from "@/lib/variant-label";
@@ -118,9 +119,9 @@ export default async function Showcase({
                 {t("sh.seeall")} <span className="arrow">→</span>
               </Link>
             </div>
-            <div className="ec-grid">
+            <div className="pl-grid pl-pb">
               {members.map((m) => (
-                <EcomCard key={m.id} p={m} />
+                <ProductCard key={m.id} p={m} tint={tintOf(m)} from="showcase" />
               ))}
             </div>
           </div>

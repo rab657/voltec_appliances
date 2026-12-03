@@ -6,17 +6,20 @@ import { whatsappLink } from "@/lib/products";
 import { track } from "@/lib/analytics";
 import { WhatsAppIcon } from "@/components/icons";
 import { useI18n } from "@/components/I18nProvider";
+import "@/styles/products.css";
 
-// Listing card (products redesign, 2026-12-03). Every card in a row is identical:
-// a fixed-height photo box, the name (two lines reserved), one 3–4 word line
-// (`Product.short`), then price and View + WhatsApp pinned to the bottom.
-// Raheel: "different sizes and shit unacceptable" + "3-4 words". Specs live on
-// the product page. On phones it becomes a list row. The whole card links to the
-// product page (stretched link); the WhatsApp button sits above that link.
+// Product card used everywhere products are listed (/products, homepage best
+// sellers, showcase pages, "Others in this line" on product pages). Every card
+// in a row is identical: a fixed-height photo box, the name (two lines
+// reserved), then the price (when public) and WhatsApp on one row.
+// Raheel, 2026-12-03: "different sizes and shit unacceptable", then "too much
+// fucking text… remove two acs etc": no use line, no specs, no "View" link.
+// Specs live on the product page. On phones it becomes a list row. The whole
+// card links to the product page (stretched link); WhatsApp sits above it.
 
 const src = (s: string) => (s.startsWith("/") || s.startsWith("http") ? s : `/${s}`);
 
-export default function ProductCard({ p, tint }: { p: Product; tint: string }) {
+export default function ProductCard({ p, tint, from = "listing" }: { p: Product; tint: string; from?: string }) {
   const { t, lc } = useI18n();
   const href = `/products/${p.id}`;
   const upcoming = p.status === "upcoming";
@@ -37,28 +40,18 @@ export default function ProductCard({ p, tint }: { p: Product; tint: string }) {
             {lc(p.name)}
           </Link>
         </h3>
-        <p className="pc-line">{p.short ? lc(p.short) : " "}</p>
         <div className="pc-foot">
-          {p.price ? (
-            <span className="pc-price">Rs {p.price.toLocaleString("en-PK")}</span>
-          ) : (
-            <span className="pc-price is-wa">{t("pl.priceWa")}</span>
-          )}
-          <div className="pc-acts">
-            <span className="pc-view" aria-hidden="true">
-              {t("pl.view")} <i>→</i>
-            </span>
-            <a
-              className="pc-wa"
-              href={whatsappLink(p.name)}
-              target="_blank"
-              rel="noopener"
-              aria-label={`WhatsApp: ${lc(p.name)}`}
-              onClick={() => track("whatsapp_click", { product: p.name, channel: "whatsapp", from: "listing" })}
-            >
-              <WhatsAppIcon /> <span>WhatsApp</span>
-            </a>
-          </div>
+          <span className="pc-price">{p.price ? `Rs ${p.price.toLocaleString("en-PK")}` : ""}</span>
+          <a
+            className="pc-wa"
+            href={whatsappLink(p.name)}
+            target="_blank"
+            rel="noopener"
+            aria-label={`WhatsApp: ${lc(p.name)}`}
+            onClick={() => track("whatsapp_click", { product: p.name, channel: "whatsapp", from })}
+          >
+            <WhatsAppIcon /> <span>WhatsApp</span>
+          </a>
         </div>
       </div>
     </article>

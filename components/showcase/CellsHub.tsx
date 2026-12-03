@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { siblingFamilies, showcaseFor, type FamilyMeta } from "@/lib/showcase-data";
 import { getT, getContent } from "@/lib/i18n-server";
-import EcomCard from "@/components/EcomCard";
+import ProductCard from "@/components/products/ProductCard";
+import { tintOf } from "@/lib/product-tint";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { Slot } from "./primitives";
 
@@ -70,9 +71,9 @@ export default async function CellsHub({
                 <div className="sb-eyebrow">{g.k}</div>
                 <h2 dangerouslySetInnerHTML={{ __html: g.title }}></h2>
               </div>
-              <div className="ec-grid">
+              <div className="pl-grid pl-pb">
                 {g.items.map((p) => (
-                  <EcomCard key={p.id} p={p} />
+                  <ProductCard key={p.id} p={p} tint={tintOf(p)} from="showcase" />
                 ))}
               </div>
             </div>

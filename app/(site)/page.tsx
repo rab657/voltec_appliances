@@ -2,7 +2,8 @@ import Link from "next/link";
 import { PRODUCTS } from "@/lib/products";
 import { getPublishedPosts } from "@/lib/blog";
 import { isProductInHiddenFamily } from "@/lib/showcase-data";
-import EcomCard from "@/components/EcomCard";
+import ProductCard from "@/components/products/ProductCard";
+import { tintOf } from "@/lib/product-tint";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import HomeHero from "@/components/home/HomeHero";
 import HomeRange from "@/components/home/HomeRange";
@@ -128,9 +129,9 @@ export default async function HomePage() {
               {t("cta.shopall")} <span className="arrow">→</span>
             </Link>
           </div>
-          <div className="ec-grid">
+          <div className="pl-grid pl-pb">
             {featured.map((p) => (
-              <EcomCard key={p.id} p={p} />
+              <ProductCard key={p.id} p={p} tint={tintOf(p)} from="home" />
             ))}
           </div>
         </div>

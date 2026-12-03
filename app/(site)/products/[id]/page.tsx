@@ -4,7 +4,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { PRODUCTS, getProduct } from "@/lib/products";
 import { familySlugOf, familyBySlug, membersOf, isProductInHiddenFamily } from "@/lib/showcase-data";
 import { acModel } from "@/lib/ac-products";
-import EcomCard from "@/components/EcomCard";
+import ProductCard from "@/components/products/ProductCard";
+import { tintOf } from "@/lib/product-tint";
 import JsonLd from "@/components/JsonLd";
 import ViewItemTracker from "@/components/ViewItemTracker";
 import CellDetail from "@/components/CellDetail";
@@ -379,9 +380,9 @@ export default async function ProductDetailPage({
                   {t("pdp.seeall")} <span className="arrow">→</span>
                 </Link>
               </div>
-              <div className="ec-grid">
+              <div className="pl-grid pl-pb">
                 {related.map((p) => (
-                  <EcomCard key={p.id} p={p} />
+                  <ProductCard key={p.id} p={p} tint={tintOf(p)} from="related" />
                 ))}
               </div>
             </div>
