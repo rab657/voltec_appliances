@@ -2,7 +2,7 @@
 import { whatsappLink } from "@/lib/wa-link";
 import { WhatsAppIcon } from "./icons";
 import { track } from "@/lib/analytics";
-import { adParams, getAdRef } from "@/lib/ad-ref";
+import { adParams, aiParams, getAdRef } from "@/lib/ad-ref";
 
 export default function WhatsAppButton({
   productName,
@@ -41,6 +41,7 @@ export default function WhatsAppButton({
           channel: "whatsapp",
           ...(from ? { from } : {}),
           ...adParams(),
+          ...aiParams(),
         })
       }
     >

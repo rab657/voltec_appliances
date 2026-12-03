@@ -5,7 +5,7 @@ import { whatsappLink } from "@/lib/wa-link";
 import { SITE } from "@/lib/site";
 import { WhatsAppIcon, PhoneIcon, PinIcon, MailIcon, QrIcon } from "./icons";
 import { track } from "@/lib/analytics";
-import { adParams, getAdRef } from "@/lib/ad-ref";
+import { adParams, aiParams, getAdRef } from "@/lib/ad-ref";
 import { useI18n } from "./I18nProvider";
 
 // Persistent right-edge contact rail — one tap to reach Voltec by every channel:
@@ -61,6 +61,7 @@ export default function ContactRail() {
           channel: "whatsapp",
           from,
           ...adParams(),
+          ...aiParams(),
         }),
     },
     {
