@@ -28,6 +28,11 @@ export async function GET() {
       ["g:condition", "new"],
       ["g:brand", r.brand],
       ["g:identifier_exists", "no"],
+      // Free local listings are not offered in Pakistan (Google's supported-country list, checked
+      // 2026-12-04) and local inventory ads are paid, with ads paused. Without these two lines every
+      // product carries a "Missing local inventory data" warning. Remove them to try local again.
+      ["g:excluded_destination", "Free_local_listings"],
+      ["g:excluded_destination", "Local_inventory_ads"],
     ];
     return `<item>${tags.map(([k, v]) => `<${k}>${esc(v)}</${k}>`).join("")}</item>`;
   });
