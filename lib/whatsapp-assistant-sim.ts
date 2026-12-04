@@ -5,7 +5,7 @@
 
 import { ConverseCommand, type BedrockRuntimeClient, type ConverseCommandInput } from "@aws-sdk/client-bedrock-runtime";
 import { z } from "zod";
-import { DEFAULT_STYLE, EMPTY_SETTINGS, type AiSettings, type PriceRow, type ReplyKey } from "./whatsapp-assistant-core";
+import { BANK_TITLE, DEFAULT_STYLE, EMPTY_SETTINGS, type AiSettings, type PriceRow, type ReplyKey } from "./whatsapp-assistant-core";
 
 export interface SimTurn {
   from: "customer" | "voltec";
@@ -185,6 +185,10 @@ export function coerceSettings(x: unknown): AiSettings | null {
   const replies: Partial<Record<ReplyKey, string>> = {};
   if (o.replies && typeof o.replies === "object")
     for (const [k, v] of Object.entries(o.replies as Record<string, unknown>)) if (typeof v === "string" && v.trim()) replies[k as ReplyKey] = v.slice(0, 1000);
+  // The "Bank details" saved reply travels with the unsaved settings: pull it out
+  // (as loadAiSettings does) so a preview sends it exactly and the model never sees it.
+  const saved = Array.isArray(o.quickReplies) ? (o.quickReplies as Array<Record<string, unknown>>) : [];
+  const bank = saved.find((q) => BANK_TITLE.test(str(q.title, 40)) && str(q.text, 1500).trim());
   return {
     ...EMPTY_SETTINGS,
     prices,
@@ -195,12 +199,11 @@ export function coerceSettings(x: unknown): AiSettings | null {
     replies,
     style: str(o.style, 3000).trim() === DEFAULT_STYLE.trim() ? "" : str(o.style, 3000),
     split: Boolean(o.split),
-    quickReplies: Array.isArray(o.quickReplies)
-      ? (o.quickReplies as Array<Record<string, unknown>>)
-          .filter((q) => q.ai !== false)
-          .slice(0, 60)
-          .map((q) => ({ title: str(q.title, 40), text: str(q.text, 1500) }))
-          .filter((q) => q.title && q.text)
-      : [],
+    quickReplies: saved
+      .filter((q) => q !== bank && q.ai !== false)
+      .slice(0, 60)
+      .map((q) => ({ title: str(q.title, 40), text: str(q.text, 1500) }))
+      .filter((q) => q.title && q.text),
+    bankDetails: bank ? str(bank.text, 1500).trim() : typeof o.bankDetails === "string" ? o.bankDetails.slice(0, 1500).trim() : "",
   };
 }

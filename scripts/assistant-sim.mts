@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import Anthropic from "@anthropic-ai/sdk";
 import fs from "node:fs";
 import { awsClients, makeBedrockDecider, normaliseDecision, transcribeVoiceNote } from "../lib/whatsapp-assistant-aws";
+import { coerceSettings } from "../lib/whatsapp-assistant-sim";
 import {
   DEBOUNCE_MS,
   HANDOFF_QUIET_MS,
@@ -301,6 +302,13 @@ test("the AI never types an account number itself: nothing sent, chat to Raheel"
   // Prices, phone numbers and size lists are fine.
   for (const ok of ["Rs 88,000 final", "0321 1644447 par call karein", "1, 3, 5, 7, 10, 15, 20, 30 kVA"])
     assert.equal(fillBank(decision("reply", ok), BANK).action, "reply", ok);
+});
+
+test("an Ops preview carries the Bank details saved reply as bankDetails, never as a saved reply for the model", () => {
+  const c = coerceSettings({ quickReplies: [{ title: "Bank details", text: BANK, ai: false }, { title: "Location", text: "Abid Market" }] })!;
+  assert.equal(c.bankDetails, BANK);
+  assert.deepEqual(c.quickReplies.map((q) => q.title), ["Location"]);
+  assert.equal(coerceSettings({ quickReplies: [] })!.bankDetails, "");
 });
 
 test("the AI is told to use {bank_details} only when accounts are saved, and never sees them", () => {
