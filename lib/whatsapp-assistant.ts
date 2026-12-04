@@ -147,10 +147,12 @@ async function alertOwner(a: OwnerAlert): Promise<string | null> {
 // ── Voice notes → text (Amazon Transcribe; see whatsapp-assistant-aws.ts) ──
 
 const STT_LANGUAGE = process.env.WHATSAPP_TRANSCRIBE_LANGUAGE || "hi-IN";
-// Streaming transcription runs at roughly 2x real time, and the whole reply must
-// finish inside the route's 60s. A ~45s voice note is ~50 KB of Opus; anything
-// over ~75s goes straight to Raheel instead.
-const MAX_VOICE_BYTES = 90_000;
+// Streaming transcription runs at about real time: the first installer-ad lead's
+// 52s voice note (125 KB, ~2.4 KB a second) took 48s on 2026-12-04, and the old
+// 90 KB cap + 60s route sent it to Raheel unanswered. The webhook now has 300s,
+// so ~2 minutes of voice (~110s to transcribe, the burst wait overlapping it, then
+// ~20s to decide) fits with room. Longer notes go to Raheel with no message.
+const MAX_VOICE_BYTES = 300_000;
 
 async function transcribeWithAws(aws: AwsClients, m: InboundMessage): Promise<string | null> {
   const mediaId = m.audio?.id;

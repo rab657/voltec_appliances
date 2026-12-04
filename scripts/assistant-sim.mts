@@ -193,8 +193,8 @@ test("on: a burst of three messages gets one reply", async () => {
   assert.equal(outs.filter((o) => o.status === "skipped" && o.why === "newer-message").length, 2);
 });
 
-test("hand-over: holding message once, then out until Raheel hands it back", async () => {
-  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "Raheel jald jawab dein ge.", "dealer_or_quote"));
+test("hand-over: the AI's last real line once, then out until Raheel hands it back", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "Chalein, 80,000 final, sirf aap ke liye.", "ready_to_buy"));
   await handleMessage(h.deps, h.inbound(ALI, "20 pcs dealer rate"));
   h.advance(60_000);
   assert.equal((await handleMessage(h.deps, h.inbound(ALI, "jaldi batain"))).status, "skipped");
@@ -205,8 +205,8 @@ test("hand-over: holding message once, then out until Raheel hands it back", asy
   assert.equal((await handleMessage(h.deps, h.inbound(ALI, "10 kva?"))).status, "done");
 });
 
-test("service / other / unclear hand-overs go to Raheel with no message, even if the model wrote one", async () => {
-  for (const reason of ["service", "other", "unclear"] as const) {
+test("every hand-over but ready_to_buy goes to Raheel with no message, even if the model wrote one (no bot filler)", async () => {
+  for (const reason of ["service", "other", "unclear", "media", "cells", "sizing", "dealer_or_quote", "price_missing"] as const) {
     const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "Raheel khud aap ko yahin bata sakenge.", reason, "vt-svc-10k"));
     const out = await handleMessage(h.deps, h.inbound(ALI, "kit 2 dafa jal gayi, resale value kya hai?"));
     assert.equal(out.action, "handoff");
@@ -261,10 +261,11 @@ test("refer_riaz: an unlisted size gets Raheel's Riaz Sb message, no photo, and 
   assert.equal(raw.photo, null);
 });
 
-test("refer_riaz with no saved wording: a holding line, never the model's own text", async () => {
+test("refer_riaz with no saved wording: nothing sent (never the model's own text), chat to Raheel", async () => {
   const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "Riaz Sb ka number 0300 1234567 hai.", "refer_riaz"));
   await handleMessage(h.deps, h.inbound(ALI, "100 kva 3 phase chahiye"));
-  assert.deepEqual(h.sent, [{ to: ALI, text: "Main check kar ke aap ko yahin batata hoon." }]);
+  assert.deepEqual(h.sent, []);
+  assert.deepEqual(h.chat.handovers, ["refer_riaz"]);
 });
 
 test("refer_shop: fridge buyers get the shop number ({landline} filled), no photo", async () => {
@@ -445,17 +446,42 @@ test("voice note: the AI's Roman Urdu version replaces the Hindi-script transcri
   assert.equal(h.rows.find((r) => r.type === "audio")!.body, "[voice note] Mujhe 10 kVA ka stabilizer chahiye");
 });
 
-test("voice note without transcription: handed to Raheel, no AI", async () => {
+test("voice note without transcription: handed to Raheel, no AI, and no 'message mil gaya' line", async () => {
   const h = setup({ WHATSAPP_ASSISTANT: "on" });
   const o = await handleMessage(h.deps, h.inbound(ALI, "", "audio"));
   assert.equal(o.status === "done" && o.reason, "media");
   assert.equal(h.decideCalls(), 0);
+  assert.deepEqual(h.sent, []);
+  assert.deepEqual(h.chat.handovers, ["media"]);
+});
+
+test("a photo goes to Raheel with no message", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" });
+  const o = await handleMessage(h.deps, h.inbound(ALI, "", "image"));
+  assert.equal(o.status === "done" && o.reason, "media");
+  assert.deepEqual(h.sent, []);
+});
+
+test("a long voice note: the burst wait overlaps transcription (no extra 15s on top)", async () => {
+  let tick: (ms: number) => void = () => {};
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Ji, 10 kVA single phase hai?"), async () => { tick(20_000); return "दस केवीए"; });
+  tick = h.advance;
+  const t0 = h.deps.now();
+  const o = await handleMessage(h.deps, h.inbound(ALI, "", "audio"));
+  assert.equal(o.status, "done");
+  assert.equal(h.deps.now() - t0, 20_000); // transcription only, no extra 15s wait
+  assert.equal(h.sent.length, 1);
+  const h2 = setup({ WHATSAPP_ASSISTANT: "on" });
+  const t1 = h2.deps.now();
+  await handleMessage(h2.deps, h2.inbound(ALI, "10 kva?"));
+  assert.equal(h2.deps.now() - t1, DEBOUNCE_MS); // a text still waits the full burst window
 });
 
 test("transcription error: handed to Raheel", async () => {
   const h = setup({ WHATSAPP_ASSISTANT: "on" }, undefined, async () => { throw new Error("stt down"); });
   const o = await handleMessage(h.deps, h.inbound(ALI, "", "audio"));
   assert.equal(o.status === "done" && o.reason, "media");
+  assert.deepEqual(h.sent, []);
 });
 
 // ── Settings from the Ops "WhatsApp AI" page ────────────────────────────────

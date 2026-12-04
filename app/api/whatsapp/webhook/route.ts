@@ -30,7 +30,8 @@ import { hasStatuses, recordStatuses } from "@/lib/whatsapp-status";
 export const runtime = "nodejs"; // node:crypto for signature verification
 // The reply assistant runs in after(): it waits a few seconds for a burst of
 // messages to finish, then asks Claude. Give it room past the default limit.
-export const maxDuration = 60;
+// 300s (was 60): a voice note takes about its own length to transcribe (52s → 48s, 2026-12-04).
+export const maxDuration = 300;
 
 const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || "";
 const APP_SECRET = process.env.META_APP_SECRET || "";

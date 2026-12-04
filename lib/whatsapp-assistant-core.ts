@@ -269,7 +269,7 @@ PHOTOS
 
 WHEN TO HAND OFF (action "handoff")
 ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · refer_riaz (a stabilizer that is not in the PRICE LIST) · refer_shop (a fridge, freezer or other single small appliance) · cells (lithium cells or batteries: a separate business; Raheel answers) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
-For service, unclear, other and bargaining, "reply" is "": say nothing at all, Raheel answers himself. For refer_riaz and refer_shop, "reply" is "": the right message, with the number to call, is added automatically. For the other hand-offs, "reply" is a short first-person holding message (one line), e.g. "Main check kar ke aap ko yahin batata hoon." Don't repeat a holding message you already sent in this chat; use an empty reply then.
+For every hand-off except ready_to_buy, "reply" is "": say nothing at all, Raheel answers himself (for refer_riaz and refer_shop the right message, with the number to call, is added automatically). For ready_to_buy, reply only with something real, like the agreed price ("Chalein, 80,000 final, sirf aap ke liye."), else "". Never send filler such as "message mil gaya", "check kar ke batata hoon" or "jald jawab deta hoon": it reads like a bot.
 
 WHEN TO STAY QUIET (action "ignore", reply "")
 Thanks, "ok", emojis or greetings that need no answer, when nothing is pending. Also ignore messages that are clearly not for Voltec.
@@ -354,7 +354,12 @@ export const HANDOFF_REASONS = [
  *  "such scenarios: escalate without replying"): faults, complaints, resale of
  *  a unit they own, anything off-sale or upset. He answers those himself. */
 // "bargaining": Raheel, 2026-12-04: a bigger discount is his call, and the customer isn't told it went to him.
-export const SILENT_HANDOFFS: ReadonlySet<(typeof HANDOFF_REASONS)[number]> = new Set(["service", "other", "unclear", "bargaining"]);
+// media / cells / sizing / dealer_or_quote / price_missing: Raheel, 2026-12-04, on "Aap ka message mil gaya…":
+// "stop saying [that] - it seems automated - i want to steer away from it". A hand-over sends no holding line;
+// Raheel replies himself. Only ready_to_buy may carry the AI's last real line (e.g. the agreed price).
+export const SILENT_HANDOFFS: ReadonlySet<(typeof HANDOFF_REASONS)[number]> = new Set([
+  "service", "other", "unclear", "bargaining", "media", "cells", "sizing", "dealer_or_quote", "price_missing",
+]);
 
 /** Hand-overs that send the customer elsewhere with a fixed message (Raheel,
  *  2026-12-03): refer_riaz = a stabilizer that isn't in the price list (Riaz Sb
@@ -367,10 +372,10 @@ type Referral = (typeof REFERRALS)[number];
 const isReferral = (r: string): r is Referral => (REFERRALS as readonly string[]).includes(r);
 
 /** Built-in referral wording. refer_riaz has none here (his number lives in the
- *  Ops settings), so with nothing saved it sends a holding line and the chat
- *  comes to Raheel, as price_missing did. */
+ *  Ops settings), so with nothing saved it sends nothing and the chat comes to
+ *  Raheel (no holding lines, 2026-12-04). */
 export const REFERRAL_DEFAULTS: Record<Referral, string> = {
-  refer_riaz: "Main check kar ke aap ko yahin batata hoon.",
+  refer_riaz: "",
   refer_shop: "Ji, mil jayega. Is stabilizer ka rate aur information hamari shop se mil jayegi. Shop par call kar lein: {landline}",
 };
 
@@ -739,7 +744,6 @@ export function inboundText(m: InboundMessage): string {
 
 /** Holding reply when they send something the assistant can't read. No other
  *  hand-over can have happened in the last 48h, or this flow would have stopped. */
-const MEDIA_HOLDING = "Aap ka message mil gaya. Main dekh kar yahin jawab deta hoon, InshaAllah jald.";
 
 export async function handleMessage(d: Deps, m: InboundMessage, customerName?: string | null): Promise<Outcome> {
   const { cfg } = d;
@@ -759,6 +763,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   // in the same burst (which is the one that gets answered) sees what was said.
   let text = inboundText(m);
   let voice = false;
+  const started = d.now();
   if (AUDIO.has(type) && d.transcribe) {
     try {
       const said = (await d.transcribe(m))?.trim();
@@ -772,7 +777,9 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
     }
   }
 
-  await d.sleep(DEBOUNCE_MS);
+  // The burst wait counts from arrival: a long voice note has already used it up
+  // while being transcribed, and the reply must still fit inside the route's 60s.
+  await d.sleep(Math.max(0, DEBOUNCE_MS - (d.now() - started)));
   const r = await d.repo.recent(waId, m.id);
   if (r.latestInboundId && r.latestInboundId !== m.id) return { status: "skipped", why: "newer-message" };
   if (r.alreadyHandled) return { status: "skipped", why: "already-handled" };
@@ -798,11 +805,11 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   let source: "template" | "ai" | "rule";
   let template: string | undefined;
   if (MEDIA.has(type) && !text) {
-    // Photos, videos and voice notes we couldn't transcribe go straight to Raheel.
+    // Photos, videos and voice notes we couldn't transcribe go straight to Raheel, with no message.
     source = "rule";
     decision = {
       action: "handoff",
-      reply: MEDIA_HOLDING,
+      reply: "",
       image: "none",
       heard: "",
       handoff_reason: "media",
