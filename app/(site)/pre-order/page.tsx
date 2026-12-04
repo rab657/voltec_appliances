@@ -42,7 +42,7 @@ const RANGES: { name: string; tag: string; points: string[] }[] = [
 const FAQS: { q: string; a: string }[] = [
   {
     q: "When will Voltec's SCR and IGBT stabilizers be available?",
-    a: "They are coming soon. The SCR range is on its way to Lahore and arrives first; the IGBT range follows. We do not publish a date until the stock has landed. Pre-order and we contact you the day it does.",
+    a: "They are coming soon. The SCR range is on its way to Pakistan and arrives first; the IGBT range follows. We do not publish a date until the stock has landed. Pre-order and we contact you the day it does.",
   },
   {
     q: "Do I pay anything to pre-order?",
@@ -69,7 +69,7 @@ const FAQS: { q: string; a: string }[] = [
 export const metadata: Metadata = {
   title: "SCR & IGBT Solid-State Stabilizers — Coming Soon, Pre-order",
   description:
-    "Voltec's solid-state stabilizers are coming soon to Pakistan: SCR (1–10 kVA) arrives first, IGBT (550 VA–20 kVA) follows. No motor, no carbon brush. Pre-order now — no payment — and hear first when stock lands in Lahore.",
+    "Voltec's solid-state stabilizers are coming soon to Pakistan: SCR (1–10 kVA) arrives first, IGBT (550 VA–20 kVA) follows. No motor, no carbon brush. Pre-order now — no payment — and hear first when stock lands.",
   alternates: { canonical: "/pre-order" },
   openGraph: {
     type: "website",
@@ -108,7 +108,7 @@ export default async function PreorderPage() {
           <h1>SCR &amp; IGBT solid-state stabilizers are coming soon.</h1>
           <p className="page-lede" style={{ maxWidth: "62ch" }}>
             No motor. No carbon brush. Nothing that wears each time the voltage is corrected. Our SCR
-            range is on its way to Lahore and the IGBT range follows. Pre-order now and you hear first
+            range is on its way to Pakistan and the IGBT range follows. Pre-order now and you hear first
             when the stock lands.
           </p>
           <p style={{ marginTop: 14, fontSize: 14, color: "var(--ink-2)" }}>

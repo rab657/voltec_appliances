@@ -33,7 +33,7 @@ const FEED_IMAGES = new Set([
 const TRUST =
   "Trusted by government and defence institutions and Pakistani industry since 1995, and now supplying customers across Pakistan.";
 const SERVICE =
-  "Excellent customer service: tested live in front of you before you pay, 1-year warranty, repairs by our own service team in Lahore, and WhatsApp support 24/7.";
+  "Excellent customer service: tested live in front of you before you pay, 1-year warranty, repairs by our own service team, and WhatsApp support 24/7 from anywhere in Pakistan.";
 const SURGE = "surge protection from the high-voltage cut-off and a start-up delay that holds back the jump when power returns";
 const SVC_MAIN = (what: string) =>
   `${what} is built a level above ordinary stabilizers, with high-quality parts: a high-quality copper coil, excellent raw materials and a real servo motor that corrects smoothly, not in jumps. It keeps correcting up to 300V, where many stabilizers cut off at 250–270V, and holds 220V ±3%. Protection: high and low voltage cut-off, overload, short circuit, over-heat, and ${SURGE}. Double coil (buck & boost): two transformers raise low voltage and bring high voltage down. ${TRUST} ${SERVICE}`;
@@ -51,7 +51,7 @@ const FEED_COPY: Record<string, string> = {
   "vt-avr-a100-r4": AC("The Voltec A-100 R4 AC stabilizer", "100V, for severe low-voltage areas"),
   "vt-ind-50k": `The Voltec SJW-50KVA 3-phase servo stabilizer is built with high-quality parts: a high-quality copper coil and excellent raw materials. Protection: over- and under-voltage cut-off, phase-failure cut-off, and a delay before the load reconnects. A bypass switch for service, and digital volt and amp meters. Buck & boost: it raises low voltage and brings high voltage down, 150–260V per phase in, 220V ±2.5% out. For factories and any 3-phase load. ${TRUST} ${SERVICE}`,
   "vt-ind-60k": `The Voltec SJW-60KVA 3-phase servo stabilizer is built with high-quality parts: a high-quality copper coil and excellent raw materials. Protection: over- and under-voltage cut-off, phase-failure cut-off, and a delay before the load reconnects. Buck & boost with a double transformer: it boosts low voltage and cuts high voltage, 220–470V in, 380V ±3% out. For laser and CNC machines and factory lines. ${TRUST} ${SERVICE}`,
-  "vt-eve-lf100": "Genuine EVE LF100LA Grade-A lithium iron phosphate (LiFePO4) prismatic cell, 3.2V 100Ah, 5,000+ cycles, QR-traceable, direct from EVE Energy, with the batch test report. For battery pack assemblers, dealers and factories building lithium batteries. Excellent customer service: tested in front of you before you pay, and WhatsApp support 24/7. Voltec, Lahore: trusted by government and defence institutions and Pakistani industry since 1995.",
+  "vt-eve-lf100": "Genuine EVE LF100LA Grade-A lithium iron phosphate (LiFePO4) prismatic cell, 3.2V 100Ah, 5,000+ cycles, QR-traceable, direct from EVE Energy, with the batch test report. For battery pack assemblers, dealers and factories building lithium batteries. Excellent customer service: tested in front of you before you pay, and WhatsApp support 24/7. Voltec: trusted by government and defence institutions and Pakistani industry since 1995.",
 };
 
 // The ChatGPT Business Hub profile's website is https://www.voltecappliances.com, and the hub
@@ -76,7 +76,7 @@ function row(p: Product) {
   return {
     item_id: p.id,
     title: title.slice(0, 150),
-    description: plain(`${FEED_COPY[p.id] ?? p.description ?? p.tagline ?? ""}${versionLine}${isCell ? " Sold by the carton of 8 cells." : ""} Order on WhatsApp +92 321 1644447 or at our Abid Market showroom, Lahore.`).slice(0, 5000),
+    description: plain(`${FEED_COPY[p.id] ?? p.description ?? p.tagline ?? ""}${versionLine}${isCell ? " Sold by the carton of 8 cells." : ""} Order from the product page on voltecappliances.com via WhatsApp +92 321 1644447; delivered anywhere in Pakistan.`).slice(0, 5000),
     url: `${PROFILE_SITE}/products/${p.id}`,
     brand: isCell ? "EVE" : "Voltec",
     seller_name: "Voltec Appliances",

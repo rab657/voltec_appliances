@@ -9,9 +9,9 @@ import { VOLTEC_ORG } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
-  title: "Contact — WhatsApp, Call or Visit Us in Lahore",
+  title: "Contact Voltec — WhatsApp or Call From Anywhere in Pakistan",
   description:
-    "Reach Voltec's Lahore team on WhatsApp, by phone, or email for product selection, bulk pricing, and free factory site surveys across Pakistan.",
+    "Reach Voltec from anywhere in Pakistan on WhatsApp, by phone, or email for product selection, bulk pricing, and free factory site surveys across Pakistan.",
   alternates: { canonical: "/contact" },
 };
 

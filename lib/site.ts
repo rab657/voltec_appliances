@@ -5,7 +5,7 @@ export const SITE = {
   shortName: "Voltec",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://voltecappliances.com",
   description:
-    "Manufacturer & importer of voltage stabilizers and lithium cells. Servo motor (SVC) stabilizers, three-phase industrial systems and AVR relay stabilizers, plus genuine EVE LiFePO4 lithium cells as an authorised EVE distributor. SCR and IGBT stabilizers coming soon. Lahore, Pakistan, since 1995. Serving Pakistan, the UAE and China.",
+    "Manufacturer & importer of voltage stabilizers and lithium cells. Servo motor (SVC) stabilizers, three-phase industrial systems and AVR relay stabilizers, plus genuine EVE LiFePO4 lithium cells as an authorised EVE distributor. SCR and IGBT stabilizers coming soon. A nationwide Pakistani brand since 1995: order on the website via WhatsApp, delivered anywhere in Pakistan. Head office and showroom in Lahore; bulk and export supply to the UAE and China.",
   locale: "en-PK",
   // Primary line — Pakistan sales + WhatsApp. Every PK-facing CTA uses this.
   phone: "+92-321-1644447",

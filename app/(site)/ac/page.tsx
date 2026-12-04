@@ -48,7 +48,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Where can I buy? Do you deliver?",
-    a: "Right now we serve Lahore — visit our showroom on Abid Market (10:30am–8:30pm) to see the stabilizers working, or order online for delivery within Lahore. Message us on WhatsApp and we'll help you pick the right model before you come.",
+    a: "Anywhere in Pakistan. Order on WhatsApp and we send it to your city by cargo (freight on the quote); in Lahore you can also order online here for home delivery or pickup. Not sure which model? Message us on WhatsApp and we'll help you pick.",
   },
 ];
 
@@ -171,7 +171,7 @@ export default async function AcPage() {
             ))}
           </div>
           <p className="med-scope" style={{ marginTop: 22 }}>
-            Pick by how low your voltage drops at night. Or visit our Lahore showroom — details below.
+            Pick by how low your voltage drops at night. We deliver anywhere in Pakistan.
           </p>
         </div>
       </section>
@@ -337,7 +337,7 @@ export default async function AcPage() {
           </h2>
           <p style={{ maxWidth: "50ch", margin: "0 auto 26px", fontSize: 16, lineHeight: 1.6, color: "oklch(85% 0.02 250 / 0.9)" }}>
             Tell us your AC size on WhatsApp. We&apos;ll confirm the right model the same day —
-            then pick it up at our Lahore showroom, or get it delivered within Lahore.
+            then we deliver it anywhere in Pakistan, or you pick it up at our showroom in Lahore.
           </p>
           <WhatsAppButton productName="AC Stabilizer — help me pick (1/1.5 ton)" variant="light" lead>
             Get my AC stabilizer

@@ -32,15 +32,15 @@ const HOME_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Are Voltec's EVE lithium cells genuine?",
-    a: "Yes. We supply genuine Grade-A prismatic LFP cells from EVE, one of the world's top cell makers. Every cell is laser-welded, carries a scannable factory QR code, and is matched for capacity and voltage at our Lahore facility before it ships. Genuine LFP lasts 5,000+ cycles — over a decade of daily use.",
+    a: "Yes. We supply genuine Grade-A prismatic LFP cells from EVE, one of the world's top cell makers. Every cell is laser-welded, carries a scannable factory QR code, and is matched for capacity and voltage before it ships. Genuine LFP lasts 5,000+ cycles — over a decade of daily use.",
   },
   {
     q: "Inverter, SCR, servo or relay stabilizer — what's the difference?",
     a: "A relay (AVR) stabilizer is the cheapest and fixes voltage in steps — best for one appliance. A servo (SVC) stabilizer uses a motor to correct voltage smoothly to ±3% — best for solar inverters, machines and any load bigger than one appliance. An SCR (thyristor) stabilizer is solid-state with no moving parts and switches faster than a servo, correcting in steps to ±5% — the cost-effective way to protect tier-1 sensitive equipment like laser machines. An inverter (IGBT) stabilizer is fully electronic and corrects steplessly with a clean pure-sine output — best for your most sensitive, highest-precision equipment. Voltec supplies relay and servo stabilizers today; our SCR and IGBT range is coming soon, with pre-orders open.",
   },
   {
-    q: "Where is Voltec based, and do you deliver?",
-    a: "Voltec Appliances is based in Lahore, Pakistan, in power equipment since 1995. Our servo (SVC) stabilizers, three-phase systems and EVE cells are imported; our AVR relay stabilizers are made in Pakistan. We ship Pakistan-wide and supply bulk and export orders to the UAE and China. Message us on WhatsApp at +92 321 1644447 for stock, pricing and freight.",
+    q: "Do you deliver across Pakistan?",
+    a: "Yes. Voltec Appliances is a nationwide Pakistani brand, in power equipment since 1995: order from any product page on WhatsApp and we deliver to your city (Lahore by our own team, every other city by cargo). Head office and showroom: Lahore. Our servo (SVC) stabilizers, three-phase systems and EVE cells are imported; our AVR relay stabilizers are made in Pakistan. We also supply bulk and export orders to the UAE and China. Message us on WhatsApp at +92 321 1644447 for stock, pricing and freight.",
   },
   {
     q: "Do you supply businesses, factories and bulk orders?",

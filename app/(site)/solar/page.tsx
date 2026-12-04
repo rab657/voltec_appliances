@@ -36,7 +36,7 @@ const WHY: string[] = [
   "High-quality copper coil and excellent raw materials — lasts much longer",
   "Works on very high voltage (up to 300V)",
   "1-year warranty",
-  "Delivery in Lahore, or pickup",
+  "Delivered anywhere in Pakistan",
   "Free advice — we help you choose the right size",
 ];
 
@@ -59,14 +59,14 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Do you deliver? What about warranty?",
-    a: "We deliver in Lahore, or you can pick up. Every stabilizer comes with a 1-year warranty. Message us and we'll arrange it.",
+    a: "We deliver anywhere in Pakistan: Lahore with our own team, every other city by cargo (freight on the quote). Every stabilizer comes with a 1-year warranty. Message us and we'll arrange it.",
   },
 ];
 
 export const metadata: Metadata = {
   title: "Solar Inverter Keeps Shutting Down? The Easy Fix",
   description:
-    "Is your solar inverter switching off when the voltage goes high? A Voltec stabilizer keeps the voltage steady so your inverter stays on. High-quality copper coil, 1-year warranty, delivery in Lahore. Message us on WhatsApp.",
+    "Is your solar inverter switching off when the voltage goes high? A Voltec stabilizer keeps the voltage steady so your inverter stays on. High-quality copper coil, 1-year warranty, delivered anywhere in Pakistan. Message us on WhatsApp.",
   alternates: { canonical: "/solar" },
   openGraph: {
     type: "website",

@@ -49,7 +49,7 @@ const SLIDES: Slide[] = [
     scene: {
       img: "/assets/home/scene-brand.jpg", W: 2000, H: 1341, z: 1.12, fx: 0.78, fy: 0.5, mfx: 0.72, mfy: 0.5,
       lines: [[[74.2, 62.5], [74.2, 41.5]], [[66, 33], [59.6, 33]]],
-      alt: "Voltec SVC-10KVA servo stabilizer connected to a solar inverter in a Lahore home",
+      alt: "Voltec SVC-10KVA servo stabilizer connected to a solar inverter in a Pakistani home",
     },
   },
   {

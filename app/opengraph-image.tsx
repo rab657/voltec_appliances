@@ -50,7 +50,7 @@ export default function OpengraphImage() {
             Power you can rely on. Power that never quits.
           </div>
           <div style={{ display: "flex", fontSize: 28, color: "#e8d9c4", maxWidth: 900 }}>
-            Voltage stabilizers · EVE lithium cells · power electronics — Lahore, since 1995.
+            Voltage stabilizers · EVE lithium cells · power electronics — across Pakistan since 1995.
           </div>
         </div>
 

@@ -181,7 +181,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
       { q: "What size inverter stabilizer do I need for my home?", a: "Add up your load. A TV, router and lights need about 550VA–2kVA. One inverter AC plus a fridge needs about 5kVA. A full home with two ACs and a geyser needs 10–15kVA. A large home or shop needs 20kVA. If you are unsure, message us your appliance list and we will size it for you." },
       { q: "Is an IGBT inverter stabilizer better than a servo (SVC) stabilizer?", a: "For homes and sensitive electronics, yes. The inverter type corrects voltage instantly (0 ms) with no moving parts, runs silently, and needs no maintenance. A servo (SVC) stabilizer uses a motor and carbon brush that wear out over time. Servo is still a good choice for some heavy motor loads." },
       { q: "Will it protect my inverter AC and refrigerator?", a: "Yes. It gives a clean, pure sine output (THD under 3%) and holds 220 V across a wide 90–310 V input. That protects inverter AC compressors, fridge compressors, LED TVs and other sensitive appliances from low voltage and surges." },
-      { q: "Do you deliver across Pakistan, and do you export?", a: "Yes. We ship Pakistan-wide from our Lahore facility, and we supply bulk and export orders to the UAE and the region. Message us on WhatsApp for stock, lead time and freight." },
+      { q: "Do you deliver across Pakistan, and do you export?", a: "Yes. We deliver anywhere in Pakistan, and we supply bulk and export orders to the UAE and the region. Message us on WhatsApp for stock, lead time and freight." },
     ],
   },
 
@@ -228,7 +228,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
         { n: "03", title: "Wide 140–280 V input", desc: "Keeps working when evening voltage drops far.", img: "assets/svc/vp-wideinput.jpg" },
         { n: "04", title: "Voltage + load display", desc: "Dual LED / LCD screen shows live status.", img: "assets/svc/vp-display.jpg" },
         { n: "05", title: "Excellent raw materials", desc: "High-quality copper coil and big contacts for the full load.", img: "assets/svc/vp-inside.jpg" },
-        { n: "06", title: "Service you can reach", desc: "Our own service team in Lahore. Trusted by government and defence institutions and industry since 1995.", img: "assets/svc/vp-service.jpg" },
+        { n: "06", title: "Service you can reach", desc: "Our own service team, a WhatsApp message away anywhere in Pakistan. Trusted by government and defence institutions and industry since 1995.", img: "assets/svc/vp-service.jpg" },
       ],
       protections: ["over-volt", "under-volt", "over-temp", "short"],
     },
@@ -236,7 +236,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
       { q: "What size servo (SVC) stabilizer do I need?", a: "Size it by your load in kW: 10 kVA for loads up to 6 kW, 15 kVA for 6–10 kW, and 20 kVA or more for bigger loads. The same rule covers solar inverters (hybrid or on-grid), CNC and laser machines. If you are not sure, send us your load on WhatsApp and we will size it." },
       { q: "Is a servo (SVC) stabilizer better than a relay (AVR) one?", a: "For anything bigger than one appliance, yes. A servo stabilizer corrects voltage smoothly and holds a tight ±3%, while a relay AVR jumps in steps of ±5–10%. The smooth correction is much easier on AC compressors, fridges and motors, and it covers a wider input range." },
       { q: "Should I buy a servo (SVC) or an inverter (IGBT) stabilizer?", a: "For most homes and shops, the servo (SVC) is the proven, value choice and handles motor loads well. The inverter (IGBT) type is coming soon: it suits sensitive or precision equipment — laser, CNC, medical or lab gear — that needs instant 0 ms correction and a clean pure sine. You can pre-order it now." },
-      { q: "Does a servo stabilizer need maintenance?", a: "A little. It uses a motor and a carbon brush that move a slider across the winding, so the brush wears slowly over years and can be replaced. We service what we sell, from our Lahore showroom." },
+      { q: "Does a servo stabilizer need maintenance?", a: "A little. It uses a motor and a carbon brush that move a slider across the winding, so the brush wears slowly over years and can be replaced. We service what we sell." },
       { q: "What input voltage range does it work in?", a: "The Voltec SVC servo range holds a steady 220 V output across a wide 140–280 V input, so it keeps working through Pakistan's evening voltage drops and surges." },
       { q: "Do you deliver across Pakistan, and do you export?", a: "Yes. We ship Pakistan-wide and supply bulk and export orders to the UAE and the region. Message us on WhatsApp for stock, lead time and freight." },
     ],
@@ -419,7 +419,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
     stats: [["6,000", "+", "Cycle life"], ["3.2", "V", "Nominal"], ["-20–55", "°C", "Operating temp"], ["5", "yr", "Warranty"]],
     hero: {
       eyebrow: "Genuine, traceable", title: "Grade-A cells, <em>matched and checked</em>.",
-      intro: "Every cell is laser-welded and carries a scannable factory QR code. We match each one for capacity and voltage at our Lahore facility before it joins your bank.",
+      intro: "Every cell is laser-welded and carries a scannable factory QR code. We match each one for capacity and voltage before it joins your bank.",
       slot: "Drop prismatic cell render",
       callouts: [
         { pos: "tl", icon: "terminal", title: "Laser-welded terminals", desc: "Low-resistance posts that take vibration." },
@@ -453,7 +453,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
     faqs: [
       { q: "How many lithium cells do I need for a 48 V solar battery?", a: "Sixteen. A 48 V LFP battery is built from 16 cells in series (16S), each 3.2 V nominal. For 24 V use 8 cells, and for 12 V use 4 cells. Tell us your inverter voltage and backup hours and we will work out the cell count and capacity." },
       { q: "What cell size (Ah) should I choose?", a: "Match it to the energy you need. We stock the EVE LF100LA (3.2 V, 100 Ah): 16 cells in series make a 48 V bank of about 5 kWh, and two strings give about 10 kWh. Share your load in kW and the hours you need and we will size it." },
-      { q: "Why genuine EVE LFP cells and not cheaper ones?", a: "EVE is one of the top global cell makers, supplying the EV and storage industry. Genuine Grade-A EVE LFP cells are safe in Pakistan's heat, last 5,000+ cycles (over a decade of daily use), and carry a scannable QR code. We match every cell for capacity and voltage in Lahore before it ships." },
+      { q: "Why genuine EVE LFP cells and not cheaper ones?", a: "EVE is one of the top global cell makers, supplying the EV and storage industry. Genuine Grade-A EVE LFP cells are safe in Pakistan's heat, last 5,000+ cycles (over a decade of daily use), and carry a scannable QR code. We match every cell for capacity and voltage before it ships." },
       { q: "Are LFP (LiFePO4) cells safe in Pakistan's heat?", a: "Yes. Lithium iron phosphate (LFP) is the most thermally stable common lithium chemistry and works from -20 °C to +55 °C, so it is safe in rooms with no air-conditioning — much safer than NMC." },
       { q: "Lithium or lead-acid for load-shedding — which is worth it?", a: "Lithium. LFP lasts 5,000+ cycles versus a few hundred for lead-acid, gives you most of its capacity instead of half, charges faster and needs no maintenance. It costs more up front but is far cheaper per year of use." },
       { q: "Which inverters do the cells work with?", a: "Cells are sold matched and ready to build. A 48 V LFP bank works with all the major inverter brands — Victron, Deye, SRNE and Growatt. Tell us your inverter and we will confirm the setup." },
@@ -698,7 +698,7 @@ export const FAMILIES: FamilyMeta[] = [
     name: "EVE Lithium Cells",
     category: "Lithium Cells",
     categoryId: "cells",
-    blurb: "Genuine Grade-A prismatic LFP. Laser-welded, QR-traceable and matched in Lahore. The heart of every solar storage build.",
+    blurb: "Genuine Grade-A prismatic LFP. Laser-welded, QR-traceable and capacity-matched. The heart of every solar storage build.",
     image: "assets/eve-cell.png",
   },
   {
@@ -760,7 +760,7 @@ export const FAMILIES: FamilyMeta[] = [
     key: "relay",
     seoTitle: "PCB Power Relays in Pakistan — Wirell T73 & T90",
     seoDescription:
-      "Wirell PCB-mount power relays, T73 up to 10A and T90 up to 40A, with silver-alloy contacts. Stocked by the thousand in Lahore for next-day dispatch nationwide.",
+      "Wirell PCB-mount power relays, T73 up to 10A and T90 up to 40A, with silver-alloy contacts. Stocked by the thousand for next-day dispatch across Pakistan.",
     name: "Wirell PCB Relays",
     category: "Electric Parts",
     categoryId: "parts",
@@ -772,7 +772,7 @@ export const FAMILIES: FamilyMeta[] = [
     key: "led",
     seoTitle: "7-Segment LED Display Modules — 5630 & 4630 Series",
     seoDescription:
-      "Bright 7-segment LED display modules for stabilizer fronts, panel meters and instruments. 5630 and 4630 series, stocked in Lahore for next-day dispatch.",
+      "Bright 7-segment LED display modules for stabilizer fronts, panel meters and instruments. 5630 and 4630 series, in stock for next-day dispatch across Pakistan.",
     name: "7-Segment LED Displays",
     category: "Electric Parts",
     categoryId: "parts",

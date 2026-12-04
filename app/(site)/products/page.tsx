@@ -69,7 +69,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/products">)
   return {
     title: "Shop Products — Voltage Stabilizers, Lithium Cells & Industrial",
     description:
-      "Servo (SVC) and AVR relay voltage stabilizers, genuine EVE lithium cells, and three-phase industrial systems to 500 kVA — from our Lahore showroom, delivered across Pakistan.",
+      "Servo (SVC) and AVR relay voltage stabilizers, genuine EVE lithium cells, and three-phase industrial systems to 500 kVA — order on WhatsApp, delivered anywhere in Pakistan.",
     alternates: { canonical: "/products" },
   };
 }

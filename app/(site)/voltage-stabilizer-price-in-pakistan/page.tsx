@@ -47,7 +47,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Why is a Voltec stabilizer worth its price?",
-    a: "It protects equipment worth many times its price. Every Voltec servo stabilizer has a high-quality copper coil and holds 220V ±3%. The 10 and 15 kVA have a double coil (buck and boost) and keep correcting up to 300V, where many units cut off at 250–270V. You see it tested live before you pay, and it carries a 1-year warranty serviced by our own team in Lahore. Voltec has been in the stabilizer business since 1995.",
+    a: "It protects equipment worth many times its price. Every Voltec servo stabilizer has a high-quality copper coil and holds 220V ±3%. The 10 and 15 kVA have a double coil (buck and boost) and keep correcting up to 300V, where many units cut off at 250–270V. You see it tested live before you pay, and it carries a 1-year warranty serviced by our own team. Voltec has been in the stabilizer business since 1995.",
   },
   {
     q: "What is the price of a 10 kVA servo stabilizer?",
@@ -55,7 +55,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the price of a stabilizer for a 1.5 ton AC?",
-    a: "The Voltec A-100 is built for one 1 or 1.5 ton AC, and all three versions are 10,000 W. Choose by how low your voltage falls: R2 works from 150V (Rs 24,000), R3 from 120V (Rs 29,000) and R4 from 100V (Rs 32,000). 1-year warranty. You can order online with bank transfer, or buy at our Lahore showroom.",
+    a: "The Voltec A-100 is built for one 1 or 1.5 ton AC, and all three versions are 10,000 W. Choose by how low your voltage falls: R2 works from 150V (Rs 24,000), R3 from 120V (Rs 29,000) and R4 from 100V (Rs 32,000). 1-year warranty. Order on WhatsApp for delivery anywhere in Pakistan, or online with bank transfer in Lahore.",
   },
   {
     q: "Why do stabilizer prices differ so much between shops?",
@@ -63,11 +63,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Do you deliver to Islamabad, Rawalpindi and Peshawar?",
-    a: "Yes. We deliver from Lahore to Islamabad, Rawalpindi, Peshawar and across Khyber Pakhtunkhwa and the rest of Pakistan by cargo. Freight is extra and is written on your quote. Send your city and the model on WhatsApp and we reply with the total.",
+    a: "Yes. We deliver anywhere in Pakistan, including Islamabad, Rawalpindi, Peshawar and all of Khyber Pakhtunkhwa, by cargo. Freight is extra and is written on your quote. Send your city and the model on WhatsApp and we reply with the total.",
   },
   {
     q: "How do I pay, and is there a warranty?",
-    a: "You pay by bank transfer, or at our Lahore showroom when you collect. We do not offer cash on delivery. Every Voltec stabilizer carries a 1-year warranty and is serviced by our own team.",
+    a: "You pay by bank transfer, or at the showroom if you collect. We do not offer cash on delivery. Every Voltec stabilizer carries a 1-year warranty and is serviced by our own team.",
   },
   {
     q: "Which size stabilizer do I need?",
@@ -89,7 +89,7 @@ const FAQS: { q: string; a: string }[] = [
 
 const TITLE = "Voltage Stabilizer Price in Pakistan (2026) — AC, Servo & 3-Phase";
 const DESCRIPTION =
-  "Voltage stabilizer prices in Pakistan (December 2026): AC stabilizer from Rs 24,000, 10 kVA servo Rs 90,000, 15 kVA Rs 95,000, 3-phase 50 kVA Rs 340,000. 1-year warranty, Lahore showroom, delivery across Pakistan.";
+  "Voltage stabilizer prices in Pakistan (December 2026): AC stabilizer from Rs 24,000, 10 kVA servo Rs 90,000, 15 kVA Rs 95,000, 3-phase 50 kVA Rs 340,000. 1-year warranty, order on WhatsApp, delivered anywhere in Pakistan.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -154,9 +154,9 @@ export default async function StabilizerPricePage() {
             <li><strong>High-quality copper coil</strong> and excellent raw materials. Copper runs cooler and lasts.</li>
             <li><strong>Double coil, buck &amp; boost</strong> in the 10 and 15 kVA servo: it raises low voltage and brings high voltage down.</li>
             <li><strong>Keeps correcting up to 300V</strong> (10 and 15 kVA), where many stabilizers cut off at 250–270V and leave you on the bad grid.</li>
-            <li><strong>Tested live before you buy:</strong> see it hold 220V on a live demo at our Lahore showroom.</li>
+            <li><strong>Tested live before you buy:</strong> see it hold 220V on a live WhatsApp video, or at our showroom.</li>
             <li><strong>Trusted since 1995</strong> by government and defence institutions and Pakistani industry; now across Pakistan.</li>
-            <li><strong>Excellent customer service:</strong> 1-year warranty, repairs by our own team in Lahore, WhatsApp support 24/7.</li>
+            <li><strong>Excellent customer service:</strong> 1-year warranty, repairs by our own team, WhatsApp support 24/7.</li>
           </ul>
           <h2 className="med-h2">Stabilizer prices</h2>
           {/* Three columns, no minimum width: on a phone the price must be on screen
@@ -223,7 +223,7 @@ export default async function StabilizerPricePage() {
           </p>
           <p className="med-body">
             <strong>Warranty and repair.</strong> Every Voltec stabilizer has a 1-year warranty and is
-            serviced by our own team in Lahore.
+            serviced by Voltec&apos;s own team.
           </p>
           <p className="med-body">
             More detail: <Link href="/blog/compare-stabilizer-brands-pakistan">how to compare stabilizer brands</Link>{" "}
@@ -237,14 +237,20 @@ export default async function StabilizerPricePage() {
       {/* ===== Buying ===== */}
       <section className="section hairline-top">
         <div className="container med-narrow">
-          <h2 className="med-h2">Buying from Lahore, Islamabad, Rawalpindi or Peshawar</h2>
+          <h2 className="med-h2">Buying from anywhere in Pakistan</h2>
           <p className="med-body">
-            <strong>In Lahore:</strong> come to the showroom at {SITE.addressDisplay} and see a
-            stabilizer hold 220V on a live low-voltage demo. Mon–Sat, 10:30am–8:30pm.
+            <strong>Order on the website:</strong> tap Order next to the model above, or open its
+            product page, and send it on WhatsApp with your city. We reply the same day with the
+            price and freight in writing.
           </p>
           <p className="med-body">
-            <strong>Islamabad, Rawalpindi, Peshawar and across KPK:</strong> we send by cargo from
-            Lahore. Freight is extra and is written on your quote.
+            <strong>Delivery:</strong> anywhere in Pakistan. Lahore with our own team; Islamabad,
+            Rawalpindi, Peshawar, Karachi and every other city by cargo. Freight is extra and is
+            written on your quote.
+          </p>
+          <p className="med-body">
+            <strong>See it working first (optional):</strong> ask for a live test video on WhatsApp,
+            or visit the showroom at {SITE.addressDisplay}, Mon–Sat, 10:30am–8:30pm.
           </p>
           <p className="med-body">
             <strong>Payment:</strong> bank transfer, or pay at the showroom when you collect. No cash

@@ -24,7 +24,7 @@ const PILLARS: { id: string; title: string; body: string; points: string[] }[] =
   {
     id: "energy-storage",
     title: "Lithium batteries, cells & energy storage",
-    body: "Authorised EVE distributor and direct importer of genuine Grade-A EVE LiFePO4 cells — matched and QR-traceable in Lahore — for battery pack assemblers, dealers and factories building lithium batteries in Pakistan. Supplied by the carton, in volume.",
+    body: "Authorised EVE distributor and direct importer of genuine Grade-A EVE LiFePO4 cells — capacity-matched and QR-traceable — for battery pack assemblers, dealers and factories building lithium batteries in Pakistan. Supplied by the carton, in volume.",
     points: ["Grade-A EVE LiFePO4 LF100LA (100Ah)", "For pack assemblers, dealers & battery factories", "Solar & UPS energy-storage banks", "Bulk / dealer pricing on request"],
   },
   {
@@ -51,7 +51,7 @@ const TENDER: { title: string; desc: string }[] = [
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Do you supply for government or corporate tenders?",
-    a: "Yes. We are a Lahore-based importer and manufacturer since 1995 and supply industrial, corporate and institutional buyers nationwide. We prepare complete tender documentation — certified specifications, datasheets, test reports and compliance papers — and quote against your BOQ, for stabilizers and for lithium batteries, cells and energy storage. Message us your requirement and we respond with specs and pricing.",
+    a: "Yes. Voltec is a nationwide importer and manufacturer, in business since 1995, supplying industrial, corporate and institutional buyers across Pakistan. We prepare complete tender documentation — certified specifications, datasheets, test reports and compliance papers — and quote against your BOQ, for stabilizers and for lithium batteries, cells and energy storage. Message us your requirement and we respond with specs and pricing.",
   },
   {
     q: "What size three-phase stabilizer does my factory or project need?",
@@ -59,10 +59,10 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Are your lithium cells genuine EVE, and can you supply in bulk?",
-    a: "Yes — genuine Grade-A EVE LiFePO4 LF100LA (100Ah) cells, QR-traceable and capacity-matched at our Lahore facility, supplied by the carton to battery pack assemblers, dealers and battery factories. We handle volume and dealer orders for solar and UPS lithium batteries and energy storage. Message us your quantity and we will quote.",
+    a: "Yes — genuine Grade-A EVE LiFePO4 LF100LA (100Ah) cells, QR-traceable and capacity-matched, supplied by the carton to battery pack assemblers, dealers and battery factories. We handle volume and dealer orders for solar and UPS lithium batteries and energy storage. Message us your quantity and we will quote.",
   },
   {
-    q: "Do you provide installation and service, and deliver outside Lahore?",
+    q: "Do you deliver, install and service across Pakistan?",
     a: "Yes. We supply, install and service industrial systems — bypass cabinets, remote monitoring and planned engineer visits — and deliver and commission across Pakistan. Built-to-order lead time depends on capacity and configuration.",
   },
 ];
@@ -111,7 +111,7 @@ export default async function IndustrialPage() {
               <div className="med-eyebrow">For industry, corporates, dealers &amp; tenders</div>
               <h1>Stabilizers, lithium cells &amp; industrial power — at scale</h1>
               <p className="page-lede">
-                A Lahore <strong>importer &amp; manufacturer since 1995</strong>. We import voltage
+                A nationwide <strong>importer &amp; manufacturer since 1995</strong>. We import voltage
                 stabilizers — servo and heavy 3-phase to 500 kVA+ — make our own
                 AVR relay stabilizers in Pakistan, and directly import genuine <strong>Grade-A EVE lithium cells</strong> and energy-storage
                 systems. We supply industry, corporates, dealers and government tenders nationwide,
@@ -151,7 +151,7 @@ export default async function IndustrialPage() {
           <div className="med-narrow" style={{ marginBottom: 28 }}>
             <h2 className="med-h2">What we supply at scale</h2>
             <p className="med-body">
-              One partner for power quality and storage — imported and made to spec, stocked and serviced from Lahore,
+              One partner for power quality and storage — imported and made to spec, stocked, delivered and serviced across Pakistan,
               quoted against your load, BOQ or tender.
             </p>
           </div>

@@ -46,8 +46,8 @@ const FAQS: { q: string; a: string }[] = [
     a: "No. Large CT and MRI systems use power conditioning specified by the scanner maker. We protect the laser, ultrasound, X-ray, dental and lab equipment that usually has no proper protection at all.",
   },
   {
-    q: "Do you deliver outside Lahore?",
-    a: "Yes, nationwide. Our showroom is in Abid Market, Lahore, and our own team handles warranty service.",
+    q: "Do you deliver across Pakistan?",
+    a: "Yes, anywhere in Pakistan: Lahore with our own team, every other city by cargo. Order on WhatsApp from this page. Our own team handles warranty service; the head office and showroom are in Lahore.",
   },
 ];
 
@@ -210,7 +210,7 @@ export default async function MedicalPage() {
       <section className="section hairline-top hairline-bot">
         <div className="container">
           <h2 className="med-h2" style={{ textAlign: "center", marginBottom: 28 }}>
-            Power engineering in Lahore since 1995.
+            Power engineering since 1995, for clinics across Pakistan.
           </h2>
           <div className="med-stats">
             <div className="med-stat">

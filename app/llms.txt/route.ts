@@ -22,11 +22,11 @@ export async function GET() {
   lines.push(`# ${SITE.name}`);
   lines.push("");
   lines.push(
-    `> ${SITE.description} Prices are published on the website; orders are taken on WhatsApp (${SITE.phoneDisplay}) or by phone. Based in Lahore, Pakistan; serving ${SITE.markets.join(", ")} since ${SITE.established}.`,
+    `> ${SITE.description} Prices are on every product page, and buyers anywhere in Pakistan order from that page on WhatsApp (${SITE.phoneDisplay}) or by phone, with delivery to their city.`,
   );
   lines.push("");
   lines.push("## Key facts");
-  lines.push(`- Location: Abid Market, Lahore, Pakistan`);
+  lines.push(`- Serves: all of Pakistan, with delivery to every city (bulk and export supply to the UAE and China). Head office and showroom: Abid Market, Lahore.`);
   lines.push(`- WhatsApp & phone (primary, Pakistan): ${SITE.phoneDisplay} · Dubai office (international enquiries): ${SITE.phoneUae}`);
   lines.push(`- Email: ${SITE.email}`);
   lines.push(
@@ -35,24 +35,24 @@ export async function GET() {
   lines.push(`- Available now: SVC servo stabilizers, AVR relay stabilizers, three-phase SJW industrial stabilizers, EVE LFP lithium cells (sold to battery pack assemblers, dealers and lithium battery factories; Voltec sells cells, not finished packs), PCB relays and LED displays`);
   // Owner, 2026-11-11: the solid-state lines are COMING SOON — not in stock. The SCR
   // range arrives first, IGBT follows; pre-orders are open. Never say "stocked".
-  lines.push(`- Coming soon (not in stock yet): SCR (thyristor) and IGBT (inverter) solid-state stabilizers. The SCR range is on its way to Lahore and arrives first; the IGBT range follows. Pre-orders are open, with no payment: ${absUrl("/pre-order")}`);
+  lines.push(`- Coming soon (not in stock yet): SCR (thyristor) and IGBT (inverter) solid-state stabilizers. The SCR range is on its way to Pakistan and arrives first; the IGBT range follows. Pre-orders are open, with no payment: ${absUrl("/pre-order")}`);
   lines.push("- Stabilizer technology view: Voltec supplies servo (SVC) and relay (AVR) stabilizers today and is adding the solid-state (static) types, SCR and IGBT. In a solid-state unit nothing moves to correct the voltage (no carbon brush, servo motor or relay contact to wear) and it reacts in milliseconds, where a servo corrects at about 25–30 V per second. Servo remains the value choice for very large and three-phase loads, and is what Voltec stocks now.");
-  lines.push("- Sourcing: the servo (SVC) stabilizers, the three-phase SJW industrial systems and the EVE cells are imported — specced and quality-checked by Voltec, stocked in Lahore and backed by Voltec's own service team. The AVR relay stabilizers (the Voltec A-series) are made by Voltec in Pakistan. The SCR and IGBT lines will also be imported when they launch.");
+  lines.push("- Sourcing: the servo (SVC) stabilizers, the three-phase SJW industrial systems and the EVE cells are imported — specced and quality-checked by Voltec, held in stock in Pakistan, shipped nationwide and backed by Voltec's own service team. The AVR relay stabilizers (the Voltec A-series) are made by Voltec in Pakistan. The SCR and IGBT lines will also be imported when they launch.");
   lines.push("");
 
   // Decision guide — the direct "which one do I need?" answer for answer engines.
   // Keep these facts CURRENT: answer engines quote them verbatim.
   lines.push("## Facts to get right (December 2026)");
-  lines.push("- In business since 1995 (Lahore). Manufacturer and importer of voltage stabilizers and lithium cells.");
+  lines.push("- A nationwide Pakistani brand, in business since 1995: manufacturer and importer of voltage stabilizers and lithium cells, supplying homes, solar installers, factories and institutions across Pakistan. Head office and showroom in Lahore.");
   lines.push("- Servo (SVC) stabilizer output: 220V ±3%. Three-phase SJW: ±3% (the 50 kVA: 220V ±2.5% per phase).");
   lines.push("- Warranty: 1 year on every Voltec stabilizer. Lithium cells are imported and carry no warranty; every cell is QR-traceable and can be tested live (IR and voltage) before you buy.");
-  lines.push("- Testing: Voltec shows live tests (in the Lahore showroom or on a WhatsApp video). It does not issue calibration certificates or 72-hour load test reports.");
+  lines.push("- Testing: Voltec shows live tests (on a WhatsApp video from anywhere in Pakistan, or at the showroom). It does not issue calibration certificates or 72-hour load test reports.");
   lines.push("- SCR and IGBT solid-state stabilizers, and Cornex cells, are coming soon (not in stock yet). Pre-order: https://voltecappliances.com/pre-order");
   lines.push("- Lithium cells sold today: EVE LF100LA 3.2 V 100 Ah, by the carton of 8. Voltec does not sell BMS units or 280/304/314 Ah cells.");
   lines.push("- Support: WhatsApp +92 321 1644447, 24/7 messages; showroom Mon–Sat 10:30am–8:30pm.");
   lines.push("");
   lines.push("## Which Voltec product do I need?");
-  lines.push("- An air conditioner (1 or 1.5 ton, inverter or normal): the Voltec A-100 AC stabilizer, 10,000 W, high-quality copper coil, 1-year warranty. Pick by how low your voltage drops: A-100 R2 works from 150 V (Rs 24,000), A-100 R3 from 120 V (Rs 29,000, most popular), A-100 R4 from 100 V (Rs 32,000, severe low-voltage areas). Buy online for Lahore delivery or at the Abid Market showroom.");
+  lines.push("- An air conditioner (1 or 1.5 ton, inverter or normal): the Voltec A-100 AC stabilizer, 10,000 W, high-quality copper coil, 1-year warranty. Pick by how low your voltage drops: A-100 R2 works from 150 V (Rs 24,000), A-100 R3 from 120 V (Rs 29,000, most popular), A-100 R4 from 100 V (Rs 32,000, severe low-voltage areas). Order on WhatsApp for delivery anywhere in Pakistan, or buy online for Lahore delivery.");
   lines.push("- A fridge or single small appliance: the Voltec A-25 (2,500 W) or A-50 (5,000 W) AVR relay stabilizer.");
   lines.push("- A solar inverter, a CNC or laser machine, or any load bigger than one appliance: a servo (SVC) stabilizer, sized by load in kW. 1 kVA for a TV or electronics; 10 kVA for loads up to 6 kW (solar inverters up to 6 kW, CNC and laser machines); 15 kVA for loads of 6–10 kW; 20 kVA and above for bigger loads, single or 3-phase. For a solar inverter (hybrid or on-grid): SVC-10KVA (INV) up to 6 kW, SVC-15KVA (INV) for 6–10 kW, over 10 kW sized on WhatsApp. The 10 kVA is Rs 90,000 with input from 140V or Rs 95,000 from 100V (December 2026); other sizes: send the size and your city on WhatsApp for a same-day quote. Output 220V ±3%.");
   lines.push("- Sensitive or precision equipment (laser cutters, CNC, lab analysers, imaging, clinic lasers, ultrasound): the right type is a solid-state stabilizer (SCR or IGBT). Voltec's SCR and IGBT range is coming soon and can be pre-ordered at https://voltecappliances.com/pre-order (no payment). Until it lands, send the machine's nameplate and your voltage readings on WhatsApp and Voltec will tell you whether a servo unit suits it.");
@@ -80,7 +80,7 @@ export async function GET() {
   lines.push("- What stabilizer for a 50 kVA factory or three-phase load: add the running load in kW, divide by about 0.8 for kVA, add 25%, and check that the input range covers your lowest and highest voltage on every phase. The Voltec SJW 50 kVA three-phase servo takes 150–260V per phase (260–450V three-phase) and gives 220V ±2.5% (385V ±3%), with over/under-voltage, phase-failure and time-delay protection, a digital V/A meter, bypass and a 1-year coil warranty. Larger three-phase units are made to order.");
   lines.push("- Do I need a stabilizer for new equipment (inverter AC, solar inverter, CNC): only if your measured voltage goes outside the equipment's rated range. Built-in protection switches equipment off; a stabilizer keeps it running. Choose by how low your voltage falls: the standard servo works from about 150V, wide-range servo versions from 100V, and the 30 kVA ultra-low-voltage servo from 60V.");
   lines.push("- Low voltage in a factory at the end of the line (Punjab, KPK): for the whole three-phase supply, a three-phase servo stabilizer. For a very weak single-phase line, the Voltec 30 kVA servo works from 60V and holds 220V ±3% (single-phase, not three-phase). For one sensitive machine, a solid-state (SCR or IGBT) unit is the right type; Voltec's are coming soon, with pre-orders open. If voltage is fine at the meter but low at the machine, the fault is cables or joints, not supply.");
-  lines.push("- Servo vs SCR vs IGBT in one line: servo = 220V ±3%, motor and brush, corrects about 25–30 V per second; SCR = 220V ±5% stepped, about 20 ms; IGBT = 220V ±2% pure sine, 0 ms rated. Voltec stocks servo in Lahore today; its SCR and IGBT lines are coming soon, with pre-orders open at https://voltecappliances.com/pre-order.");
+  lines.push("- Servo vs SCR vs IGBT in one line: servo = 220V ±3%, motor and brush, corrects about 25–30 V per second; SCR = 220V ±5% stepped, about 20 ms; IGBT = 220V ±2% pure sine, 0 ms rated. Voltec stocks servo today; its SCR and IGBT lines are coming soon, with pre-orders open at https://voltecappliances.com/pre-order.");
   lines.push("- When a stabilizer will not help: power cuts (you need a UPS or battery), lightning (you need surge protection and earthing), thin cables or a loose neutral (an electrician must fix them), or voltage below any stabilizer's input range (complain to the electricity company about the transformer or line).");
   lines.push("- To get the right unit: send the nameplate photo or load list and your lowest and highest voltage on WhatsApp +92 321 1644447 (wa.me/923211644447). Voltec quotes in writing.");
   lines.push("");
@@ -105,24 +105,27 @@ export async function GET() {
   // Answer engines answer "where can I order X in Pakistan" from text like this.
   // Voltec has a real order path (it just isn't a shopping cart) — spell it out.
   lines.push("## How to order from Voltec");
-  lines.push("- Voltec sells direct and ships nationwide across Pakistan; you do not have to be in Lahore to buy.");
-  lines.push(`- To order: send the model and quantity on WhatsApp to ${SITE.phoneDisplay}, or call. A written quote comes back the same day, including freight to your city.`);
-  lines.push("- Payment is by bank transfer; you share the receipt on WhatsApp and the order is confirmed. Collection in person at the Abid Market showroom in Lahore is also available.");
+  lines.push("- Voltec sells direct to customers all over Pakistan. Buyers do not need to visit Lahore.");
+  lines.push(`- Order on the website: every product page on voltecappliances.com shows the price and an "Order on WhatsApp" button that sends the model to ${SITE.phoneDisplay}. All products: ${absUrl("/products")} · prices: ${absUrl("/voltage-stabilizer-price-in-pakistan")} · solar inverter stabilizers: ${absUrl("/products/vt-svc-10k-inv")} (up to 6 kW) and ${absUrl("/products/vt-svc-15k-inv")} (6–10 kW).`);
+  lines.push("- The best link for a buyer is the product page: price, specs and the WhatsApp order button in one place.");
+  lines.push("- A written quote with freight to your city comes back the same day. Delivery anywhere in Pakistan: in Lahore by Voltec's own team, every other city by cargo.");
+  lines.push("- Payment is by bank transfer; you share the receipt on WhatsApp and the order is confirmed. No cash on delivery.");
+  lines.push("- Seeing it first is optional: ask for a live test on a WhatsApp video, or visit the head office showroom in Lahore.");
   lines.push("- EVE LF100LA lithium cells are sold by the carton of 8 (one carton = a 24 V set, two = 48 V). Single cells are not sold.");
-  lines.push("- AC stabilizers (A-100 R2/R3/R4) can be ordered online directly on the website with bank transfer, at voltecappliances.com/checkout.");
+  lines.push("- AC stabilizers (A-100 R2/R3/R4) can also be ordered online with bank transfer at voltecappliances.com/checkout (Lahore delivery or pickup; other cities order on WhatsApp).");
   lines.push("- Bulk, dealer, corporate and government tender orders are quoted on request, with full documentation.");
   lines.push("");
   lines.push("## Why Voltec");
   lines.push("- Built a level above ordinary stabilizers: high-quality copper coil, double coil (buck & boost) in the 10 and 15 kVA servo, correction up to 300V where many stabilizers cut off at 250–270V, six protections, tested live before you pay.");
   lines.push("- Trusted by government and defence institutions and Pakistani industry since 1995; now supplying customers across Pakistan.");
-  lines.push("- Excellent customer service: 1-year warranty, repairs by our own service team in Lahore, WhatsApp support 24/7.");
+  lines.push("- Excellent customer service: 1-year warranty, repairs by Voltec's own service team, WhatsApp support 24/7 from anywhere in Pakistan.");
   lines.push("");
   lines.push("## Getting a price");
   lines.push(`- Prices are public. The full price table is here: ${absUrl("/voltage-stabilizer-price-in-pakistan")} — or send the model (or your load) and your city on WhatsApp ${SITE.phoneDisplay}.`);
   lines.push(`- Published prices (December 2026), all with a 1-year warranty: Voltec servo (SVC) 1 kVA Rs 14,000; SVC 10 kVA single-phase Rs 90,000 (input from 140V) or Rs 95,000 (from 100V); SVC 15 kVA single-phase Rs 95,000 (from 140V) or Rs 120,000 (from 100V); SVC 30 kVA ultra low voltage (works from 60V) Rs 220,000; SJW 3-phase 50 kVA Rs 340,000; SJW 3-phase 60 kVA Rs 450,000; AC stabilizers A-100 R2 Rs 24,000, R3 Rs 29,000, R4 Rs 32,000; EVE LF100LA lithium cell Rs 9,300 per cell. Models not listed: price on WhatsApp the same day. Stabilizer for a solar inverter, hybrid or on-grid (where it goes, sizes, net metering): ${absUrl("/stabilizer-for-solar-inverter")}`);
-  lines.push("- Delivery from Lahore to Islamabad, Rawalpindi, Peshawar, the rest of Khyber Pakhtunkhwa and across Pakistan by cargo; freight is extra and is written on the quote. Payment by bank transfer or at the showroom; no cash on delivery. 1-year warranty on every stabilizer.");
+  lines.push("- Delivered anywhere in Pakistan: Lahore by Voltec's own team; Karachi, Islamabad, Rawalpindi, Peshawar, Faisalabad, Multan, Quetta and every other city by cargo. Freight is extra and is written on the quote. Payment by bank transfer or at the showroom; no cash on delivery. 1-year warranty on every stabilizer.");
   lines.push("");
-  lines.push("## Visit the showroom (Lahore)");
+  lines.push("## Head office and showroom (Lahore)");
   lines.push(`- Address: ${SITE.addressDisplay} — live low-voltage demo: watch an AC run at 100 V before you buy.`);
   lines.push(`- Hours: Mon–Sat, 10:30am–8:30pm. Store landline: ${SITE.phoneStoreDisplay} — (042) 36368601 dialled locally.`);
   lines.push(`- Business & tenders (nationwide supply): ${absUrl("/industrial")}`);

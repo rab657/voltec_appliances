@@ -91,7 +91,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     nav: "Laser machines",
     title: "Voltage Stabilizer for Laser Machines in Pakistan — Servo Motor Type",
     description:
-      "Servo motor stabilizers for diode, IPL, Nd:YAG and CO₂ laser machines. Steady 220V ±3%, cuts high voltage up to 280V, high-quality copper coil. 10 kVA for one laser room. Lahore, nationwide delivery.",
+      "Servo motor stabilizers for diode, IPL, Nd:YAG and CO₂ laser machines. Steady 220V ±3%, cuts high voltage up to 280V, high-quality copper coil. 10 kVA for one laser room. Delivered anywhere in Pakistan.",
     eyebrow: "Aesthetic & dermatology lasers",
     h1: "Voltage stabilizer for laser machines",
     lede: "A laser machine costs lakhs and earns every day it runs. One voltage swing — low in the evening, a spike when power returns after load-shedding — can stop a session or damage its power boards. A Voltec servo motor stabilizer keeps it on a steady 220V.",
@@ -119,7 +119,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
       { q: "Is a servo stabilizer fast enough for a laser?", a: "For the voltage swings a Pakistani clinic actually sees — slow sags in the evening and the jump when power returns — yes. A Voltec servo corrects at about 28–30 volts per second and holds 220V ±3%, and its cutoff disconnects the machine if voltage goes beyond the safe range. If your machine maker asks for solid-state protection, we supply IGBT and SCR stabilizers are coming soon and open for pre-order." },
       { q: "Does it protect against high voltage?", a: "Yes. Voltec servo stabilizers bring high input — up to about 270–280V depending on the model — back down to 220V, and cut off above their limit. They do not only boost low voltage." },
       { q: "Are the windings copper?", a: "Yes. A high-quality copper coil and autotransformer, made from excellent quality raw materials." },
-      { q: "What warranty do I get?", a: "One year on all Voltec stabilizers, with service from our own team in Lahore." },
+      { q: "What warranty do I get?", a: "One year on all Voltec stabilizers, with service from Voltec's own team." },
     ],
     waMessage: WA("laser machine"),
   },
@@ -128,7 +128,7 @@ export const MEDICAL_PAGES: MedicalPage[] = [
     nav: "Ultrasound & X-ray",
     title: "Stabilizer for Ultrasound & X-Ray Machines in Pakistan — Servo Specialists",
     description:
-      "Servo motor stabilizers for ultrasound, digital X-ray, CR/DR and OPG units. Steady 220V ±3%, high and low voltage protection, high-quality copper coil. Sized to your machine by Voltec, Lahore.",
+      "Servo motor stabilizers for ultrasound, digital X-ray, CR/DR and OPG units. Steady 220V ±3%, high and low voltage protection, high-quality copper coil. Sized to your machine by Voltec, delivered anywhere in Pakistan.",
     eyebrow: "Diagnostic imaging",
     h1: "Stabilizer for ultrasound and X-ray machines",
     lede: "Ultrasound and X-ray machines are expensive to repair and slow to replace. A steady 220V supply protects their power supplies and keeps scans running through the evening sag and the surge after load-shedding.",

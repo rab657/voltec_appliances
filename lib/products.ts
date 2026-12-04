@@ -461,7 +461,7 @@ export const PRODUCTS: Product[] = [
       subtitle: "Servo Motor Stabilizer for Loads up to 6 kW",
       eyebrow: "Servo motor stabilizer · up to 6 kW",
       lede: "A steady 220V for loads up to 6 kW — solar inverters, CNC and laser machines — when the grid falls low or climbs high.",
-      photoBadge: "In stock · Lahore",
+      photoBadge: "In stock · Ships nationwide",
       tiles: [["10 kVA", "Capacity"], ["140–300V", "Input range"], ["220V ±3%", "Output"], ["Up to 6 kW", "Load"], ["Double coil", "Buck & boost"], ["1 year", "Warranty"]],
       versionsLabel: "Your lowest voltage",
       versions: [
@@ -475,7 +475,7 @@ export const PRODUCTS: Product[] = [
         { title: "Smooth servo correction", text: "No steps or clicks. Easy on motors, inverters and electronics." },
         { title: "6 protections", text: "High and low cut-off, overload, short circuit, over-heat, start-up delay." },
         { title: "Meters on the front", text: "See input and output voltage at a glance." },
-        { title: "1-year warranty", text: "Service from our own team in Lahore." },
+        { title: "1-year warranty", text: "Backed by Voltec's own service team." },
       ],
       problemsTitle: "What bad voltage does to your equipment",
       problems: [
@@ -558,7 +558,7 @@ export const PRODUCTS: Product[] = [
       subtitle: "Servo Motor Stabilizer for Solar Inverter",
       eyebrow: "Servo motor stabilizer · for solar inverters",
       lede: "Keeps a hybrid or on-grid inverter up to 6 kW running at a steady 220V — even when the grid goes to 300V.",
-      photoBadge: "In stock · Lahore",
+      photoBadge: "In stock · Ships nationwide",
       tiles: [["10 kVA", "Capacity"], ["140–300V", "Input range"], ["220V ±3%", "Output"], ["Up to 6 kW", "Inverter size"], ["Double coil", "Buck & boost"], ["1 year", "Warranty"]],
       versionsLabel: "Your lowest voltage",
       versions: [
@@ -639,7 +639,7 @@ export const PRODUCTS: Product[] = [
         { title: "Smooth servo correction", text: "No steps or clicks. Easy on motors, inverters and electronics." },
         { title: "Meters on the front", text: "See input and output voltage at a glance." },
         { title: "High-quality copper coil", text: "Copper windings and excellent raw materials." },
-        { title: "1-year warranty", text: "Service from our own team in Lahore." },
+        { title: "1-year warranty", text: "Backed by Voltec's own service team." },
       ],
       faqs: [
         { q: "10 kVA or 15 kVA?", a: "Loads up to 6 kW: SVC-10KVA. Loads of 6–10 kW, a bigger solar inverter or heavy machines: SVC-15KVA. Send your load on WhatsApp and we will check it." },
@@ -755,7 +755,7 @@ export const PRODUCTS: Product[] = [
         { title: "Smooth servo correction", text: "No steps or clicks. Easy on motors, inverters and electronics." },
         { title: "High and low cut-off", text: "Switches off before bad voltage reaches your load." },
         { title: "Overload protection", text: "Cuts off if the load is too big, and waits before it restarts." },
-        { title: "1-year warranty", text: "Service from our own team in Lahore." },
+        { title: "1-year warranty", text: "Backed by Voltec's own service team." },
       ],
       faqs: [
         { q: "Single-phase or three-phase?", a: "Check your meter, or send a photo of it on WhatsApp and we will tell you." },
@@ -848,7 +848,7 @@ export const PRODUCTS: Product[] = [
       lede: "Most stabilizers cut off below 150V. This one starts working at 60V and holds a steady 220V. Single-phase.",
       photoBadge: "Works from 60V",
       tiles: [["60–250V", "Input range"], ["220V ±3%", "Output"], ["30 kVA", "Single-phase"], ["136A", "Rated current"], ["> 96%", "Efficiency"], ["1 year", "Warranty"]],
-      priceNote: "In stock, Lahore",
+      priceNote: "In stock · ships across Pakistan",
       featuresTitle: "Keeps working where others cut off",
       featureCards: [
         { title: "Starts at 60V", text: "An ordinary stabilizer has already switched off." },
@@ -922,7 +922,7 @@ export const PRODUCTS: Product[] = [
         { title: "Works from very low voltage", text: "Choose the version for your lowest voltage, down to 70V." },
         { title: "High-quality copper coil", text: "Copper coil and excellent raw materials." },
         { title: "Made in Pakistan", text: "Voltec's own A-series." },
-        { title: "1-year warranty", text: "Service from our own team in Lahore." },
+        { title: "1-year warranty", text: "Backed by Voltec's own service team." },
       ],
       faqs: [
         { q: "Which version do I need?", a: "Pick the version that starts below your lowest voltage. Not sure? Send your reading on WhatsApp." },
@@ -991,7 +991,7 @@ export const PRODUCTS: Product[] = [
         { title: "Keeps the compressor safe", text: "Relay correction holds a steady 220V when the voltage drops." },
         { title: "High-quality copper coil", text: "Copper coil and excellent raw materials." },
         { title: "Made in Pakistan", text: "Voltec's own A-series." },
-        { title: "1-year warranty", text: "Service from our own team in Lahore." },
+        { title: "1-year warranty", text: "Backed by Voltec's own service team." },
       ],
       faqs: [
         { q: "R2, R3 or R4?", a: "Check your lowest voltage in the evening. Stays above 150V: R2. Drops to 120V: R3. Drops to 100V: R4. Not sure? Send your reading on WhatsApp." },
@@ -1038,7 +1038,7 @@ export const PRODUCTS: Product[] = [
         { title: "Keeps the compressor safe", text: "Relay correction holds a steady 220V when the voltage drops." },
         { title: "High-quality copper coil", text: "Copper coil and excellent raw materials." },
         { title: "Made in Pakistan", text: "Voltec's own A-series." },
-        { title: "1-year warranty", text: "Service from our own team in Lahore." },
+        { title: "1-year warranty", text: "Backed by Voltec's own service team." },
       ],
       faqs: [
         { q: "R2, R3 or R4?", a: "Check your lowest voltage in the evening. Stays above 150V: R2. Drops to 120V: R3. Drops to 100V: R4. Not sure? Send your reading on WhatsApp." },
@@ -1084,7 +1084,7 @@ export const PRODUCTS: Product[] = [
         { title: "Keeps the compressor safe", text: "Relay correction holds a steady 220V when the voltage drops." },
         { title: "High-quality copper coil", text: "Copper coil and excellent raw materials." },
         { title: "Made in Pakistan", text: "Voltec's own A-series." },
-        { title: "1-year warranty", text: "Service from our own team in Lahore." },
+        { title: "1-year warranty", text: "Backed by Voltec's own service team." },
       ],
       faqs: [
         { q: "R2, R3 or R4?", a: "Check your lowest voltage in the evening. Stays above 150V: R2. Drops to 120V: R3. Drops to 100V: R4. Not sure? Send your reading on WhatsApp." },
@@ -1148,7 +1148,7 @@ export const PRODUCTS: Product[] = [
         { title: "Phase-failure cut-off", text: "Switches off if a phase drops, before motors burn." },
         { title: "Delay before reconnect", text: "Waits before the load comes back on." },
         { title: "Meters and bypass", text: "Digital volt and amp meters. Bypass switch for service." },
-        { title: "1-year warranty on coils", text: "Service from our own team in Lahore." },
+        { title: "1-year warranty on coils", text: "Backed by Voltec's own service team." },
       ],
       extra: {
         title: "Where it works",
@@ -1160,7 +1160,7 @@ export const PRODUCTS: Product[] = [
       },
       faqs: [
         { q: "50 kVA or 60 kVA?", a: "Send the list of your machines with their kW on WhatsApp and we will size it with you. For laser and CNC lines, see the SJW-60KVA." },
-        { q: "Is it imported?", a: "Yes. Voltec imports the SJW three-phase range and backs it with a 1-year warranty and service from our team in Lahore." },
+        { q: "Is it imported?", a: "Yes. Voltec imports the SJW three-phase range and backs it with a 1-year warranty and service from Voltec's own team." },
       ],
       askLine: "Send your machine list and city. We reply the same day.",
     },
@@ -1234,7 +1234,7 @@ export const PRODUCTS: Product[] = [
       liveCta: "Watch it on a laser line",
       faqs: [
         { q: "What can it run?", a: "A laser or CNC line, or a workshop on a 3-phase supply. Send the kW of your machines on WhatsApp and we will check the size." },
-        { q: "Is it imported?", a: "Yes. Voltec imports the SJW three-phase range and backs it with a 1-year warranty and service from our team in Lahore." },
+        { q: "Is it imported?", a: "Yes. Voltec imports the SJW three-phase range and backs it with a 1-year warranty and service from Voltec's own team." },
       ],
       askLine: "Send your machine list and city. We reply the same day.",
     },
@@ -1338,7 +1338,7 @@ export const PRODUCTS: Product[] = [
       size: "174 × 72 × 207 mm",
       cRate: "0.5C / 0.5C",
       applications: ["Home solar storage", "Telecom & base stations", "UPS & backup", "Commercial ESS"],
-      features: ["Lithium iron phosphate (LiFePO4)", "5,000+ cycle life", "High safety (LFP)", "Low internal resistance", "Grade-A matched in Lahore", "QR-traceable, full test report"],
+      features: ["Lithium iron phosphate (LiFePO4)", "5,000+ cycle life", "High safety (LFP)", "Low internal resistance", "Grade-A, capacity-matched", "QR-traceable, full test report"],
       certifications: ["ISO 9001", "CE", "UN38.3", "RoHS", "REACH", "UL", "IEC"],
       gallery: ["/assets/cells/cell-1.webp", "/assets/cells/cell-3.webp", "/assets/cells/cell-4.webp"],
       videos: [
@@ -1375,7 +1375,7 @@ export const PRODUCTS: Product[] = [
       featureCards: [
         { title: "LiFePO4, the safe chemistry", text: "Stays stable in hot rooms with no AC." },
         { title: "5,000+ cycles", text: "Over a decade of daily use at 80% depth of discharge." },
-        { title: "Matched in Lahore", text: "Capacity and voltage matched, so your pack balances evenly." },
+        { title: "Capacity-matched", text: "Capacity and voltage matched, so your pack balances evenly." },
         { title: "Original, QR-traceable", text: "Scan the code on every cell. Test report on request." },
         { title: "Low internal resistance", text: "Under 0.5 mΩ: less heat, more usable power." },
         { title: "Works with major inverters", text: "A 48V bank pairs with Victron, Deye, SRNE and Growatt." },
@@ -1572,7 +1572,7 @@ export const PRODUCTS: Product[] = [
     tagline: "Small 7-segment display module for instrument and control panels.",
     highlight: ["4630", "7-segment"],
     description:
-      "A 4630-series 7-segment LED display module for small instrument readouts and control panels. Bright, even segments give clear voltage and load readouts. Stocked at our Lahore warehouse.",
+      "A 4630-series 7-segment LED display module for small instrument readouts and control panels. Bright, even segments give clear voltage and load readouts. In stock and shipped across Pakistan.",
     // Clean product face on white (2026-12-03; Raheel: "no bad image goes as the face").
     image: "assets/cards/led-studio.webp",
     specs: [

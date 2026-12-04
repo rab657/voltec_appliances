@@ -84,7 +84,7 @@ export default async function SizingPresetPage({ params }: { params: Promise<{ s
             <Link href="/">{t("nav.home")}</Link> <span>/</span> <Link href="/stabilizer-size">Stabilizer sizes</Link>{" "}
             <span>/</span> <span>{p.label}</span>
           </div>
-          <div className="med-eyebrow">Sizing guide · Voltec, Lahore · since 1995</div>
+          <div className="med-eyebrow">Sizing guide · Voltec · since 1995</div>
           <h1>{p.question}</h1>
           <p className="page-lede" style={{ maxWidth: "62ch" }}>
             {p.intro}
@@ -113,8 +113,8 @@ export default async function SizingPresetPage({ params }: { params: Promise<{ s
           <p className="med-body" style={{ marginTop: 16 }}>
             Voltec is a manufacturer and importer of voltage stabilizers. Our servo stabilizers are
             copper-wound and hold 220V ±3%. Every Voltec
-            stabilizer has a 1-year warranty and is serviced by our own team in Lahore. We deliver
-            across Pakistan; price is quoted on WhatsApp the same day.
+            stabilizer has a 1-year warranty and is serviced by our own team. We deliver
+            anywhere in Pakistan; price is quoted on WhatsApp the same day.
           </p>
         </div>
       </section>

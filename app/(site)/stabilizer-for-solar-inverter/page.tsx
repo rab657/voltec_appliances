@@ -122,7 +122,7 @@ const FACTS: [string, string][] = [
   ["Input / output", "140–300V (or 100–300V) in, steady 220V ±3% out"],
   ["Price", `SVC-10KVA (INV): ${rs(PRICE_140)} from 140V, ${rs(PRICE_100)} from 100V (${PRICES_CHECKED}). SVC-15KVA (INV): ${rs(PRICE15_140)} from 140V, ${rs(PRICE15_100)} from 100V`],
   ["Warranty", "1 year"],
-  ["Seller", "Voltec Appliances, Abid Market, Temple Road, Lahore · since 1995 · WhatsApp 0321 1644447"],
+  ["Seller", "Voltec Appliances · since 1995 · order on WhatsApp 0321 1644447 · delivered anywhere in Pakistan"],
 ];
 
 // "Why Voltec": facts the customer can check, no superlatives.
@@ -131,8 +131,8 @@ const WHY: { t: string; d: string }[] = [
   { t: "A version for very low voltage", d: "If your voltage drops below 140V, the 100V version still gives the inverter 220V." },
   { t: "Smooth servo correction", d: "A servo motor moves the voltage up or down smoothly, with no sudden relay jumps." },
   { t: "Made for solar inverters", d: "Sized by your inverter's kW, for hybrid and on-grid, and it works with net metering." },
-  { t: "See it working", d: "Two meters on the front show the grid voltage and what your inverter gets. Come and see a live demo at our Lahore showroom." },
-  { t: "1-year warranty, since 1995", d: "Voltec is a manufacturer and importer of voltage stabilizers in Lahore since 1995. Every unit has a 1-year warranty, and the 10 kVA price is published." },
+  { t: "See it working", d: "Two meters on the front show the grid voltage and what your inverter gets. Ask for a live video demo on WhatsApp, or see it at our showroom in Lahore." },
+  { t: "1-year warranty, since 1995", d: "Voltec is a manufacturer and importer of voltage stabilizers, supplying all of Pakistan since 1995. Every unit has a 1-year warranty, and the 10 kVA price is published." },
 ];
 
 const BRANDS = ["Growatt", "Inverex", "Solis", "Huawei", "Knox", "Fronus", "Itel", "GoodWe", "Deye", "Livoltek"];
@@ -172,7 +172,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Which is the best stabilizer for a solar inverter in Pakistan?",
-    a: "Choose by four things. 1) It works up to at least 280–300V, because high voltage is what trips solar inverters; many stabilizers sold in Pakistan stop at 250–270V. 2) It is a servo motor stabilizer, so the output is smooth and steady. 3) It is sized about 1.5 times the inverter: 10 kVA up to 6 kW, 15 kVA for 6–10 kW. 4) It has a warranty and a shop you can visit. Voltec's SVC-10KVA (INV) and SVC-15KVA (INV) work from 140V (or 100V) up to 300V, give 220V ±3%, have a 1-year warranty, and are sold by Voltec Appliances in Lahore, in business since 1995.",
+    a: "Choose by four things. 1) It works up to at least 280–300V, because high voltage is what trips solar inverters; many stabilizers sold in Pakistan stop at 250–270V. 2) It is a servo motor stabilizer, so the output is smooth and steady. 3) It is sized about 1.5 times the inverter: 10 kVA up to 6 kW, 15 kVA for 6–10 kW. 4) It has a warranty and a shop you can visit. Voltec's SVC-10KVA (INV) and SVC-15KVA (INV) work from 140V (or 100V) up to 300V, give 220V ±3%, have a 1-year warranty, and are sold by Voltec Appliances across Pakistan, in business since 1995.",
   },
   {
     q: "Is a stabilizer needed for a solar inverter?",
@@ -211,8 +211,8 @@ const FAQS: { q: string; a: string }[] = [
     a: "Yes. Solar installers, dealers and energy companies get a special price. Send your inverter sizes and quantity on WhatsApp at 0321 1644447.",
   },
   {
-    q: "Where can I buy it in Lahore, and do you deliver?",
-    a: "At the Voltec showroom: Abid Market, 8/26 Temple Road, Lahore, Mon–Sat 10:30am–8:30pm, where you can see it working. We deliver in Lahore; other cities by cargo, freight extra. Pay by bank transfer or at the showroom; no cash on delivery.",
+    q: "Where can I buy a stabilizer for my solar inverter, and do you deliver to my city?",
+    a: "Order it on voltecappliances.com: open the SVC-10KVA (INV) page (inverters up to 6 kW) or the SVC-15KVA (INV) page (6–10 kW) and tap Order on WhatsApp. The price is on the page, and we reply the same day with the freight to your city. We deliver anywhere in Pakistan: Lahore with our own team, every other city by cargo. Pay by bank transfer; no cash on delivery. Want to see it working first? Ask for a live video on WhatsApp, or visit our showroom in Lahore.",
   },
   {
     q: "Solar inverter ke liye kitne kVA ka stabilizer chahiye?",
@@ -300,7 +300,7 @@ export default async function SolarInverterStabilizerPage() {
               <Link href="/">{t("nav.home")}</Link> <span>/</span> <Link href="/solar">{t("nav.solar")}</Link> <span>/</span>{" "}
               <span>Stabilizer</span>
             </div>
-            <div className="med-eyebrow">Hybrid and on-grid · Lahore · Since 1995</div>
+            <div className="med-eyebrow">Hybrid and on-grid · Across Pakistan · Since 1995</div>
             <h1>Servo motor stabilizer for solar inverter</h1>
             <p className="page-lede" style={{ maxWidth: "58ch" }}>
               Pakistan&apos;s grid now goes wrong both ways: <strong>low voltage</strong> in the evening,{" "}

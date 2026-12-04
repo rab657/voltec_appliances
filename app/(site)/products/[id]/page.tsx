@@ -153,6 +153,8 @@ export default async function ProductDetailPage({
     : (product.features || cell?.features || []).map((f) => ({ title: lc(f) }));
   const faqs = [
     ...(pg.faqs || []).map((f) => ({ q: lc(f.q), a: lc(f.a) })),
+    // Answer engines answer "where can I buy X" from this: the product page itself, nationwide.
+    { q: t("p2.fq.buy").replace("{n}", product.name), a: t("p2.fa.buy") },
     { q: t("p2.fq.pay"), a: t("p2.fa.pay") },
     { q: t("p2.fq.see"), a: t("p2.fa.see") },
   ];
