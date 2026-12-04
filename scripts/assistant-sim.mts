@@ -32,6 +32,7 @@ import {
   EMPTY_SETTINGS,
   NO_LEAD,
   applyReferral,
+  fillBank,
   type AssistantRepo,
   type CatalogItem,
   type ChatRow,
@@ -266,6 +267,50 @@ test("refer_riaz with no saved wording: nothing sent (never the model's own text
   await handleMessage(h.deps, h.inbound(ALI, "100 kva 3 phase chahiye"));
   assert.deepEqual(h.sent, []);
   assert.deepEqual(h.chat.handovers, ["refer_riaz"]);
+});
+
+// Fake accounts only: the real ones live in the Ops settings, never in this public repo.
+const BANK = "Test Traders\nTest Bank Ltd\nAccount: 1111222233334444\n\nVoltec Test\nOther Bank\n9999888877776";
+
+test("payment: {bank_details} becomes the saved accounts exactly; ready_to_buy sends it and goes to Raheel", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () =>
+    decision("handoff", "Shukriya! SVC-10KVA Rs 88,000 final.\n{bank_details}\nTransfer ke baad receipt ka screenshot yahin bhej dein.", "ready_to_buy"));
+  h.deps.bankDetails = BANK;
+  await handleMessage(h.deps, h.inbound(ALI, "theek hai 88 final, payment kaise karoon?"));
+  assert.equal(h.sent.length, 1);
+  assert.ok(h.sent[0].text.includes("Account: 1111222233334444"));
+  assert.ok(h.sent[0].text.includes("9999888877776"));
+  assert.ok(!h.sent[0].text.includes("{bank_details}"));
+  assert.deepEqual(h.chat.handovers, ["ready_to_buy"]);
+});
+
+test("payment with no saved bank details: the placeholder never goes out", () => {
+  const d = fillBank(decision("handoff", "Shukriya!\n{bank_details}\nReceipt bhej dein.", "ready_to_buy"), "");
+  assert.ok(!d.reply.includes("{bank_details}"));
+  assert.equal(d.action, "handoff");
+});
+
+test("the AI never types an account number itself: nothing sent, chat to Raheel", async () => {
+  for (const typed of ["Account: 1111222233334444", "A/C 1111 2222 3333 4444"]) {
+    const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", `Is account mein bhej dein: ${typed}`));
+    h.deps.bankDetails = BANK;
+    await handleMessage(h.deps, h.inbound(ALI, "account number?"));
+    assert.deepEqual(h.sent, [], typed);
+    assert.equal(h.chat.handler, "human");
+  }
+  // Prices, phone numbers and size lists are fine.
+  for (const ok of ["Rs 88,000 final", "0321 1644447 par call karein", "1, 3, 5, 7, 10, 15, 20, 30 kVA"])
+    assert.equal(fillBank(decision("reply", ok), BANK).action, "reply", ok);
+});
+
+test("the AI is told to use {bank_details} only when accounts are saved, and never sees them", () => {
+  const withBank = systemPrompt(FACTS, "", CATALOG, { bank: true, quickReplies: [{ title: "Bank details", text: BANK }, { title: "Location", text: "Abid Market" }] });
+  assert.match(withBank, /\{bank_details\}/);
+  assert.ok(!withBank.includes("1111222233334444"));
+  assert.match(withBank, /Abid Market/);
+  const without = systemPrompt(FACTS, "", CATALOG, {});
+  assert.ok(!without.includes("{bank_details}"));
+  assert.match(without, /Never give bank details yourself/);
 });
 
 test("refer_shop: fridge buyers get the shop number ({landline} filled), no photo", async () => {
@@ -567,8 +612,8 @@ test("writing style from Ops replaces the built-in style; the protective rules s
 });
 
 test("saved quick replies go into the AI's instructions; none = no section", async () => {
-  const sys = systemPrompt(FACTS, "", CATALOG, { quickReplies: [{ title: "Bank details", text: "Meezan Bank, title Voltec Appliances." }] });
-  assert.match(sys, /SAVED REPLIES[\s\S]*\[Bank details\]\nMeezan Bank, title Voltec Appliances\./);
+  const sys = systemPrompt(FACTS, "", CATALOG, { quickReplies: [{ title: "Delivery & bilty", text: "Lahore se bahar bilty Asia Cargo se." }] });
+  assert.match(sys, /SAVED REPLIES[\s\S]*\[Delivery & bilty\]\nLahore se bahar bilty Asia Cargo se\./);
   assert.doesNotMatch(systemPrompt(FACTS, "", CATALOG), /SAVED REPLIES/);
 });
 

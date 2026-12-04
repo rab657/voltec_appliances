@@ -24,6 +24,8 @@ import {
   EMPTY_SETTINGS,
   NO_LEAD,
   applyReferral,
+  BANK_TITLE,
+  fillBank,
   formatPriceList,
   outgoingReply,
   quickReply,
@@ -303,10 +305,17 @@ export async function loadAiSettings(): Promise<AiSettings> {
         } else if (row.key === "instructions" && typeof v.text === "string") value.instructions = v.text;
         else if (row.key === "knowledge" && Array.isArray(v.items)) value.knowledge = v.items as AiSettings["knowledge"];
         else if (row.key === "replies" && v.texts && typeof v.texts === "object") value.replies = v.texts as AiSettings["replies"];
-        else if (row.key === "quick_replies" && Array.isArray(v.items))
-          value.quickReplies = (v.items as Array<{ title?: unknown; text?: unknown; ai?: unknown }>)
-            .filter((q) => q.ai !== false && typeof q.title === "string" && typeof q.text === "string")
+        else if (row.key === "quick_replies" && Array.isArray(v.items)) {
+          const items = (v.items as Array<{ title?: unknown; text?: unknown; ai?: unknown }>).filter(
+            (q) => typeof q.title === "string" && typeof q.text === "string",
+          );
+          // The "Bank details" saved reply: sent as written, never shown to the model.
+          const bank = items.find((q) => BANK_TITLE.test(String(q.title)) && String(q.text).trim());
+          value.bankDetails = bank ? String(bank.text).trim() : "";
+          value.quickReplies = items
+            .filter((q) => q !== bank && q.ai !== false)
             .map((q) => ({ title: String(q.title), text: String(q.text) }));
+        }
         else if (row.key === "alerts")
           alertSettings = {
             to: String(v.to ?? "").replace(/\D/g, ""),
@@ -330,7 +339,7 @@ function withSettings(cfg: AssistantConfig, ai: AiSettings): AssistantConfig {
 }
 
 function makeDecider(cfg: AssistantConfig, ai: AiSettings, aws: AwsClients | null): Decider | string {
-  const extras = { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies };
+  const extras = { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies, bank: Boolean(ai.bankDetails?.trim()) };
   if (cfg.provider === "bedrock") {
     if (!aws) return "VOLTEC_AWS_* keys missing";
     return makeBedrockDecider(aws.bedrock, cfg, FACTS, CATALOG, extras);
@@ -360,6 +369,7 @@ async function assistantDeps(): Promise<Parameters<typeof handleMessage>[0] | st
     catalog: CATALOG,
     replies: ai.replies,
     split: ai.split,
+    bankDetails: ai.bankDetails ?? "",
     send: sendText,
     sendImage,
     sendVideo,
@@ -498,10 +508,13 @@ export async function previewReply(input: {
   }
   const decide = makeDecider(cfg, ai, awsClients(process.env));
   if (typeof decide === "string") throw new Error(decide);
-  const decision = applyReferral(
-    (await decide({ history, adHeadline: input.adHeadline ?? null, instructions: input.instructions ?? null })).decision,
-    ai.replies,
-    FACTS,
+  const decision = fillBank(
+    applyReferral(
+      (await decide({ history, adHeadline: input.adHeadline ?? null, instructions: input.instructions ?? null })).decision,
+      ai.replies,
+      FACTS,
+    ),
+    ai.bankDetails ?? "",
   );
   const reply = outgoingReply(decision);
   return {
@@ -592,6 +605,6 @@ export async function simJudge(input: { history: SimTurn[]; persona?: string | n
   const { bedrock, model } = simClient();
   const ai = input.settings ?? (await loadAiSettings());
   const cfg = withSettings(readConfig(process.env), ai);
-  const rules = systemPrompt(FACTS, cfg.priceList, CATALOG, { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies });
+  const rules = systemPrompt(FACTS, cfg.priceList, CATALOG, { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies, bank: Boolean(ai.bankDetails?.trim()) });
   return judgeChat(bedrock, model, { history: input.history, persona: input.persona, expect: input.expect, rules });
 }

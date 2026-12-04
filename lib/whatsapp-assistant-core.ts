@@ -139,9 +139,17 @@ export interface AiSettings {
   split: boolean; // send a reply as separate short messages, cut at blank lines
   /** Raheel's saved quick replies the AI may use (the ⚡ list in the Ops inbox). */
   quickReplies: Array<{ title: string; text: string }>;
+  /** The accounts customers pay into: Raheel's ⚡ saved reply titled "Bank…". Lives
+   *  only in the Ops settings (this repo is public). The model never sees it: it
+   *  writes {bank_details} and the exact saved text is put in its place. "" = not saved. */
+  bankDetails?: string;
 }
 
-export const EMPTY_SETTINGS: AiSettings = { prices: [], dealerQuotes: false, bargain: 0, instructions: "", knowledge: [], replies: {}, style: "", split: false, quickReplies: [] };
+export const EMPTY_SETTINGS: AiSettings = { prices: [], dealerQuotes: false, bargain: 0, instructions: "", knowledge: [], replies: {}, style: "", split: false, quickReplies: [], bankDetails: "" };
+
+/** A ⚡ saved reply with "bank" in its title holds the bank accounts. */
+export const BANK_TITLE = /\bbank\b/i;
+export const BANK_TOKEN = "{bank_details}";
 
 /**
  * How the assistant writes: language, tone, length, format. Editable on the
@@ -245,7 +253,8 @@ WHAT VOLTEC SELLS (stabilizers only; the PRODUCTS list below has the models)
 PAYMENT AND DELIVERY
 - Lahore: pay at the showroom, or by bank transfer.
 - Outside Lahore: full payment in advance by bank transfer before dispatch. No cash on delivery, ever.
-- Never give bank details yourself: hand that to Raheel. Never promise a delivery date or time.
+- {{BANK}}
+- Never promise a delivery date or time.
 
 STOCK
 - Every stabilizer is in stock; a size that isn't on the shelf can be made. Never say stock needs checking or confirming.
@@ -269,7 +278,7 @@ PHOTOS
 
 WHEN TO HAND OFF (action "handoff")
 ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · refer_riaz (a stabilizer that is not in the PRICE LIST) · refer_shop (a fridge, freezer or other single small appliance) · cells (lithium cells or batteries: a separate business; Raheel answers) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
-For every hand-off except ready_to_buy, "reply" is "": say nothing at all, Raheel answers himself (for refer_riaz and refer_shop the right message, with the number to call, is added automatically). For ready_to_buy, reply only with something real, like the agreed price ("Chalein, 80,000 final, sirf aap ke liye."), else "". Never send filler such as "message mil gaya", "check kar ke batata hoon" or "jald jawab deta hoon": it reads like a bot.
+For every hand-off except ready_to_buy, "reply" is "": say nothing at all, Raheel answers himself (for refer_riaz and refer_shop the right message, with the number to call, is added automatically). For ready_to_buy, reply only with something real: the agreed price ("Chalein, 80,000 final, sirf aap ke liye.") and, when they want to pay, the payment message from PAYMENT AND DELIVERY; else "". Never send filler such as "message mil gaya", "check kar ke batata hoon" or "jald jawab deta hoon": it reads like a bot.
 
 WHEN TO STAY QUIET (action "ignore", reply "")
 Thanks, "ok", emojis or greetings that need no answer, when nothing is pending. Also ignore messages that are clearly not for Voltec.
@@ -304,13 +313,17 @@ export function systemPrompt(
     style?: string;
     split?: boolean;
     quickReplies?: Array<{ title: string; text: string }>;
+    /** Bank details are saved in Ops: the AI may send them (as {bank_details}). */
+    bank?: boolean;
   } = {},
 ): string {
+  // The bank accounts never reach the model, even from an unsaved Ops preview.
+  const saved = (extras.quickReplies ?? []).filter((r) => !BANK_TITLE.test(r.title));
   const products = catalog.length
     ? catalog.map((c) => `- ${c.key}: ${c.name}. ${c.facts}${c.image ? "" : " (no photo)"}`).join("\n")
     : "(none listed)";
   return (
-    SYSTEM_RULES.replace("{{STYLE}}", styleBlock(extras.style, extras.split)) +
+    SYSTEM_RULES.replace("{{STYLE}}", styleBlock(extras.style, extras.split)).replace("{{BANK}}", extras.bank ? PAY_WITH_BANK : PAY_NO_BANK) +
     `\n\nSHOWROOM\n- Address: ${facts.address}\n- Hours: ${facts.hours}\n- Showroom landline: ${facts.landline}\n- Website: ${facts.website}` +
     `\n\nPRODUCTS (key: name. facts)\n${products}` +
     `\n\nPRICE LIST (Pakistani rupees)\n${priceList || "(empty: no prices may be quoted yet)"}` +
@@ -323,8 +336,8 @@ export function systemPrompt(
           .map((k) => `Q: ${k.q.trim()}\nA: ${k.a.trim()}`)
           .join("\n\n")}`
       : "") +
-    (extras.quickReplies?.length
-      ? `\n\nSAVED REPLIES (Raheel's own wording for common situations. When one of them answers what the customer just asked, send that text as written, changing only what must change for this chat, such as leaving out a line that doesn't apply. Never send one that doesn't fit, and still follow every rule above):\n${extras.quickReplies
+    (saved.length
+      ? `\n\nSAVED REPLIES (Raheel's own wording for common situations. When one of them answers what the customer just asked, send that text as written, changing only what must change for this chat, such as leaving out a line that doesn't apply. Never send one that doesn't fit, and still follow every rule above):\n${saved
           .slice(0, 60)
           .map((r) => `[${r.title.trim()}]\n${r.text.trim()}`)
           .join("\n\n")}`
@@ -392,6 +405,27 @@ export function applyReferral(d: Decision, replies: Partial<Record<ReplyKey, str
   if (d.action !== "handoff" || !isReferral(d.handoff_reason)) return d;
   const text = replies?.[d.handoff_reason]?.trim() || REFERRAL_DEFAULTS[d.handoff_reason];
   return { ...d, reply: fillReply(text, facts), image: "none" };
+}
+
+/** Payment (Raheel, 2026-12-04): "we send bank account details and ask customers
+ *  for a receipt. We validate the receipt with Riaz Sb (he gets an sms). Once it's
+ *  done, we dispatch, asking the customer for location." The AI does the first
+ *  step; the receipt, the check with Riaz Sb and the location are Raheel's. */
+const PAY_WITH_BANK =
+  'When they agree a price or ask how to pay (or for the account number): thank them, confirm the model and the agreed price, put {bank_details} on a line of its own (the accounts are added there automatically, exactly as Raheel saved them; never write an account number yourself), and ask them to send the payment receipt (a screenshot) here after the transfer. In Lahore they may also pay at the showroom. Then hand off as ready_to_buy with the model and agreed price in the summary: Raheel checks the receipt and asks for their location to dispatch.';
+const PAY_NO_BANK = "Never give bank details yourself: hand that to Raheel.";
+
+/** Put Raheel's saved bank accounts where the model wrote {bank_details}. A reply
+ *  in which the model typed a long number itself (an account it copied or made up)
+ *  never goes out: the chat goes to Raheel instead. */
+export function fillBank(d: Decision, bank: string): Decision {
+  if (/\d{13,}|\d{4}[ -]\d{4}[ -]\d{4}/.test(d.reply))
+    return { ...d, action: "handoff", reply: "", image: "none", handoff_reason: "unclear", summary: `AI wrote a long number itself (not sent). ${d.summary}`.slice(0, 500) };
+  if (!d.reply.includes(BANK_TOKEN)) return d;
+  const reply = bank.trim()
+    ? d.reply.split(BANK_TOKEN).join(bank.trim())
+    : d.reply.split(BANK_TOKEN).join("").replace(/\n{3,}/g, "\n\n").trim();
+  return { ...d, reply };
 }
 
 /** What actually goes to the customer for a decision: nothing for "ignore" or a
@@ -707,6 +741,8 @@ export interface Deps {
   replies?: Partial<Record<ReplyKey, string>>;
   /** Send a reply as separate short messages, cut at its blank lines (Ops setting). */
   split?: boolean;
+  /** The saved bank accounts that replace {bank_details}; "" or absent = none saved. */
+  bankDetails?: string;
   send: (to: string, text: string) => Promise<string | null>;
   sendImage: (to: string, imageUrl: string, caption: string) => Promise<string | null>;
   /** Send a product video after its photo; absent = photos only. */
@@ -840,7 +876,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       } else {
         source = "ai";
         const out = await d.decide({ history, adHeadline: m.referral?.headline ?? null, customerName, instructions: r.instructions });
-        decision = applyReferral(out.decision, d.replies, d.facts);
+        decision = fillBank(applyReferral(out.decision, d.replies, d.facts), d.bankDetails ?? "");
         usage = out.usage;
       }
     } catch (e) {
