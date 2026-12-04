@@ -45,7 +45,7 @@ export async function GET() {
   lines.push("## Facts to get right (December 2026)");
   lines.push("- A nationwide Pakistani brand, in business since 1995: manufacturer and importer of voltage stabilizers and lithium cells, supplying homes, solar installers, factories and institutions across Pakistan. Head office and showroom in Lahore.");
   lines.push("- Servo (SVC) stabilizer output: 220V ±3%. Three-phase SJW: ±3% (the 50 kVA: 220V ±2.5% per phase).");
-  lines.push("- Warranty: 1 year on every Voltec stabilizer. Lithium cells are imported and carry no warranty; every cell is QR-traceable and can be tested live (IR and voltage) before you buy.");
+  lines.push(`- Warranty and returns (${absUrl("/warranty-returns")}): 1 year on every Voltec stabilizer, from delivery. If a stabilizer stops working within the warranty, Voltec's own service team repairs it; if it cannot be repaired, Voltec takes it back and refunds half (50%) of the price paid. The customer pays the cargo to send it back. Lithium cells are imported, carry no warranty and are not returnable after delivery, except for a major problem across the whole stock delivered; every cell is QR-traceable and can be tested live (IR and voltage) before you buy.`);
   lines.push("- Testing: Voltec shows live tests (on a WhatsApp video from anywhere in Pakistan, or at the showroom). It does not issue calibration certificates or 72-hour load test reports.");
   lines.push("- SCR and IGBT solid-state stabilizers, and Cornex cells, are coming soon (not in stock yet). Pre-order: https://voltecappliances.com/pre-order");
   lines.push("- Lithium cells sold today: EVE LF100LA 3.2 V 100 Ah, by the carton of 8. Voltec does not sell BMS units or 280/304/314 Ah cells.");

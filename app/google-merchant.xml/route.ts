@@ -33,6 +33,9 @@ export async function GET() {
       // product carries a "Missing local inventory data" warning. Remove them to try local again.
       ["g:excluded_destination", "Free_local_listings"],
       ["g:excluded_destination", "Local_inventory_ads"],
+      // Merchant Center return policies (2026-12-04, /warranty-returns): stabilizers use the account's
+      // default policy; cells use the policy labelled "cells" (no returns after delivery).
+      ...(r.brand === "EVE" ? ([["g:return_policy_label", "cells"]] as [string, string][]) : []),
     ];
     return `<item>${tags.map(([k, v]) => `<${k}>${esc(v)}</${k}>`).join("")}</item>`;
   });
