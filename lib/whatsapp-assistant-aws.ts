@@ -167,6 +167,39 @@ export function makeBedrockDecider(
   };
 }
 
+// ── Photos → words (Amazon Nova on Bedrock) ─────────────────────────────────
+// Ergo, the reply model, refuses image input ("doesn't support the image content
+// block", checked 2026-12-04), so a small vision model writes what the photo
+// shows and Ergo answers from that, as it does from a voice-note transcript.
+// Nova 2 Lite read our ad screenshot, an inside-the-unit photo and a cells web
+// page right in ~3s each (~420 input tokens a photo).
+
+export const DEFAULT_VISION_MODEL = "us.amazon.nova-2-lite-v1:0";
+
+export const PHOTO_PROMPT = `A customer sent this photo on WhatsApp to Voltec, a Pakistani company that sells servo voltage stabilizers and lithium cells. Describe it for a salesperson who cannot see it, in at most 3 short lines of plain English, no formatting.
+Start with what kind of picture it is: screenshot of a Voltec ad, photo of a stabilizer (outside or inside), inverter or meter screen, payment receipt or bank transfer, error message, document or web page, chat screenshot, or other.
+Then copy exactly the text that matters: voltages, error or fault codes, model names, sizes (kVA, kW, Ah), brands, amounts, dates, bank names and transaction references.
+Say plainly if a unit looks damaged or burnt. Name a brand only if you can read it. Do not guess what you cannot read.`;
+
+export type PhotoFormat = "jpeg" | "png" | "webp" | "gif";
+
+export async function describePhoto(
+  client: BedrockRuntimeClient,
+  bytes: Uint8Array,
+  format: PhotoFormat,
+  model = DEFAULT_VISION_MODEL,
+): Promise<string | null> {
+  const res = await client.send(
+    new ConverseCommand({
+      modelId: model,
+      messages: [{ role: "user", content: [{ image: { format, source: { bytes } } }, { text: PHOTO_PROMPT }] }],
+      inferenceConfig: { maxTokens: 300, temperature: 0 },
+    }),
+  );
+  const text = (res.output?.message?.content ?? []).map((b) => b.text ?? "").join("").replace(/\*\*/g, "").trim();
+  return text ? text.slice(0, 800) : null;
+}
+
 // ── Voice notes → text (Amazon Transcribe streaming) ────────────────────────
 // Transcribe has no Urdu language code; spoken Urdu is transcribed with the
 // Hindi model (hi-IN), which writes it in Devanagari. The reply model reads that

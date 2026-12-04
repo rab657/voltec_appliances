@@ -101,9 +101,9 @@ function fakeRepo(rows: Row[], now: () => number, chat: ChatState = { handler: "
       chat.handler = "human";
       chat.handovers.push(reason);
     },
-    async saveTranscript(inboundId, text) {
+    async saveTranscript(inboundId, text, label = "voice note") {
       const r = rows.find((x) => x.message_id === inboundId)!;
-      r.body = `[voice note] ${text}`;
+      r.body = `[${label}] ${text}`;
     },
   };
 }
@@ -122,6 +122,7 @@ function setup(
   env: Record<string, string>,
   decide: (h: ChatRow[]) => Decision = () => decision("reply", "Ji, bataiye."),
   transcribe: Deps["transcribe"] = null,
+  describe: Deps["describe"] = null,
 ) {
   let clock = T0;
   const rows: Row[] = [];
@@ -139,6 +140,7 @@ function setup(
     send: async (to, text) => { sent.push({ to, text }); return `wamid.${sent.length}`; },
     sendImage: async (to, image, text) => { sent.push({ to, text, image }); return `wamid.${sent.length}`; },
     transcribe,
+    describe,
     sleep: async (ms) => { clock += ms; },
     now: () => clock,
   };
@@ -146,7 +148,7 @@ function setup(
   const inbound = (from: string, text: string, type = "text", headline?: string): InboundMessage => {
     const id = `wamid.in.${++seq}`;
     rows.push({ wa_id: from, message_id: id, direction: "in", type, body: type === "text" ? text : `[${type}]`, at: clock, sent: true });
-    return { id, from, timestamp: String(Math.floor(clock / 1000)), type, text: { body: text }, ...(type === "audio" ? { audio: { id: "media.1" } } : {}), ...(headline ? { referral: { headline } } : {}) };
+    return { id, from, timestamp: String(Math.floor(clock / 1000)), type, text: { body: text }, ...(type === "audio" ? { audio: { id: "media.1" } } : {}), ...(type === "image" ? { image: { id: "media.img", ...(text ? { caption: text } : {}) } } : {}), ...(headline ? { referral: { headline } } : {}) };
   };
   return { deps, rows, sent, inbound, chat, advance: (ms: number) => { clock += ms; }, decideCalls: () => decideCalls, seen: () => seen, lastInstructions: () => lastInstructions };
 }
@@ -508,11 +510,75 @@ test("voice note without transcription: handed to Raheel, no AI, and no 'message
   assert.deepEqual(h.chat.handovers, ["media"]);
 });
 
-test("a photo goes to Raheel with no message", async () => {
+test("a photo with no photo reader and no caption goes to Raheel with no message", async () => {
   const h = setup({ WHATSAPP_ASSISTANT: "on" });
   const o = await handleMessage(h.deps, h.inbound(ALI, "", "image"));
   assert.equal(o.status === "done" && o.reason, "media");
   assert.deepEqual(h.sent, []);
+});
+
+// ── Photos ──────────────────────────────────────────────────────────────────
+
+const AD_SHOT = "Screenshot of a Voltec ad on Facebook: \"Grid par 267V tha. Inverter ko 223V mila.\" Voltec SVC-10KVA, grid aur hybrid inverter ke beech. Button: Chat on WhatsApp.";
+
+test("a photo is described and the AI answers it (screenshot of our ad → that model)", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Ji, ye Voltec SVC-10KVA hai. Is range ki price Rs 90,000 hai. Aap ka inverter kitne kW ka hai?"), undefined, async () => AD_SHOT);
+  const o = await handleMessage(h.deps, h.inbound(ALI, "", "image"));
+  assert.equal(o.status === "done" && o.source, "ai");
+  assert.ok(transcript(h.seen()).includes("[photo] Screenshot of a Voltec ad"));
+  assert.equal(h.rows.find((r) => r.type === "image")!.body, `[photo] ${AD_SHOT}`); // the Ops inbox shows it too
+  assert.equal(h.sent.length, 1);
+  assert.deepEqual(h.chat.handovers, []);
+});
+
+test("a photo's caption rides along with its description", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, undefined, undefined, async () => "Inverter screen: AC V Outrange, grid 276V.");
+  await handleMessage(h.deps, h.inbound(ALI, "ye error aa raha hai", "image"));
+  assert.ok(transcript(h.seen()).includes("[photo] Inverter screen: AC V Outrange, grid 276V. Caption: ye error aa raha hai"));
+});
+
+test("a photo that can't be read but has a caption: the AI answers the caption", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, undefined, undefined, async () => { throw new Error("vision down"); });
+  const o = await handleMessage(h.deps, h.inbound(ALI, "10kva ki price?", "image"));
+  assert.equal(o.status === "done" && o.source, "ai");
+  assert.ok(transcript(h.seen()).includes("[photo] (the picture could not be read) Caption: 10kva ki price?"));
+});
+
+test("a photo that can't be read and has no caption: Raheel, no message", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, undefined, undefined, async () => null);
+  const o = await handleMessage(h.deps, h.inbound(ALI, "", "image"));
+  assert.equal(o.status === "done" && o.reason, "media");
+  assert.equal(h.decideCalls(), 0);
+  assert.deepEqual(h.sent, []);
+});
+
+test("a photo never gets a fixed template, even if its description says 'warranty' or 'location'", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, undefined, undefined, async () => "Photo of a warranty card. Location: Lahore.");
+  const o = await handleMessage(h.deps, h.inbound(ALI, "", "image"));
+  assert.equal(o.status === "done" && o.source, "ai");
+});
+
+test("a payment receipt: ready_to_buy with no message, chat to Raheel with the details", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => ({ ...decision("handoff", "", "ready_to_buy"), summary: "Payment receipt: Rs 88,000 to Reco Electronics, Faysal Bank, 4 Dec." }), undefined, async () => "Payment receipt: Rs 88,000 transferred to Reco Electronics, Faysal Bank, 4 Dec 2026.");
+  const o = await handleMessage(h.deps, h.inbound(ALI, "", "image"));
+  assert.equal(o.status === "done" && o.reason, "ready_to_buy");
+  assert.deepEqual(h.sent, []);
+  assert.deepEqual(h.chat.handovers, ["ready_to_buy"]);
+});
+
+test("reading a photo overlaps the burst wait (no extra wait on top)", async () => {
+  let tick: (ms: number) => void = () => {};
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, undefined, undefined, async () => { tick(3_000); return AD_SHOT; });
+  tick = h.advance;
+  const t0 = h.deps.now();
+  await handleMessage(h.deps, h.inbound(ALI, "", "image"));
+  assert.equal(h.deps.now() - t0, DEBOUNCE_MS);
+});
+
+test("the AI is told how to answer [photo] lines", () => {
+  const p = systemPrompt(FACTS, [], CATALOG);
+  assert.ok(p.includes("Lines marked [photo]"));
+  assert.ok(p.includes("PHOTOS") && p.includes("payment receipt") && p.includes("screenshot of a Voltec ad"));
 });
 
 test("a long voice note: the burst wait overlaps transcription (no extra 15s on top)", async () => {

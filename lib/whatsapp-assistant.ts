@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from "./supabase";
 import { SITE } from "./site";
 import { CATALOG } from "./whatsapp-catalog";
 import type { WaWebhookBody } from "./whatsapp-leads";
-import { awsClients, makeBedrockDecider, transcribeVoiceNote, type AwsClients } from "./whatsapp-assistant-aws";
+import { awsClients, describePhoto, DEFAULT_VISION_MODEL, makeBedrockDecider, transcribeVoiceNote, type AwsClients, type PhotoFormat } from "./whatsapp-assistant-aws";
 import {
   handleMessage,
   makeClaudeDecider,
@@ -175,6 +175,31 @@ async function transcribeWithAws(aws: AwsClients, m: InboundMessage): Promise<st
   }
 }
 
+// A photo is read by a small vision model (Ergo takes no images). WhatsApp
+// photos arrive compressed, ~50–400 KB; Bedrock takes up to 3.75 MB a photo.
+const VISION_MODEL = process.env.WHATSAPP_VISION_MODEL?.trim() || DEFAULT_VISION_MODEL;
+const MAX_PHOTO_BYTES = 3_500_000;
+const PHOTO_FORMAT: Record<string, PhotoFormat> = { "image/jpeg": "jpeg", "image/jpg": "jpeg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
+
+async function describeWithAws(aws: AwsClients, m: InboundMessage): Promise<string | null> {
+  const mediaId = m.image?.id;
+  if (!TOKEN || !mediaId) return null;
+  const metaRes = await fetch(`${GRAPH}/${mediaId}`, { headers: { authorization: `Bearer ${TOKEN}` } });
+  const meta = (await metaRes.json().catch(() => null)) as { url?: string; mime_type?: string; file_size?: number } | null;
+  const format = PHOTO_FORMAT[(meta?.mime_type ?? m.image?.mime_type ?? "").split(";")[0].trim().toLowerCase()];
+  if (!metaRes.ok || !meta?.url || !format || (meta.file_size ?? 0) > MAX_PHOTO_BYTES) return null;
+  const res = await fetch(meta.url, { headers: { authorization: `Bearer ${TOKEN}` } });
+  if (!res.ok) return null;
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length > MAX_PHOTO_BYTES) return null;
+  try {
+    return await describePhoto(aws.bedrock, bytes, format, VISION_MODEL);
+  } catch (e) {
+    console.error(`[whatsapp-assistant] photo description failed: ${e instanceof Error ? e.name : "error"}`);
+    return null;
+  }
+}
+
 // ── Database ────────────────────────────────────────────────────────────────
 
 function supabaseRepo(): AssistantRepo | null {
@@ -270,10 +295,10 @@ function supabaseRepo(): AssistantRepo | null {
       await db.from("whatsapp_chat_events").insert({ wa_id: waId, kind: "handler", detail: { from, to: "human", reason, summary }, by: "assistant" });
     },
 
-    async saveTranscript(inboundId, text) {
+    async saveTranscript(inboundId, text, label = "voice note") {
       const { error } = await db
         .from("whatsapp_messages")
-        .update({ body: `[voice note] ${text}` })
+        .update({ body: `[${label}] ${text}` })
         .eq("message_id", inboundId)
         .eq("direction", "in");
       if (error) console.error(`[whatsapp-assistant] transcript write failed: ${error.message}`);
@@ -375,6 +400,7 @@ async function assistantDeps(): Promise<Parameters<typeof handleMessage>[0] | st
     sendVideo,
     alertOwner,
     transcribe: aws ? (m: InboundMessage) => transcribeWithAws(aws, m) : null,
+    describe: aws ? (m: InboundMessage) => describeWithAws(aws, m) : null,
     sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
     now: () => Date.now(),
   };
