@@ -100,10 +100,16 @@ function row(p: Product) {
   };
 }
 
-/** The feed as JSONL text: one product per line (OpenAI file-upload format). */
-export async function buildChatgptFeed(): Promise<string> {
+/** The feed rows: visible products with a public price and a feed JPEG. Shared with the
+ *  Google Merchant Center feed (app/google-merchant.xml), so both carry the same copy and prices. */
+export async function feedRows(): Promise<ReturnType<typeof row>[]> {
   const products = resolveProducts(await getMediaMap()).filter(
     (p) => !p.hidden && !isProductInHiddenFamily(p) && typeof p.price === "number" && p.price > 0 && FEED_IMAGES.has(p.id),
   );
-  return products.map((p) => JSON.stringify(row(p))).join("\n") + "\n";
+  return products.map(row);
+}
+
+/** The feed as JSONL text: one product per line (OpenAI file-upload format). */
+export async function buildChatgptFeed(): Promise<string> {
+  return (await feedRows()).map((r) => JSON.stringify(r)).join("\n") + "\n";
 }
