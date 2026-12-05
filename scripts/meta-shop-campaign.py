@@ -36,7 +36,7 @@ PROOF = hmac.new(SEC.encode(), T.encode(), hashlib.sha256).hexdigest()
 ACT = "act_643241794546739"
 PAGE = "1879349048754625"
 PIXEL = "1012908876950112"
-BUDGET = 2500  # AED 25.00/day (minor units)
+BUDGET = 2890  # AED 28.90/day (2026-12-05 21:50: Raheel "increase spend tomorrow to 40 AED" = total with installers' 11.10)
 STATE = ROOT / ".data" / "shop-campaign.json"
 INSTALLER = ROOT / ".data" / "installer-ctwa.json"
 CR = ROOT / "creatives"
@@ -116,7 +116,11 @@ def targeting():
                               "cities": [{"key": "1800796", "radius": 40, "distance_unit": "kilometer"}],  # Karachi
                               "location_types": ["home", "recent"]},
             "age_min": 18, "age_max": 65,
-            "targeting_automation": {"advantage_audience": 1}}
+            "targeting_automation": {"advantage_audience": 1},
+            # 2026-12-05: Audience Network took 96% of spend (77 of 85 clicks, junk carts) → FB + IG only.
+            "publisher_platforms": ["facebook", "instagram"],
+            "facebook_positions": ["feed", "facebook_reels", "story"],
+            "instagram_positions": ["stream", "story", "reels"]}
 
 
 def cmd_build():
