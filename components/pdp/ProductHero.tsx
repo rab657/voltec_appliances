@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartProvider";
 import { MAX_QTY } from "@/lib/shop";
+import { getAdRef, getAiRef, tagWhatsAppHref } from "@/lib/ad-ref";
 import Image from "next/image";
 import { VOLTEC_WHATSAPP } from "@/lib/wa-link";
 import { track } from "@/lib/analytics";
@@ -89,7 +90,11 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
   };
   const order = (from: string) => {
     track("whatsapp_click", { product: m.waName, channel: "whatsapp", from, ...(version ? { version: version.label } : {}), ...(cell ? { cartons } : {}) });
-    window.open(wa(message()), "_blank", "noopener");
+    // window.open skips AdRefTracker's link rewrite, so tag ad / AI visitors here (Ops inbox source).
+    const r = getAdRef();
+    const ai = r ? null : getAiRef();
+    const href = r ? tagWhatsAppHref(wa(message()), r) : ai ? tagWhatsAppHref(wa(message()), `web-ai ${ai.ai}`) : wa(message());
+    window.open(href, "_blank", "noopener");
   };
   const call = (from: string) => track("phone_click", { product: m.waName, from });
   const liveWa = wa(`Hi Voltec! Please send a live test video of ${m.waName}.`);

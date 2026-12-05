@@ -16,6 +16,9 @@ import { priceLine } from "./shop-catalog";
 // Mode (env CART_REMINDERS): off = report only (default) · alert = Raheel + emails · on = also the buyer's WhatsApp.
 
 const HOUR = 3600_000;
+// Raheel 2026-12-05: "go engage them instantly". First touch ~15 min after the last keystroke
+// (long enough that they've really left, short enough that they still remember the cart).
+const FIRST_TOUCH = 15 * 60_000;
 const TEST_NUMBERS = ["923214855800"]; // Riaz Sb's own number: AI tests, never leads
 
 type CartRow = {
@@ -53,7 +56,7 @@ export async function runCartReminders(opts: { dryRun?: boolean } = {}): Promise
     .is("order_ref", null)
     .not("phone", "is", null)
     .gte("updated_at", new Date(now - 3 * 24 * HOUR).toISOString())
-    .lte("updated_at", new Date(now - HOUR).toISOString())
+    .lte("updated_at", new Date(now - FIRST_TOUCH).toISOString())
     .limit(100);
   if (error || !data) return report;
   report.checked = data.length;
@@ -108,7 +111,17 @@ export async function runCartReminders(opts: { dryRun?: boolean } = {}): Promise
           { type: "body", parameters: [{ type: "text", text: first || "Sir" }, { type: "text", text: model }] },
           { type: "button", sub_type: "url", index: stage === 1 ? "0" : "1", parameters: [{ type: "text", text: c.id }] },
         ]);
-        if (ok) actions.push(`wa_${tpl}`);
+        if (ok) {
+          actions.push(`wa_${tpl}`);
+          // Log it in the chat so the Ops inbox shows it and the AI has the context when they reply.
+          const text = stage === 1
+            ? `Assalam o Alaikum ${first || "Sir"}! Aap ka ${model} cart mein save hai. Order 1 minute mein mukammal karein, ya koi sawal ho to yahin poochein — hum aaj hi jawab dein gay.\n[Buttons: Order mukammal karein · Sawal poochna hai]`
+            : `Assalam o Alaikum ${first || "Sir"}! Stabilizer lene se pehle tasalli kar lein: hum aap ko live test ki video bhej sakte hain, ya aap Abid Market, Lahore showroom par chalta hua dekh lein. 1 saal warranty. Aap ka ${model} abhi bhi save hai.\n[Buttons: Live video bhejein · Order karein]`;
+          await db.from("whatsapp_messages").insert({
+            wa_id: c.phone, direction: "out", type: "human:text", body: text, sent_at: new Date().toISOString(),
+            raw: { by: "cart-reminder", source: "cart-reminder", template: tpl, cart_id: c.id },
+          }).then(() => undefined, () => undefined);
+        }
       }
       // Mark the stage done even if nothing could be sent, so a missing key never spams later.
       await db.from("carts").update({ reminders: [...sent, { at: new Date().toISOString(), channel: actions.join(",") || "none", stage }] }).eq("id", c.id);
