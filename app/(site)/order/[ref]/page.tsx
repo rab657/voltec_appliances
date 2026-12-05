@@ -1,100 +1,201 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
-import { fmtPKR } from "@/lib/ac-products";
-import { WhatsAppIcon } from "@/components/icons";
+import { fmtRs } from "@/lib/shop";
+import { ShopFlow, CopyBtn, OrderWaButton } from "@/components/cart/ShopBits";
+import "@/styles/shop.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false }, title: "Your order — Voltec" };
 
+// Order placed (2026-12-05): bank details with copy buttons, the WhatsApp step with the order
+// number filled in, and what happens next. Works for cart orders and old AC orders.
+
+type Line = { id?: string; model: string; version?: string; note?: string; qty: number; price: number };
 type Order = {
-  order_ref: string; model: string; product_name: string; qty: number;
-  unit_price: number; total: number; customer_name: string; city: string; status: string;
+  order_ref: string; model: string; product_name: string; qty: number; unit_price: number; total: number;
+  customer_name: string; city: string; address: string; status: string; created_at: string;
+  items?: Line[] | null; delivery?: string | null; notes?: string | null; paid_at?: string | null; dispatched_at?: string | null;
 };
 
-export default async function OrderPage({ params }: { params: Promise<{ ref: string }> }) {
+const IMAGES: Record<string, string> = {
+  "vt-svc-10k-inv": "/assets/solar/svc10-solar-studio.jpg",
+};
+
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ ref: string }>; searchParams: Promise<{ placed?: string; wa?: string }> }) {
   const { ref } = await params;
+  const sp = await searchParams;
   const db = getSupabaseAdmin();
   let order: Order | null = null;
-  if (db) {
+  if (db && /^VLT-[A-Z0-9]{4,8}$/.test(ref)) {
     const { data } = await db.from("orders").select("*").eq("order_ref", ref).maybeSingle();
     order = (data as Order) || null;
   }
 
   if (!order) {
     return (
-      <section className="page-head"><div className="container">
-        <h1>Order not found</h1>
-        <p className="page-lede">We couldn&apos;t find order <strong>{ref}</strong>. Please check the link or <Link href="/ac">start again</Link>.</p>
-      </div></section>
+      <section className="od">
+        <ShopFlow />
+        <div className="od-wrap">
+          <h1 className="od-h1">Order not found</h1>
+          <p className="od-lede">We couldn&apos;t find order <b>{ref}</b>. Check the link, or message us on WhatsApp — {SITE.phoneDisplay}.</p>
+          <Link className="ct-cta" href="/">Back to Voltec</Link>
+        </div>
+      </section>
     );
   }
 
+  // Lines: the `items` column, else notes JSON (before scripts/shop.sql), else the old single line.
+  let extra: { items?: Line[]; delivery?: string } = {};
+  try {
+    extra = order.notes ? JSON.parse(order.notes) : {};
+  } catch {
+    /* plain-text notes */
+  }
+  const lines: Line[] = order.items?.length
+    ? order.items
+    : extra.items?.length
+      ? extra.items
+      : [{ model: order.product_name, qty: order.qty, price: order.unit_price }];
+  const pickup = (order.delivery || extra.delivery) === "pickup";
+  const first = order.customer_name.trim().split(/\s+/)[0];
+  const paid = order.status === "paid" || !!order.paid_at || order.status === "dispatched";
+  const dispatched = order.status === "dispatched" || !!order.dispatched_at;
   const b = SITE.bank;
-  const wa =
-    `https://wa.me/${SITE.whatsapp}?text=` +
-    encodeURIComponent(
-      `Assalam o Alaikum Voltec! Mera order ${order.order_ref} — ${order.qty} × ${order.model} (${order.product_name}), product total ${fmtPKR(order.total)}. ${order.city} ke liye delivery charge confirm kar dein. Phir transfer karke receipt bhejta/bhejti hoon.`,
-    );
 
-  const row: React.CSSProperties = { display: "flex", justifyContent: "space-between", padding: "9px 0", borderBottom: "1px solid var(--rule)" };
+  const waReceipt =
+    `https://wa.me/${SITE.whatsapp}?text=` +
+    encodeURIComponent(`Hi Voltec! Here is my bank transfer receipt for order ${order.order_ref} (${fmtRs(order.total)}).\n(Ref: web-order ${order.order_ref})`);
+  const waHelp =
+    `https://wa.me/${SITE.whatsapp}?text=` +
+    encodeURIComponent(`Hi Voltec! I have a question about my order ${order.order_ref}.\n(Ref: web-order ${order.order_ref})`);
+  const step = dispatched ? 4 : paid ? 3 : 1;
 
   return (
-    <section className="page-head"><div className="container" style={{ maxWidth: 720 }}>
-      <div className="mono" style={{ color: "var(--ok)", letterSpacing: "0.08em", fontSize: 13 }}>✓ ORDER PLACED</div>
-      <h1 style={{ marginTop: 6 }}>Thank you — order {order.order_ref}</h1>
-      <p className="page-lede" style={{ maxWidth: "56ch" }}>
-        Almost done. Message us on WhatsApp to confirm your delivery charge &amp; final total, then transfer to the account below and share your receipt — we dispatch same day.
-      </p>
+    <section className="od">
+      <ShopFlow />
+      <div className="od-wrap">
+        <header className="co-top">
+          <Link href="/" className="co-logo" aria-label="Voltec Appliances home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/logo-306.webp" alt="Voltec Appliances" width={110} height={37} />
+          </Link>
+          <ol className="co-steps" aria-label="Checkout steps">
+            <li className="is-done">Cart</li>
+            <li className="is-done">Details</li>
+            <li className={paid ? "is-done" : "is-on"}>Pay &amp; WhatsApp</li>
+          </ol>
+        </header>
 
-      {/* Order summary */}
-      <div style={{ border: "1px solid var(--rule-strong)", borderRadius: 14, padding: "18px 20px", background: "#fff", marginTop: 22 }}>
-        <div style={row}><span style={{ color: "var(--ink-2)" }}>Item</span><strong>{order.qty} × {order.product_name}</strong></div>
-        <div style={row}><span style={{ color: "var(--ink-2)" }}>Deliver to</span><span>{order.customer_name}, {order.city}</span></div>
-        <div style={{ ...row, borderBottom: "none", paddingTop: 12 }}><span style={{ color: "var(--ink-2)" }}>Product total</span><span style={{ fontFamily: "var(--font-display)", fontSize: 26 }}>{fmtPKR(order.total)}</span></div>
-        <p style={{ fontSize: 13, color: "var(--ink-3)", margin: "6px 0 0" }}>+ Delivery to {order.city} — charged separately. We&apos;ll confirm it on WhatsApp before you transfer.</p>
-      </div>
-
-      {/* Bank details */}
-      <div style={{ border: "2px solid var(--accent)", borderRadius: 14, padding: "18px 20px", background: "var(--accent-soft)", marginTop: 16 }}>
-        <div style={{ fontWeight: 800, marginBottom: 10 }}>1 · Bank transfer</div>
-        <div style={row}><span style={{ color: "var(--ink-2)" }}>Bank</span><strong>{b.bankName}</strong></div>
-        <div style={row}><span style={{ color: "var(--ink-2)" }}>Branch</span><strong>{b.branch}</strong></div>
-        <div style={row}><span style={{ color: "var(--ink-2)" }}>Account title</span><strong>{b.accountTitle}</strong></div>
-        <div style={row}><span style={{ color: "var(--ink-2)" }}>Account #</span><strong className="mono">{b.accountNumber}</strong></div>
-        <div style={{ ...row, borderBottom: "none" }}><span style={{ color: "var(--ink-2)" }}>IBAN</span><strong className="mono">{b.iban}</strong></div>
-      </div>
-
-      {/* WhatsApp receipt */}
-      <div style={{ marginTop: 20 }}>
-        <div style={{ fontWeight: 800, marginBottom: 10 }}>2 · Confirm delivery &amp; send receipt</div>
-        <a href={wa} target="_blank" rel="noopener" className="btn btn-wa" style={{ fontSize: 17, padding: "15px 24px" }}>
-          <WhatsAppIcon /> <span>Send receipt on WhatsApp</span>
-        </a>
-        <p style={{ fontSize: 13, color: "var(--ink-3)", marginTop: 10 }}>
-          Order <strong>{order.order_ref}</strong> is already filled in — just attach your transfer screenshot. We verify and ship. 📦
-        </p>
-      </div>
-
-      {/* Showroom pickup — Lahore walk-in option */}
-      <div style={{ border: "1px solid var(--rule-strong)", borderRadius: 14, padding: "16px 20px", background: "#fff", marginTop: 20, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
-        <div>
-          <div style={{ fontWeight: 800 }}>Prefer to pick it up?</div>
-          <p style={{ fontSize: 14, color: "var(--ink-2)", margin: "4px 0 0" }}>
-            Visit our showroom — {SITE.addressDisplay} · Mon–Sat 10:30am–8:30pm.
-            See it working before you take it home. Call the shop on {SITE.phoneStoreDisplay}.
+        <div className="od-hero">
+          <span className={`od-check ${sp.placed ? "is-anim" : ""}`} aria-hidden="true">
+            <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
+          </span>
+          <p className="od-eye mono">Order {order.order_ref}</p>
+          <h1 className="od-h1">
+            {dispatched ? "On its way" : paid ? `Payment received${first ? `, ${first}` : ""}` : `Thank you${first ? `, ${first}` : ""} — one last step`}
+          </h1>
+          <p className="od-lede">
+            {dispatched
+              ? "Your stabilizer has been dispatched. We've sent the cargo details on WhatsApp."
+              : paid
+                ? "Your order is confirmed. We're testing and packing it now."
+                : `Transfer ${fmtRs(order.total)} to the account below, then send us the receipt on WhatsApp. We dispatch as soon as it's confirmed.`}
           </p>
+          {sp.wa && !paid && (
+            <p className="od-wanote">WhatsApp opened in a new tab with your order — send the receipt there after you transfer.</p>
+          )}
         </div>
-        <a
-          href={SITE.directionsUrl}
-          target="_blank"
-          rel="noopener"
-          className="btn btn-ghost"
-        >
-          Get directions →
-        </a>
+
+        <ol className="od-track" aria-label="Order progress">
+          {["Order placed", "Transfer & send receipt", "Payment confirmed", "Dispatched"].map((s, i) => (
+            <li key={s} className={i < step ? "is-done" : i === step ? "is-on" : ""}>
+              <span>{i < step ? "✓" : i + 1}</span>
+              <b>{s}</b>
+            </li>
+          ))}
+        </ol>
+
+        <div className="od-grid">
+          <div className="od-main">
+            {!paid && (
+              <div className="od-card od-bank">
+                <div className="od-card-h">
+                  <span className="od-num">1</span>
+                  <div>
+                    <h2>Transfer {fmtRs(order.total)}</h2>
+                    <p>From any bank or app (IBFT / Raast). Put <b>{order.order_ref}</b> in the note if you can.</p>
+                  </div>
+                </div>
+                <dl className="od-dl">
+                  <div><dt>Bank</dt><dd>{b.bankName}</dd></div>
+                  <div><dt>Account title</dt><dd>{b.accountTitle}</dd><CopyBtn value={b.accountTitle} label="account title" /></div>
+                  <div><dt>Account number</dt><dd className="mono">{b.accountNumber}</dd><CopyBtn value={b.accountNumber} label="account number" /></div>
+                  <div><dt>IBAN</dt><dd className="mono">{b.iban}</dd><CopyBtn value={b.iban} label="IBAN" /></div>
+                  <div><dt>Amount</dt><dd className="mono">{order.total}</dd><CopyBtn value={String(order.total)} label="amount" /></div>
+                </dl>
+              </div>
+            )}
+
+            {!paid && (
+              <div className="od-card od-receipt">
+                <div className="od-card-h">
+                  <span className="od-num">2</span>
+                  <div>
+                    <h2>Send the receipt on WhatsApp</h2>
+                    <p>Your order number is already in the message. Attach the transfer screenshot and send.</p>
+                  </div>
+                </div>
+                <OrderWaButton href={waReceipt} label="Send receipt on WhatsApp" step="receipt" refId={order.order_ref} />
+                <p className="od-small">{SITE.phoneDisplay} · we reply the same day, Mon–Sat 10:30am–8:30pm</p>
+              </div>
+            )}
+
+            <div className="od-card od-next">
+              <h2>What happens next</h2>
+              <ul>
+                <li><b>We check your payment</b> with the bank, usually within an hour in shop hours.</li>
+                <li><b>We test your unit</b> on our bench before it is packed.</li>
+                <li>
+                  {pickup ? (
+                    <><b>You collect it</b> from our showroom — {SITE.addressDisplay}.</>
+                  ) : (
+                    <><b>We dispatch to {order.city}</b> — {/^lahore/i.test(order.city) ? "our own team in Lahore." : "by cargo; you pay the cargo company when it arrives."}</>
+                  )}
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <aside className="od-card od-summary" aria-label="Order summary">
+            <h2>Your order</h2>
+            <ul className="co-items">
+              {lines.map((l, i) => (
+                <li key={i}>
+                  <span className="co-thumb">
+                    {l.id && IMAGES[l.id] ? <Image src={IMAGES[l.id]} alt="" width={64} height={64} sizes="64px" /> : <span className="co-thumb-ph" />}
+                    <em>{l.qty}</em>
+                  </span>
+                  <span className="co-iname">
+                    <b>{l.model}</b>
+                    {l.version && <span>{l.version}{l.note ? ` · ${l.note}` : ""}</span>}
+                  </span>
+                  <span className="co-iprice">{fmtRs(l.price * l.qty)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="co-total"><span>Total</span><b>{fmtRs(order.total)}</b></div>
+            <dl className="od-meta">
+              <div><dt>Name</dt><dd>{order.customer_name}</dd></div>
+              <div><dt>{pickup ? "Pickup" : "Deliver to"}</dt><dd>{pickup ? "Abid Market showroom, Lahore" : `${order.address}, ${order.city}`}</dd></div>
+              <div><dt>Payment</dt><dd>Bank transfer{paid ? " · received ✓" : ""}</dd></div>
+            </dl>
+            <OrderWaButton href={waHelp} label="Questions? WhatsApp us" step="help" refId={order.order_ref} className="od-wa is-ghost" />
+          </aside>
+        </div>
       </div>
-    </div></section>
+    </section>
   );
 }

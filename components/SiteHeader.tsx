@@ -9,6 +9,7 @@ import { track } from "@/lib/analytics";
 import { LOCALES, LOCALE_COOKIE } from "@/lib/i18n-core";
 import { SIZING_PUBLIC } from "@/lib/sizing-flag";
 import { WhatsAppIcon } from "./icons";
+import { CartButton } from "./cart/CartDrawer";
 import { useI18n } from "./I18nProvider";
 import LanguageSwitcher from "./LanguageSwitcher";
 
@@ -225,6 +226,7 @@ export default function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
           <div className="sh-right">
             <div className="sh-lang"><LanguageSwitcher /></div>
+            <CartButton />
             <a className="sh-wa" href={whatsappLink()} target="_blank" rel="noopener" onClick={wa}>
               <WhatsAppIcon /> <span>WhatsApp</span>
             </a>

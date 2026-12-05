@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCart } from "@/components/cart/CartProvider";
+import { MAX_QTY } from "@/lib/shop";
 import Image from "next/image";
 import { VOLTEC_WHATSAPP } from "@/lib/wa-link";
 import { track } from "@/lib/analytics";
@@ -43,6 +46,8 @@ export type HeroModel = {
   liveTarget?: "video" | "wa";
   /** Priced AC models: bank-transfer checkout. */
   buyHref?: string;
+  /** Website cart (lib/shop-catalog.ts): Add to cart + Buy now. Versions in the same order as `versions`. */
+  buy?: { id: string; name: string; model: string; image: string; href: string; versions: { label: string; note?: string; price: number }[] };
   inStock: boolean;
 };
 
@@ -55,6 +60,9 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
   const [mi, setMi] = useState(0);
   const [vi, setVi] = useState(0);
   const [cartons, setCartons] = useState<1 | 2 | 0>(1); // 0 = bulk
+  const [qty, setQty] = useState(1);
+  const cart = useCart();
+  const router = useRouter();
 
   const media = m.media;
   const cur = media[Math.min(mi, Math.max(0, media.length - 1))];
@@ -86,6 +94,20 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
   const call = (from: string) => track("phone_click", { product: m.waName, from });
   const liveWa = wa(`Hi Voltec! Please send a live test video of ${m.waName}.`);
   const ctaLabel = upcoming ? t("p2.preorder") : price ? t("p2.order") : t("p2.ask");
+
+  const shop = !upcoming && m.buy && m.buy.versions.length ? m.buy : null;
+  const shopVersion = shop ? shop.versions[Math.min(vi, shop.versions.length - 1)] : null;
+  const toCart = (from: string, silent = false) => {
+    if (!shop || !shopVersion) return;
+    cart.add(
+      { id: shop.id, version: shopVersion.label, versionNote: shopVersion.note, name: shop.name, model: shop.model, price: shopVersion.price, qty, image: shop.image, href: shop.href },
+      { from, silent },
+    );
+  };
+  const buyNow = (from: string) => {
+    toCart(from, true);
+    router.push("/checkout");
+  };
 
   return (
     <div className="p2-hero">
@@ -192,8 +214,27 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
           </div>
         ) : null}
 
-        <div className="p2-ctas">
-          <button type="button" className="p2-wa" onClick={() => order("pdp")}>
+        <div className={`p2-ctas ${shop ? "has-shop" : ""}`}>
+          {shop && shopVersion && (
+            <>
+              <div className="p2-cartrow">
+                <div className="p2-qty" role="group" aria-label="Quantity">
+                  <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="One less">−</button>
+                  <span aria-live="polite">{qty}</span>
+                  <button type="button" onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY} aria-label="One more">+</button>
+                </div>
+                <button type="button" className="p2-add" onClick={() => toCart("pdp")}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.2 10.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" /><path d="M9 7V6a3 3 0 0 1 6 0v1" /></svg>
+                  Add to cart
+                </button>
+              </div>
+              <button type="button" className="p2-buy" onClick={() => buyNow("pdp")}>
+                Buy now <span>· {fmt(shopVersion.price * qty)}</span>
+              </button>
+              <p className="p2-paynote">Bank transfer · send the receipt on WhatsApp · no cash on delivery</p>
+            </>
+          )}
+          <button type="button" className={`p2-wa ${shop ? "is-alt" : ""}`} onClick={() => order("pdp")}>
             <WhatsAppIcon />
             <span>{ctaLabel}</span>
           </button>
@@ -229,6 +270,20 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
       </div>
 
       {/* ===== Phone bar: Call us · WhatsApp us · Visit us ===== */}
+      {shop && shopVersion ? (
+        <div className="p2-bar is-shop">
+          <a href={phoneHref} className="p2-bar-btn is-icon" onClick={() => call("pdp-bar")} aria-label={t("rail.call")}>
+            <PhoneIcon size={19} />
+          </a>
+          <button type="button" className="p2-bar-btn is-wa" onClick={() => order("pdp-bar")}>
+            <WhatsAppIcon size={19} />
+            <span>WhatsApp</span>
+          </button>
+          <button type="button" className="p2-bar-btn is-buy" onClick={() => buyNow("pdp-bar")}>
+            <span>Buy now · {fmt(shopVersion.price)}</span>
+          </button>
+        </div>
+      ) : (
       <div className="p2-bar">
         <a href={phoneHref} className="p2-bar-btn" onClick={() => call("pdp-bar")}>
           <PhoneIcon size={19} />
@@ -243,6 +298,7 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
           <span>{t("rail.visit")}</span>
         </a>
       </div>
+      )}
     </div>
   );
 }

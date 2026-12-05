@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { PRODUCTS, getProduct } from "@/lib/products";
 import { familySlugOf, familyBySlug, membersOf, isProductInHiddenFamily } from "@/lib/showcase-data";
 import { acModel } from "@/lib/ac-products";
+import { shopProduct } from "@/lib/shop-catalog";
 import ProductCard from "@/components/products/ProductCard";
 import { tintOf } from "@/lib/product-tint";
 import JsonLd from "@/components/JsonLd";
@@ -179,6 +180,7 @@ export default async function ProductDetailPage({
     liveCta: pg.liveCta ? lc(pg.liveCta) : firstVideo ? t("p2.watch") : undefined,
     liveTarget: cell ? "wa" : "video",
     buyHref: ac ? `/checkout?model=${ac.code}` : undefined,
+    buy: shopProduct(product.id) ?? undefined,
     inStock: product.status !== "upcoming",
   };
 
@@ -188,6 +190,7 @@ export default async function ProductDetailPage({
         id={product.id}
         name={product.name}
         category={product.category}
+        price={price}
       />
       {/* Product markup must carry offers/review/aggregateRating or Search
           Console flags it critical — inquiry-only products get no Product

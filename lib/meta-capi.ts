@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { clientIp } from "./analytics-server";
 
 // Meta Conversions API (server-side events). Mirrors the browser Pixel events
@@ -18,10 +19,12 @@ const FB_STANDARD: Record<string, string> = {
   directions_click: "FindLocation",
   lead: "Lead",
   begin_checkout: "InitiateCheckout",
+  add_to_cart: "AddToCart",
+  add_payment_info: "AddPaymentInfo",
   purchase: "Purchase",
 };
 
-function cookie(req: Request, name: string): string | undefined {
+export function cookie(req: Request, name: string): string | undefined {
   const c = req.headers.get("cookie");
   if (!c) return undefined;
   const m = c.match(new RegExp("(?:^|; )" + name + "=([^;]+)"));
@@ -65,6 +68,9 @@ export async function sendCapiEvent(req: Request, b: Beacon): Promise<void> {
     if (p.currency) cd.currency = p.currency;
     const cat = p.content_category ?? p.category;
     if (cat) cd.content_category = cat;
+    if (p.content_type === "product") cd.content_type = "product";
+    if (Array.isArray(p.contents)) cd.contents = p.contents;
+    if (p.num_items != null && !Number.isNaN(Number(p.num_items))) cd.num_items = Number(p.num_items);
 
     const event: Record<string, unknown> = {
       event_name: eventName,
@@ -86,5 +92,72 @@ export async function sendCapiEvent(req: Request, b: Beacon): Promise<void> {
     );
   } catch {
     /* never throw into the beacon path */
+  }
+}
+
+// ---------- Server-built events (website orders) ----------
+// The order API and Ops send these with the buyer's details, hashed as Meta asks
+// (lower-case, trimmed, SHA-256), so Meta can match the order to the ad click even when the
+// browser Pixel was blocked. The browser fires the same event with the same event_id.
+
+const sha = (v: string) => createHash("sha256").update(v.trim().toLowerCase()).digest("hex");
+
+export type ServerUser = {
+  phone?: string; // 923xxxxxxxxx
+  email?: string;
+  name?: string;
+  city?: string;
+  externalId?: string; // our cart id
+  fbp?: string;
+  fbc?: string;
+  ip?: string;
+  ua?: string;
+};
+
+export async function sendServerEvent(e: {
+  /** Standard event, or a custom one (e.g. "CheckoutContact") Meta audiences can use. */
+  eventName: "AddPaymentInfo" | "Purchase" | "InitiateCheckout" | "Lead" | "CheckoutContact";
+  eventId: string;
+  sourceUrl?: string;
+  /** "website" for anything the buyer did on the site; "system_generated" when Ops marks it paid. */
+  actionSource?: "website" | "system_generated";
+  eventTime?: number;
+  user: ServerUser;
+  custom: Record<string, unknown>;
+}): Promise<boolean> {
+  if (!PIXEL || !TOKEN) return false;
+  try {
+    const u = e.user;
+    const user_data: Record<string, unknown> = { country: [sha("pk")] };
+    if (u.phone) user_data.ph = [sha(u.phone.replace(/\D/g, ""))];
+    if (u.email) user_data.em = [sha(u.email)];
+    if (u.name) {
+      const parts = u.name.trim().split(/\s+/);
+      user_data.fn = [sha(parts[0])];
+      if (parts.length > 1) user_data.ln = [sha(parts[parts.length - 1])];
+    }
+    if (u.city) user_data.ct = [sha(u.city.replace(/[^a-z]/gi, ""))];
+    if (u.externalId) user_data.external_id = [sha(u.externalId)];
+    if (u.fbp) user_data.fbp = u.fbp;
+    if (u.fbc) user_data.fbc = u.fbc;
+    if (u.ip) user_data.client_ip_address = u.ip;
+    if (u.ua) user_data.client_user_agent = u.ua;
+    const event: Record<string, unknown> = {
+      event_name: e.eventName,
+      event_time: e.eventTime ?? Math.floor(Date.now() / 1000),
+      event_id: e.eventId,
+      action_source: e.actionSource || "website",
+      user_data,
+      custom_data: e.custom,
+    };
+    if (e.sourceUrl) event.event_source_url = e.sourceUrl;
+    const res = await fetch(`https://graph.facebook.com/${VER}/${PIXEL}/events?access_token=${encodeURIComponent(TOKEN)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: [event] }),
+    });
+    return res.ok;
+  } catch {
+    return false;
   }
 }

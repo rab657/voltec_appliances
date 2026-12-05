@@ -103,7 +103,7 @@ const nextConfig: NextConfig = {
       { source: "/pages/:slug*", destination: `${APEX}/about` },
       { source: "/blogs/:path*", destination: `${APEX}/blog` },
       { source: "/policies/:path*", destination: `${APEX}/privacy` },
-      { source: "/cart", destination: `${APEX}/products` },
+      // "/cart" is the website cart again (2026-12-05); the old Shopify host still falls to the catch-all below.
     ].map((r) => ({ ...r, permanent: true }));
 
     return [

@@ -29,6 +29,8 @@ const FB_STANDARD: Record<string, string> = {
   directions_click: "FindLocation",
   lead: "Lead",
   begin_checkout: "InitiateCheckout",
+  add_to_cart: "AddToCart",
+  add_payment_info: "AddPaymentInfo",
   purchase: "Purchase",
 };
 
@@ -75,9 +77,20 @@ function inquiryMethod(event: string, params: Params): string {
   return "whatsapp";
 }
 
-export function track(event: string, params: Params = {}) {
+export type TrackOpts = {
+  /** Use this id for the Pixel event (the server sends the matching CAPI event itself). */
+  eventId?: string;
+  /** The server already sends this event to Meta CAPI (with the buyer's hashed details): skip the beacon's copy. */
+  serverCapi?: boolean;
+};
+
+export function newEventId(): string {
+  return genId();
+}
+
+export function track(event: string, params: Params = {}, opts: TrackOpts = {}) {
   if (typeof window === "undefined") return;
-  const eventId = genId();
+  const eventId = opts.eventId || genId();
   if (GA_ID && window.gtag) {
     window.gtag("event", event, params);
     // One inquiry per tap: some buttons fire two events for the same tap.
@@ -95,12 +108,12 @@ export function track(event: string, params: Params = {}) {
     if (std) window.fbq("track", std, params, { eventID: eventId });
     else window.fbq("trackCustom", event, params, { eventID: eventId });
   }
-  collect(event, params, eventId);
+  collect(event, params, eventId, opts.serverCapi);
 }
 
 // First-party beacon to our own analytics endpoint (never blocks the UI).
 // Also carries event_id + full href so the server can mirror to Meta CAPI.
-function collect(event: string, params: Params, eventId?: string) {
+function collect(event: string, params: Params, eventId?: string, serverCapi?: boolean) {
   try {
     const payload = JSON.stringify({
       event,
@@ -109,6 +122,7 @@ function collect(event: string, params: Params, eventId?: string) {
       href: typeof location !== "undefined" ? location.href : "",
       ref: typeof document !== "undefined" ? document.referrer : "",
       event_id: eventId,
+      ...(serverCapi ? { server_capi: true } : {}),
       ts: Date.now(),
       // Lets the collector label headless/automated browsers that use a normal user agent.
       ...(isAutomatedBrowser() ? { auto: true } : {}),
