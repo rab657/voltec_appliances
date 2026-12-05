@@ -92,6 +92,7 @@ export function orderWhatsAppText(o: {
   name: string;
   city: string;
   method: DeliveryMethod;
+  qualify?: Qualify | null;
 }): string {
   const lines = o.items.map((i) => `• ${i.qty} × ${i.model}${i.version ? ` (${i.version})` : ""} — ${fmtRs(i.price * i.qty)}`);
   const where = o.method === "pickup" ? "Showroom pickup, Lahore" : `Delivery to ${o.city}`;
@@ -101,25 +102,78 @@ export function orderWhatsAppText(o: {
     ...lines,
     `Total: ${fmtRs(o.total)}`,
     where,
+    ...(o.qualify ? [`For: ${USE_LABEL[o.qualify.use]} · ${SIZE_LABEL[o.qualify.size]} · lowest voltage ${LOW_LABEL[o.qualify.low]}`] : []),
     "",
     "Please confirm and I'll send the bank transfer receipt here.",
     `(Ref: web-order ${o.ref})`,
   ].join("\n");
 }
 
-/**
- * The product shown when the cart is empty (checkout, /cart, drawer). Display only: the order
- * API prices from lib/shop-catalog.ts. Keep in step with vt-svc-10k-inv in lib/products.ts.
- */
-export const FEATURED = {
-  id: "vt-svc-10k-inv",
-  name: "SVC-10KVA (INV) — Servo Stabilizer for Solar Inverter",
-  model: "SVC-10KVA (INV)",
-  line: "Servo motor stabilizer for solar inverters up to 6 kW",
-  image: "/assets/solar/svc10-solar-studio.jpg",
-  href: "/products/vt-svc-10k-inv",
-  versions: [
-    { label: "Above 140V", note: "140–300V version", price: 90000 },
-    { label: "Drops to 100V", note: "100–300V version", price: 95000 },
-  ],
-} as const;
+// ---------- Fit questionnaire (Raheel, 2026-12-05: "qualifying form… kis liay lagana hai? input
+// voltage? city — so we get qualified leads only"). Display data only: the order API prices
+// every line from lib/shop-catalog.ts. Keep in step with lib/products.ts.
+
+export type FitModel = {
+  id: string;
+  name: string;
+  model: string;
+  line: string;
+  image: string;
+  href: string;
+  versions: readonly { label: string; note: string; price: number }[];
+};
+const V = (a: number, b: number) =>
+  [
+    { label: "Above 140V", note: "140–300V version", price: a },
+    { label: "Drops to 100V", note: "100–300V version", price: b },
+  ] as const;
+export const FIT_MODELS: Record<string, FitModel> = {
+  "vt-svc-10k-inv": { id: "vt-svc-10k-inv", name: "SVC-10KVA (INV) — Servo Stabilizer for Solar Inverter", model: "SVC-10KVA (INV)", line: "Servo motor stabilizer for solar inverters up to 6 kW", image: "/assets/solar/svc10-solar-studio.jpg", href: "/products/vt-svc-10k-inv", versions: V(90000, 95000) },
+  "vt-svc-15k-inv": { id: "vt-svc-15k-inv", name: "SVC-15KVA (INV) — Servo Stabilizer for Solar Inverter", model: "SVC-15KVA (INV)", line: "Servo motor stabilizer for solar inverters from 6 to 10 kW", image: "/assets/cards/svc15-inv-studio.webp", href: "/products/vt-svc-15k-inv", versions: V(95000, 120000) },
+  "vt-svc-10k": { id: "vt-svc-10k", name: "SVC-10KVA — Servo Motor Stabilizer", model: "SVC-10KVA", line: "Servo motor stabilizer for loads up to 6 kW", image: "/assets/svc/svc10-front.webp", href: "/products/vt-svc-10k", versions: V(90000, 95000) },
+  "vt-svc-15k": { id: "vt-svc-15k", name: "SVC-15KVA — Servo Motor Stabilizer", model: "SVC-15KVA", line: "Servo motor stabilizer for loads from 6 to 10 kW", image: "/assets/cards/svc15-studio.webp", href: "/products/vt-svc-15k", versions: V(95000, 120000) },
+};
+
+export type FitUse = "solar" | "home" | "shop" | "factory";
+export type FitSize = "s" | "m" | "l" | "unsure"; // ≤6 kW · 6–10 kW · >10 kW
+export type FitLow = "above140" | "below140" | "unsure";
+export type Qualify = { use: FitUse; size: FitSize; low: FitLow; city: string; at?: number };
+
+export const USE_LABEL: Record<FitUse, string> = { solar: "Solar inverter", home: "Ghar", shop: "Dukaan / office", factory: "Factory / machine" };
+export const SIZE_LABEL: Record<FitSize, string> = { s: "6 kW tak", m: "6–10 kW", l: "10 kW se zyada", unsure: "Pata nahi" };
+export const LOW_LABEL: Record<FitLow, string> = { above140: "140V se upar rehta hai", below140: "140V se neeche (100V tak) jata hai", unsure: "Pata nahi" };
+
+export type Fit =
+  | { kind: "model"; model: FitModel; version: FitModel["versions"][number]; why: string }
+  | { kind: "whatsapp"; why: string };
+
+/** Same sizing as the WhatsApp AI: by kW; servo by size; under 140V → the 100V version. */
+export function recommend(q: Qualify): Fit {
+  if (q.use === "factory") return { kind: "whatsapp", why: "Factory aur machines ke liye load aur phase dekh kar sahi model batate hain (3-phase bhi available)." };
+  if (q.size === "l") return { kind: "whatsapp", why: "10 kW se bare load ke liye hum aap ka load dekh kar model aur price batate hain." };
+  if (q.size === "unsure") return { kind: "whatsapp", why: q.use === "solar" ? "Inverter ka kW batayein (inverter par likha hota hai) — hum foran sahi model bata dein gay." : "Apna load batayein — hum foran sahi size bata dein gay." };
+  const id = q.use === "solar" ? (q.size === "s" ? "vt-svc-10k-inv" : "vt-svc-15k-inv") : q.size === "s" ? "vt-svc-10k" : "vt-svc-15k";
+  const model = FIT_MODELS[id];
+  const version = q.low === "below140" ? model.versions[1] : model.versions[0];
+  const what = q.use === "solar" ? `${SIZE_LABEL[q.size]} ke solar inverter` : `${SIZE_LABEL[q.size]} load`;
+  const volt = q.low === "below140" ? "voltage 140V se neeche jata hai, is liye 100–300V version" : q.low === "unsure" ? "140–300V version (aksar gharon ke liye kaafi; voltage 140V se neeche jaye to 100V version lein)" : "140–300V version";
+  return { kind: "model", model, version, why: `${what} ke liye ${model.model}; ${volt}.` };
+}
+
+export function qualifyLine(q: Qualify): string {
+  return `${USE_LABEL[q.use]} · ${SIZE_LABEL[q.size]} · lowest voltage: ${LOW_LABEL[q.low]} · ${q.city}`;
+}
+
+/** The product shown when the cart is empty (checkout, /cart, drawer). */
+export const FEATURED = FIT_MODELS["vt-svc-10k-inv"];
+
+/** Keep only valid questionnaire answers (server side: never trust the browser's shape). */
+export function cleanQualify(x: unknown): Qualify | null {
+  if (!x || typeof x !== "object") return null;
+  const o = x as Record<string, unknown>;
+  const use = ["solar", "home", "shop", "factory"].includes(String(o.use)) ? (o.use as FitUse) : null;
+  const size = ["s", "m", "l", "unsure"].includes(String(o.size)) ? (o.size as FitSize) : null;
+  const low = ["above140", "below140", "unsure"].includes(String(o.low)) ? (o.low as FitLow) : null;
+  const city = String(o.city ?? "").trim().slice(0, 60);
+  return use && size && low && city ? { use, size, low, city, at: Number(o.at) || undefined } : null;
+}

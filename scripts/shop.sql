@@ -45,3 +45,8 @@ create unique index if not exists orders_order_ref_key on public.orders (order_r
 -- the number exactly as typed, even before it is a valid phone.
 alter table public.carts add column if not exists address   text;
 alter table public.carts add column if not exists phone_raw text;
+
+-- 2026-12-05 (Raheel: "qualifying form… kis liay lagana hai? input voltage? city"): the fit
+-- questionnaire answers {use, size, low, city} on the cart and on the order.
+alter table public.carts  add column if not exists qualify jsonb;
+alter table public.orders add column if not exists qualify jsonb;

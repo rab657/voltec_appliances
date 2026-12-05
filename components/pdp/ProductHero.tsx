@@ -102,14 +102,22 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
 
   const shop = !upcoming && m.buy && m.buy.versions.length ? m.buy : null;
   const shopVersion = shop ? shop.versions[Math.min(vi, shop.versions.length - 1)] : null;
+  // Not answered the fit questionnaire yet? It opens first and then adds the right model itself.
+  const needsFit = (mode: "cart" | "buy", from: string) => {
+    if (cart.qualify) return false;
+    cart.openFit({ mode, qty, from, productId: shop?.id });
+    return true;
+  };
   const toCart = (from: string, silent = false) => {
     if (!shop || !shopVersion) return;
+    if (!silent && needsFit("cart", from)) return;
     cart.add(
       { id: shop.id, version: shopVersion.label, versionNote: shopVersion.note, name: shop.name, model: shop.model, price: shopVersion.price, qty, image: shop.image, href: shop.href },
       { from, silent },
     );
   };
   const buyNow = (from: string) => {
+    if (needsFit("buy", from)) return;
     toCart(from, true);
     router.push("/checkout");
   };
@@ -237,6 +245,9 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
                 Buy now <span>· {fmt(shopVersion.price * qty)}</span>
               </button>
               <p className="p2-paynote">Bank transfer · send the receipt on WhatsApp · no cash on delivery</p>
+              <button type="button" className="p2-fit" onClick={() => cart.openFit({ mode: "cart", qty, from: "pdp-fit-link", productId: shop.id })}>
+                {cart.qualify ? "✓ Aap ke liye model chuna hua hai · badlein" : "Sahi model chunein — 4 chhotay sawal →"}
+              </button>
             </>
           )}
           <button type="button" className={`p2-wa ${shop ? "is-alt" : ""}`} onClick={() => order("pdp")}>

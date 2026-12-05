@@ -4,7 +4,7 @@ import { clientIp } from "@/lib/analytics-server";
 import { cookie, sendServerEvent } from "@/lib/meta-capi";
 import { PROD_HOSTS, isAutomationUA } from "@/lib/traffic";
 import { priceLine } from "@/lib/shop-catalog";
-import { normalisePhone } from "@/lib/shop";
+import { normalisePhone, cleanQualify } from "@/lib/shop";
 
 export const runtime = "nodejs";
 
@@ -51,6 +51,11 @@ export async function POST(req: Request) {
     if (c.delivery === "delivery" || c.delivery === "pickup") row.delivery = c.delivery;
     if (b.adRef && typeof b.adRef === "object") row.ad_ref = b.adRef;
     if (b.landing) row.landing = String(b.landing).slice(0, 200);
+    const qualify = cleanQualify(b.qualify);
+    if (qualify) {
+      row.qualify = qualify;
+      if (!row.city) row.city = qualify.city;
+    }
 
     // First time we learn who this is (phone or email): tell Meta, so the person can be
     // retargeted even if they never place the order. Live site, people only.
@@ -61,7 +66,12 @@ export async function POST(req: Request) {
       firstContact = !prev?.phone && !prev?.email;
     }
 
-    const { error } = await db.from("carts").upsert(row, { onConflict: "id" });
+    let { error } = await db.from("carts").upsert(row, { onConflict: "id" });
+    // Before the `qualify` column exists (scripts/shop.sql), save the rest rather than nothing.
+    if (error && row.qualify && /qualify|column|schema cache/i.test(error.message)) {
+      delete row.qualify;
+      ({ error } = await db.from("carts").upsert(row, { onConflict: "id" }));
+    }
 
     const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
     if (!error && firstContact && PROD_HOSTS.includes(host) && !isAutomationUA(String(row.ua || ""))) {

@@ -2,7 +2,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { getAdRef } from "@/lib/ad-ref";
-import { cartCount, cartTotal, lineKey, MAX_QTY, pixelContents, SHOP_CURRENCY, type CartItem, type DeliveryMethod } from "@/lib/shop";
+import { cartCount, cartTotal, lineKey, MAX_QTY, pixelContents, SHOP_CURRENCY, type CartItem, type DeliveryMethod, type Qualify } from "@/lib/shop";
+
+/** What the buyer was doing when the fit questionnaire opened: finish it for them afterwards. */
+export type FitIntent = { mode: "cart" | "buy"; qty: number; from: string; productId?: string };
 
 // The website cart (2026-12-05). Lives in localStorage so it survives a closed tab; a copy goes
 // to /api/cart (debounced) so an abandoned checkout with a phone number can be followed up.
@@ -29,11 +32,19 @@ type Ctx = {
   syncCheckout: (step: Step, contact?: Contact) => void;
   /** Last added line, for the drawer's "Added" flash. */
   lastAdded: string | null;
+  /** Fit questionnaire answers (kept in the browser, sent with the cart). */
+  qualify: Qualify | null;
+  setQualify: (q: Qualify) => void;
+  /** Open the questionnaire; when answered it adds the right model and continues (cart or checkout). */
+  fitIntent: FitIntent | null;
+  openFit: (intent: FitIntent) => void;
+  closeFit: () => void;
 };
 
 const CartCtx = createContext<Ctx | null>(null);
 const KEY = "vt_cart";
 const ID_KEY = "vt_cart_id";
+const FIT_KEY = "vt_qualify";
 
 function uuid(): string {
   try {
@@ -49,6 +60,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [lastAdded, setLastAdded] = useState<string | null>(null);
+  const [qualify, setQualifyState] = useState<Qualify | null>(null);
+  const [fitIntent, setFitIntent] = useState<FitIntent | null>(null);
+  const qualifyRef = useRef<Qualify | null>(null);
+  const itemsRef = useRef<CartItem[]>([]);
   const step = useRef<Step>("cart");
   const contact = useRef<Contact>({});
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -62,6 +77,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) setItems(parsed.filter((x) => x && x.id && x.price > 0 && x.qty > 0));
       }
+      const q = JSON.parse(localStorage.getItem(FIT_KEY) || "null");
+      if (q && q.use && q.size && q.low) { setQualifyState(q); qualifyRef.current = q; }
       id = localStorage.getItem(ID_KEY) || "";
       if (!id) {
         id = uuid();
@@ -73,6 +90,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCartId(id);
     setReady(true);
   }, []);
+
+  useEffect(() => { itemsRef.current = items; }, [items]);
 
   // Save + copy to the server.
   const push = useCallback(
@@ -90,6 +109,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           items: next.map((i) => ({ id: i.id, version: i.version, qty: i.qty })),
           step: step.current,
           contact: contact.current,
+          qualify: qualifyRef.current,
           adRef: getAdRef(),
           landing: typeof location !== "undefined" ? location.pathname : "",
         });
@@ -178,6 +198,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  const setQualify = useCallback(
+    (q: Qualify) => {
+      const v = { ...q, at: Date.now() };
+      qualifyRef.current = v;
+      setQualifyState(v);
+      try { localStorage.setItem(FIT_KEY, JSON.stringify(v)); } catch { /* ignore */ }
+      push(itemsRef.current); // save the answers on the cart now, not at the next cart change
+    },
+    [push],
+  );
+  const openFit = useCallback((intent: FitIntent) => setFitIntent(intent), []);
+  const closeFit = useCallback(() => setFitIntent(null), []);
+
   const syncCheckout = useCallback(
     (s: Step, c?: Contact) => {
       step.current = s;
@@ -201,8 +234,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [open]);
 
   const value = useMemo<Ctx>(
-    () => ({ ready, items, count: cartCount(items), total: cartTotal(items), cartId, open, setOpen, add, setQty, remove, clear, restore, syncCheckout, lastAdded }),
-    [ready, items, cartId, open, add, setQty, remove, clear, restore, syncCheckout, lastAdded],
+    () => ({ ready, items, count: cartCount(items), total: cartTotal(items), cartId, open, setOpen, add, setQty, remove, clear, restore, syncCheckout, lastAdded, qualify, setQualify, fitIntent, openFit, closeFit }),
+    [ready, items, cartId, open, add, setQty, remove, clear, restore, syncCheckout, lastAdded, qualify, setQualify, fitIntent, openFit, closeFit],
   );
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

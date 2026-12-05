@@ -9,7 +9,7 @@ import { getAdRef } from "@/lib/ad-ref";
 import { VOLTEC_WHATSAPP } from "@/lib/wa-link";
 import { SITE } from "@/lib/site";
 import {
-  deliveryLine, fmtRs, isLahore, lineKey, newOrderRef, normalisePhone, orderWhatsAppText, PK_CITIES, type DeliveryMethod,
+  deliveryLine, fmtRs, isLahore, lineKey, newOrderRef, normalisePhone, orderWhatsAppText, PK_CITIES, qualifyLine, type DeliveryMethod,
 } from "@/lib/shop";
 import { WhatsAppIcon } from "@/components/icons";
 import { ShopFlow } from "@/components/cart/ShopBits";
@@ -22,7 +22,7 @@ import EmptyShop from "@/components/cart/EmptyShop";
 type Errors = Partial<Record<"phone" | "name" | "city" | "address" | "email", string>>;
 
 export default function CartCheckout() {
-  const { ready, items, total, cartId, syncCheckout, clear } = useCart();
+  const { ready, items, total, cartId, syncCheckout, clear, qualify, openFit } = useCart();
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
@@ -75,6 +75,7 @@ export default function CartCheckout() {
   const cityTouched = useRef(false);
   useEffect(() => {
     if (city) return;
+    if (qualify?.city) { setCity(qualify.city); return; }
     fetch("/api/cart?hint=1")
       .then((r) => r.json())
       .then((d) => { if (d.city && !cityTouched.current) setCity((c) => c || d.city); })
@@ -157,7 +158,7 @@ export default function CartCheckout() {
     const ref = newOrderRef();
     const eventId = newEventId();
     const cityFinal = method === "pickup" ? "Lahore" : city.trim();
-    const waText = orderWhatsAppText({ ref, items, total, name: name.trim(), city: cityFinal, method });
+    const waText = orderWhatsAppText({ ref, items, total, name: name.trim(), city: cityFinal, method, qualify });
     // Same tap as the click, or the browser blocks it as a popup.
     const waWin = window.open(`https://wa.me/${VOLTEC_WHATSAPP}?text=${encodeURIComponent(waText)}`, "_blank", "noopener");
     try {
@@ -170,6 +171,7 @@ export default function CartCheckout() {
           cartId,
           href: location.href,
           adRef: getAdRef(),
+          qualify,
           items: items.map((i) => ({ id: i.id, version: i.version, qty: i.qty })),
           contact: { name: name.trim(), phone: phoneOk, email: email.trim() },
           delivery: { method, city: cityFinal, address: address.trim() },
@@ -214,6 +216,12 @@ export default function CartCheckout() {
           <div><span>Delivery</span><span className="co-dl">{method === "pickup" ? "Free" : lahore && city ? "Confirmed on WhatsApp" : city ? "Pay cargo on arrival" : "—"}</span></div>
         </div>
         <div className="co-total"><span>Total</span><b>{fmtRs(total)}</b></div>
+        {qualify && (
+          <p className="co-fit">
+            <b>✓ Aap ke liye chuna:</b> {qualifyLine(qualify)}{" "}
+            <button type="button" onClick={() => openFit({ mode: "cart", qty: 1, from: "checkout" })}>Badlein</button>
+          </p>
+        )}
         <ul className="co-trust">
           <li>Tested before it leaves</li>
           <li>1-year warranty</li>
@@ -221,7 +229,7 @@ export default function CartCheckout() {
         </ul>
       </div>
     ),
-    [items, total, method, lahore, city],
+    [items, total, method, lahore, city, qualify, openFit],
   );
 
   if (!ready) return <section className="co"><div className="co-wrap co-loading" aria-busy="true" /></section>;

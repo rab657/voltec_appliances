@@ -12,7 +12,7 @@ import { WhatsAppIcon } from "@/components/icons";
 // Empty cart (checkout and /cart): instead of a dead end, the product itself — pick the
 // version, add it or buy it in one tap, or ask on WhatsApp.
 export default function EmptyShop({ title = "Your cart is empty" }: { title?: string }) {
-  const { add } = useCart();
+  const { add, qualify, openFit } = useCart();
   const router = useRouter();
   const [vi, setVi] = useState(0);
   const v = FEATURED.versions[vi];
@@ -42,10 +42,10 @@ export default function EmptyShop({ title = "Your cart is empty" }: { title?: st
             </div>
             <div className="es-price">{fmtRs(v.price)}</div>
             <div className="es-ctas">
-              <button type="button" className="p2-buy" onClick={() => { add(item, { from: "empty-cart", silent: true }); router.push("/checkout"); }}>
+              <button type="button" className="p2-buy" onClick={() => { if (!qualify) return openFit({ mode: "buy", qty: 1, from: "empty-cart", productId: FEATURED.id }); add(item, { from: "empty-cart", silent: true }); router.push("/checkout"); }}>
                 Buy now <span>· {fmtRs(v.price)}</span>
               </button>
-              <button type="button" className="p2-add" onClick={() => add(item, { from: "empty-cart" })}>Add to cart</button>
+              <button type="button" className="p2-add" onClick={() => (qualify ? add(item, { from: "empty-cart" }) : openFit({ mode: "cart", qty: 1, from: "empty-cart", productId: FEATURED.id }))}>Add to cart</button>
             </div>
             <a className="ct-wa" href={wa} target="_blank" rel="noopener" onClick={() => track("whatsapp_click", { from: "empty-cart", product: FEATURED.model })}>
               <WhatsAppIcon size={16} /> Questions first? Ask on WhatsApp

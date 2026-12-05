@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { acModel } from "@/lib/ac-products";
 import { priceLine } from "@/lib/shop-catalog";
-import { ORDER_REF_RE, newOrderRef, normalisePhone, isLahore, type CartItem } from "@/lib/shop";
+import { ORDER_REF_RE, newOrderRef, normalisePhone, isLahore, cleanQualify, type CartItem } from "@/lib/shop";
 import { clientIp, recordEvent } from "@/lib/analytics-server";
 import { cookie, sendServerEvent } from "@/lib/meta-capi";
 import { sendOrderEmail } from "@/lib/shop-messages";
@@ -73,6 +73,7 @@ export async function POST(req: Request) {
       cart_id: cartId,
       ad_ref: b.adRef && typeof b.adRef === "object" ? b.adRef : null,
       meta,
+      qualify: cleanQualify(b.qualify),
     };
     let saved = false;
     let refChanged = false;
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
         const { error: e2 } = await db.from("orders").insert({
           order_ref: ref, model: rich.model, product_name: rich.product_name, unit_price: rich.unit_price, qty: rich.qty,
           total, customer_name: name, phone, address, city, status: "pending_payment",
-          notes: JSON.stringify({ items: rich.items, email, delivery: method, payment: "bank_transfer", cart_id: cartId, ad_ref: rich.ad_ref, meta }),
+          notes: JSON.stringify({ items: rich.items, email, delivery: method, payment: "bank_transfer", cart_id: cartId, ad_ref: rich.ad_ref, meta, qualify: rich.qualify }),
         });
         if (!e2) { saved = true; break; }
       }

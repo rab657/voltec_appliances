@@ -6,7 +6,8 @@ import type { CartItem } from "./shop";
 // for an order: the order API looks every line up here and ignores what the browser sent.
 // Start of the experiment (Raheel, 2026-12-05): the SVC-10KVA (INV) only. Add a product id
 // here (it must have a public price) to give its page Add to cart / Buy now.
-export const BUYABLE_IDS = ["vt-svc-10k-inv"] as const;
+// 2026-12-05: + the models the fit questionnaire can recommend (all four have public prices).
+export const BUYABLE_IDS = ["vt-svc-10k-inv", "vt-svc-15k-inv", "vt-svc-10k", "vt-svc-15k"] as const;
 
 export type ShopVersion = { label: string; note?: string; price: number };
 export type ShopProduct = {

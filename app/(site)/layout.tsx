@@ -4,6 +4,7 @@ import ContactRail from "@/components/ContactRail";
 import AdRefTracker from "@/components/AdRefTracker";
 import { CartProvider } from "@/components/cart/CartProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
+import FitQuiz from "@/components/cart/FitQuiz";
 import "@/styles/header.css";
 import "@/styles/shop.css";
 
@@ -18,6 +19,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <ContactRail />
       <AdRefTracker />
       <CartDrawer />
+      <FitQuiz />
     </CartProvider>
   );
 }
