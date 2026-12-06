@@ -45,15 +45,51 @@ function genId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+// GA4 and the Pixel load "afterInteractive" (components/Analytics.tsx), i.e. AFTER the page has
+// hydrated, but a page's first events (pageview, view_item on product pages) fire DURING
+// hydration. Those calls used to find no window.gtag / window.fbq and were silently dropped:
+// GA saw view_item for 24 people while 183 opened the 10 kVA page (2026-12-06). Now an early
+// call waits here and goes out as soon as the tag is ready (checked every 250 ms, up to 15 s).
+// For bots, dev and preview hosts the tags never load (the guard), so nothing is ever sent.
+type Pending = { send: () => boolean; at: number };
+const pending: Pending[] = [];
+let timer: ReturnType<typeof setInterval> | null = null;
+function deliver(send: () => boolean) {
+  if (send()) return;
+  pending.push({ send, at: Date.now() });
+  if (timer) return;
+  timer = setInterval(() => {
+    for (let i = pending.length - 1; i >= 0; i--) {
+      const p = pending[i];
+      // Oldest first is kept by flushing in insertion order below; this pass only drops stale ones.
+      if (Date.now() - p.at > 15000) pending.splice(i, 1);
+    }
+    for (let i = 0; i < pending.length; ) {
+      if (pending[i].send()) pending.splice(i, 1);
+      else i++;
+    }
+    if (!pending.length && timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }, 250);
+}
+const gaReady = () => typeof window !== "undefined" && !!GA_ID && typeof window.gtag === "function";
+const fbReady = () => typeof window !== "undefined" && !!FB_PIXEL_ID && typeof window.fbq === "function";
+
 export function pageview(url: string) {
   if (typeof window === "undefined") return;
   const eventId = genId();
-  if (GA_ID && window.gtag) {
-    window.gtag("event", "page_view", { page_path: url });
-  }
-  if (FB_PIXEL_ID && window.fbq) {
-    window.fbq("track", "PageView", {}, { eventID: eventId });
-  }
+  deliver(() => {
+    if (!gaReady()) return false;
+    window.gtag!("event", "page_view", { page_path: url });
+    return true;
+  });
+  deliver(() => {
+    if (!fbReady()) return false;
+    window.fbq!("track", "PageView", {}, { eventID: eventId });
+    return true;
+  });
   collect("page_view", { path: url }, eventId);
 }
 
@@ -91,23 +127,28 @@ export function newEventId(): string {
 export function track(event: string, params: Params = {}, opts: TrackOpts = {}) {
   if (typeof window === "undefined") return;
   const eventId = opts.eventId || genId();
-  if (GA_ID && window.gtag) {
-    window.gtag("event", event, params);
-    // One inquiry per tap: some buttons fire two events for the same tap.
-    if (INQUIRY_EVENTS.has(event) && Date.now() - lastInquiryAt > 2000) {
-      lastInquiryAt = Date.now();
-      window.gtag("event", "generate_lead", {
+  // One inquiry per tap: some buttons fire two events for the same tap (decided now, sent when GA is ready).
+  const inquiry = INQUIRY_EVENTS.has(event) && Date.now() - lastInquiryAt > 2000;
+  if (inquiry) lastInquiryAt = Date.now();
+  deliver(() => {
+    if (!gaReady()) return false;
+    window.gtag!("event", event, params);
+    if (inquiry) {
+      window.gtag!("event", "generate_lead", {
         method: inquiryMethod(event, params),
         lead_source: params.from ?? "",
         product: params.product ?? "",
       });
     }
-  }
-  if (FB_PIXEL_ID && window.fbq) {
+    return true;
+  });
+  deliver(() => {
+    if (!fbReady()) return false;
     const std = FB_STANDARD[event];
-    if (std) window.fbq("track", std, params, { eventID: eventId });
-    else window.fbq("trackCustom", event, params, { eventID: eventId });
-  }
+    if (std) window.fbq!("track", std, params, { eventID: eventId });
+    else window.fbq!("trackCustom", event, params, { eventID: eventId });
+    return true;
+  });
   collect(event, params, eventId, opts.serverCapi);
 }
 
