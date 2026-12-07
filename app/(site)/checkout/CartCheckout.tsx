@@ -13,6 +13,7 @@ import {
 } from "@/lib/shop";
 import { WhatsAppIcon } from "@/components/icons";
 import { ShopFlow } from "@/components/cart/ShopBits";
+import { fitVariant } from "@/lib/ab";
 import EmptyShop from "@/components/cart/EmptyShop";
 
 // Checkout (2026-12-05): contact → delivery → payment (bank transfer) → Place order.
@@ -172,6 +173,7 @@ export default function CartCheckout() {
           href: location.href,
           adRef: getAdRef(),
           qualify,
+          ab: { fit: fitVariant() },
           items: items.map((i) => ({ id: i.id, version: i.version, qty: i.qty })),
           contact: { name: name.trim(), phone: phoneOk, email: email.trim() },
           delivery: { method, city: cityFinal, address: address.trim() },

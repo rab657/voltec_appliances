@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartProvider";
 import { MAX_QTY } from "@/lib/shop";
 import { getAdRef, getAiRef, tagWhatsAppHref } from "@/lib/ad-ref";
+import { fitVariant } from "@/lib/ab";
+import AdPromise from "@/components/pdp/AdPromise";
 import Image from "next/image";
 import { VOLTEC_WHATSAPP } from "@/lib/wa-link";
 import { track } from "@/lib/analytics";
@@ -105,6 +107,7 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
   // Not answered the fit questionnaire yet? It opens first and then adds the right model itself.
   const needsFit = (mode: "cart" | "buy", from: string) => {
     if (cart.qualify) return false;
+    if (fitVariant() === "open") return false; // A/B group "open": straight through (lib/ab.ts)
     cart.openFit({ mode, qty, from, productId: shop?.id });
     return true;
   };
@@ -124,6 +127,7 @@ export default function ProductHero({ m, phoneHref, phoneDisplay }: { m: HeroMod
 
   return (
     <div className="p2-hero">
+      <AdPromise productId={m.id} />
       {/* ===== Gallery ===== */}
       <div className="p2-gal">
         <div className="p2-main">

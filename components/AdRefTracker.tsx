@@ -2,12 +2,14 @@
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
 import { adParams, aiParams, captureAdRef, captureAiRef, getAdRef, getAiRef, tagWhatsAppHref } from "@/lib/ad-ref";
+import { pinFromUrl } from "@/lib/ab";
 
 // Remembers the ad tag a visitor arrived with (lib/ad-ref.ts), logs one `ad_landing` event with
 // it, and tags every WhatsApp link they tap with "(Ref: web-ad …)" so the chat in the Ops inbox
 // shows it came from the website ad. AI-assistant visitors get "(Ref: web-ai chatgpt)" instead. Renders nothing; mounted once in the site layout.
 export default function AdRefTracker() {
   useEffect(() => {
+    pinFromUrl();
     const { ref, fresh } = captureAdRef();
     if (ref && fresh) track("ad_landing", adParams(ref));
     // AI assistants are tracked apart from ads (lib/ad-ref.ts → AiRef).

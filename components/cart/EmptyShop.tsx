@@ -8,6 +8,7 @@ import { FEATURED, fmtRs } from "@/lib/shop";
 import { track } from "@/lib/analytics";
 import { VOLTEC_WHATSAPP } from "@/lib/wa-link";
 import { WhatsAppIcon } from "@/components/icons";
+import { fitVariant } from "@/lib/ab";
 
 // Empty cart (checkout and /cart): instead of a dead end, the product itself — pick the
 // version, add it or buy it in one tap, or ask on WhatsApp.
@@ -42,10 +43,10 @@ export default function EmptyShop({ title = "Your cart is empty" }: { title?: st
             </div>
             <div className="es-price">{fmtRs(v.price)}</div>
             <div className="es-ctas">
-              <button type="button" className="p2-buy" onClick={() => { if (!qualify) return openFit({ mode: "buy", qty: 1, from: "empty-cart", productId: FEATURED.id }); add(item, { from: "empty-cart", silent: true }); router.push("/checkout"); }}>
+              <button type="button" className="p2-buy" onClick={() => { if (!qualify && fitVariant() === "gate") return openFit({ mode: "buy", qty: 1, from: "empty-cart", productId: FEATURED.id }); add(item, { from: "empty-cart", silent: true }); router.push("/checkout"); }}>
                 Buy now <span>· {fmtRs(v.price)}</span>
               </button>
-              <button type="button" className="p2-add" onClick={() => (qualify ? add(item, { from: "empty-cart" }) : openFit({ mode: "cart", qty: 1, from: "empty-cart", productId: FEATURED.id }))}>Add to cart</button>
+              <button type="button" className="p2-add" onClick={() => (qualify || fitVariant() !== "gate" ? add(item, { from: "empty-cart" }) : openFit({ mode: "cart", qty: 1, from: "empty-cart", productId: FEATURED.id }))}>Add to cart</button>
             </div>
             <a className="ct-wa" href={wa} target="_blank" rel="noopener" onClick={() => track("whatsapp_click", { from: "empty-cart", product: FEATURED.model })}>
               <WhatsAppIcon size={16} /> Questions first? Ask on WhatsApp

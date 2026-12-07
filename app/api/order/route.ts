@@ -49,6 +49,7 @@ export async function POST(req: Request) {
       ua: (req.headers.get("user-agent") || "").slice(0, 300),
       event_id: eventId,
       source_url: String(b.href || "").slice(0, 300),
+      ab: b.ab && typeof b.ab === "object" && ["gate", "open"].includes(String(b.ab.fit)) ? { fit: String(b.ab.fit) } : null,
     };
     const first = items[0];
     const summary = items.map((i) => `${i.qty} × ${i.model}${i.version ? ` (${i.version})` : ""}`).join(", ");
@@ -112,7 +113,7 @@ export async function POST(req: Request) {
       };
       const traffic = await recordEvent(req, {
         event: "order_placed",
-        params: { ref, value: total, items: summary, city, delivery: method, lahore: isLahore(city), cart_id: cartId, ...(rich.ad_ref ? { ad: rich.ad_ref } : {}) },
+        params: { ref, value: total, items: summary, city, delivery: method, lahore: isLahore(city), cart_id: cartId, ...(rich.ad_ref ? { ad: rich.ad_ref } : {}), ...(meta.ab ? { ab_fit: meta.ab.fit } : {}) },
         path: "/checkout",
       });
       if (traffic === "visitor") {

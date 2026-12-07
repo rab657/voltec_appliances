@@ -3,6 +3,7 @@
 // first-party collector (/api/track) used by the "living site" dashboard.
 
 import { isAutomatedBrowser } from "./traffic";
+import { fitVariant } from "./ab";
 
 // Public IDs (not secrets — they ship in the page anyway). Defaulted in code so
 // tracking is live in every environment without depending on env config; env
@@ -90,7 +91,8 @@ export function pageview(url: string) {
     window.fbq!("track", "PageView", {}, { eventID: eventId });
     return true;
   });
-  collect("page_view", { path: url }, eventId);
+  const ab = fitVariant();
+  collect("page_view", { path: url, ...(ab ? { ab_fit: ab } : {}) }, eventId);
 }
 
 /** First-party only: the visitor touched, clicked or typed on this page (see Analytics.tsx). */
@@ -126,6 +128,9 @@ export function newEventId(): string {
 
 export function track(event: string, params: Params = {}, opts: TrackOpts = {}) {
   if (typeof window === "undefined") return;
+  // Every event says which A/B group the visitor is in (lib/ab.ts), so funnels split cleanly.
+  const ab = fitVariant();
+  if (ab && params.ab_fit === undefined) params = { ...params, ab_fit: ab };
   const eventId = opts.eventId || genId();
   // One inquiry per tap: some buttons fire two events for the same tap (decided now, sent when GA is ready).
   const inquiry = INQUIRY_EVENTS.has(event) && Date.now() - lastInquiryAt > 2000;
