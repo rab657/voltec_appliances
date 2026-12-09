@@ -94,6 +94,24 @@ export const MEDIA: MediaItem[] = [
     when: "38-second video for solar installers: inverter tripping without a stabilizer, where it goes, inside, input 109–282V → steady output, a real install, sizes. Send when a solar installer asks for a video and the SVC-10KVA video has already been sent.",
     video: wa("voltec-installer-reel.mp4"),
   },
+  // EVE cells (Raheel, 2026-12-09: "I have videos & pictures listed on the website that
+  // we need to share"): the same photos and videos as /products/vt-eve-lf100.
+  {
+    key: "eve-cells",
+    when: "EVE LF100LA lithium cells: a studio photo, real cells with their QR codes, and a carton of 8. Send with the first cells price or when they ask for pictures of the cells.",
+    image: wa("eve-cell-2.jpg"),
+    moreImages: [wa("eve-cell-3.jpg"), wa("eve-cell-4.jpg")],
+  },
+  {
+    key: "eve-cells-test-video",
+    when: "video: our EVE cells tested one by one on an internal-resistance / voltage meter. Send when they ask for a video, proof, testing or whether the cells are original.",
+    video: `${SITE_URL}/assets/cells/cell-video-2.mp4`,
+  },
+  {
+    key: "eve-cells-stock-video",
+    when: "video: cartons of EVE cells in stock in the warehouse. Send when they ask about stock or quantity for a big order, after the test video.",
+    video: `${SITE_URL}/assets/cells/cell-video-1.mp4`,
+  },
 ];
 
 /** Products that have a sendable photo, for the inbox picker. */
