@@ -259,7 +259,7 @@ test("live hand-over pings Raheel with the reason and the AI's note; shadow draf
 
 test("refer_riaz: an unlisted size gets Raheel's Riaz Sb message, no photo, and the chat comes to Raheel", async () => {
   const riaz = "Jee mil jayay ga. Is product ka rate, information aap ko Riaz Sb dain gay. Unhain aap 0300 0000000 par WhatsApp kr lain.";
-  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "200 kVA ka SJW model hai.", "refer_riaz", "vt-ind-50k"));
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "Yeh bara SJW model hai, detail bhejta hoon.", "refer_riaz", "vt-ind-50k"));
   h.deps.replies = { refer_riaz: riaz };
   const out = await handleMessage(h.deps, h.inbound(ALI, "Apne use k liye chahiye. 200 KVA"));
   assert.equal(out.reason, "refer_riaz");
@@ -463,6 +463,8 @@ test("refer_riaz keeps the listed prices the AI wrote, then the referral", () =>
   assert.equal(both.image, "none");
   const only = applyReferral({ ...base, reply: "check karta hoon" }, { refer_riaz: "Riaz Sb se baat karein." }, FACTS);
   assert.equal(only.reply, "Riaz Sb se baat karein.");
+  const sized = applyReferral({ ...base, reply: "Aap ke 12 kW single-phase inverter ke liye Voltec 20 kVA sahi rahega." }, { refer_riaz: "Riaz Sb se baat karein." }, FACTS);
+  assert.equal(sized.reply, "Aap ke 12 kW single-phase inverter ke liye Voltec 20 kVA sahi rahega.\n\nRiaz Sb se baat karein.");
 });
 
 test("60V ad picks the 60V model, not the plain 30 kVA", async () => {
