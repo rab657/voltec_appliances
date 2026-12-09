@@ -118,6 +118,13 @@ export const MEDIA: MediaItem[] = [
     ],
     label: "Price list sent",
   },
+  // For partners who already have the price list (it went out with the partner_price_list template,
+  // or earlier in the chat) and now ask for the catalogue: the catalogue alone, not the price list again.
+  {
+    key: "catalogue-pdf",
+    when: "one PDF: our product catalogue. For an installer, dealer or solar company who already got the price list (a line above says the price list was sent) and asks for the catalogue, e.g. taps \"Catalogue bhej dein\". If they have neither yet, use installer-pack instead.",
+    documents: [{ file: "docs/voltec-catalogue.pdf", filename: "Voltec Servo Stabilizers - Catalogue.pdf" }],
+  },
   {
     key: "eve-cells-stock-video",
     when: "video: cartons of EVE cells in stock in the warehouse. Send when they ask about stock or quantity for a big order, after the test video.",
