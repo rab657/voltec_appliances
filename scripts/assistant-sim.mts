@@ -868,6 +868,29 @@ test("a video-only item (installer reel) goes as a video with the text as captio
   assert.deepEqual(f.sent, [{ to: ALI, text: "Yeh video dekhein." }]);
 });
 
+test("the installer pack: text first, then both PDFs as documents, and the chat is labelled", async () => {
+  const pack = { key: "installer-pack", when: "catalogue + price list", documents: [{ file: "docs/a.pdf", filename: "A.pdf" }, { file: "docs/b.pdf", filename: "B.pdf" }], label: "Price list sent" };
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Catalogue aur price list bhej raha hoon.", "none", "installer-pack"));
+  h.deps.media = [pack];
+  const docs: string[] = [];
+  const labels: string[] = [];
+  h.deps.sendDocument = async (_to, file) => { docs.push(file); return `wamid.d${docs.length}`; };
+  h.deps.repo.addLabel = async (_w, l) => { labels.push(l); };
+  await handleMessage(h.deps, h.inbound(ALI, "Main installer hoon, catalogue bhej dein"));
+  assert.deepEqual(h.sent, [{ to: ALI, text: "Catalogue aur price list bhej raha hoon." }]);
+  assert.deepEqual(docs, ["docs/a.pdf", "docs/b.pdf"]);
+  assert.deepEqual(labels, ["Price list sent"]);
+  assert.equal((h.rows.find((r) => r.type === "assistant:reply")!.raw as { docs: string | null }).docs, "A.pdf, B.pdf");
+  // One PDF fails: no label, so it isn't marked as sent.
+  const f = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Bhej raha hoon.", "none", "installer-pack"));
+  f.deps.media = [pack];
+  const fl: string[] = [];
+  f.deps.sendDocument = async () => null;
+  f.deps.repo.addLabel = async (_w, l) => { fl.push(l); };
+  await handleMessage(f.deps, f.inbound(ALI, "price list?"));
+  assert.deepEqual(fl, []);
+});
+
 test("what was already sent shows in the transcript as [sent: key], so the AI doesn't resend it", async () => {
   const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Yeh 10 kVA hai.", "none", "vt-svc-10k"));
   await handleMessage(h.deps, h.inbound(ALI, "10 kva?"));

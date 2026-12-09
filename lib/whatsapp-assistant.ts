@@ -92,6 +92,19 @@ const sendText = (to: string, body: string) => graphSend({ to, type: "text", tex
 const sendImage = (to: string, link: string, caption: string) =>
   graphSend({ to, type: "image", image: caption ? { link, caption: caption.slice(0, 1024) } : { link } });
 // WhatsApp takes MP4 with H.264 video and AAC audio, up to 16 MB.
+// A PDF from private storage (bucket whatsapp-media): a link that works for an hour is enough,
+// WhatsApp fetches the file as soon as the message is accepted. Kept out of public/ and of this
+// public repo because the installer price list is not public.
+async function sendDocument(to: string, file: string, filename: string): Promise<string | null> {
+  const admin = getSupabaseAdmin();
+  if (!admin) return null;
+  const { data, error } = await admin.storage.from("whatsapp-media").createSignedUrl(file, 3600);
+  if (error || !data?.signedUrl) {
+    console.error(`[whatsapp-assistant] document link failed: ${error?.message ?? "no url"}`);
+    return null;
+  }
+  return graphSend({ to, type: "document", document: { link: data.signedUrl, filename } });
+}
 const sendVideo = (to: string, link: string, caption: string) =>
   graphSend({ to, type: "video", video: caption ? { link, caption: caption.slice(0, 1024) } : { link } });
 
@@ -250,13 +263,13 @@ function supabaseRepo(): AssistantRepo | null {
       const since = new Date(Date.now() - 14 * DAY).toISOString();
       const { data, error } = await db
         .from("whatsapp_messages")
-        .select("direction,type,body,created_at,sent_at,photo:raw->>photo,video:raw->>video,img:raw->decision->>image")
+        .select("direction,type,body,created_at,sent_at,photo:raw->>photo,video:raw->>video,docs:raw->>docs,img:raw->decision->>image")
         .eq("wa_id", waId)
         .gte("created_at", since)
         .order("created_at", { ascending: false })
         .limit(40);
       if (error) throw new Error(error.message);
-      type Row = { direction: string; type: string | null; body: string | null; created_at: string; sent_at: string | null; photo: string | null; video: string | null; img: string | null };
+      type Row = { direction: string; type: string | null; body: string | null; created_at: string; sent_at: string | null; photo: string | null; video: string | null; docs: string | null; img: string | null };
       return ((data ?? []) as unknown as Row[])
         .reverse()
         .map((r) => ({
@@ -266,7 +279,7 @@ function supabaseRepo(): AssistantRepo | null {
           at: r.sent_at || r.created_at,
           sent: r.direction === "in" || Boolean(r.sent_at),
           // Which product or picture went out with it, so the AI doesn't send it twice.
-          media: r.direction === "out" && (r.photo || r.video) ? r.img : null,
+          media: r.direction === "out" && (r.photo || r.video || r.docs) ? r.img : null,
         }));
     },
 
@@ -306,6 +319,11 @@ function supabaseRepo(): AssistantRepo | null {
       const to = [...from, label];
       await db.from("whatsapp_chats").upsert({ wa_id: waId, labels: to, updated_by: "assistant", updated_at: new Date().toISOString() }, { onConflict: "wa_id" });
       await db.from("whatsapp_chat_events").insert({ wa_id: waId, kind: "labels", detail: { from, to }, by: "assistant" });
+      // The Ops Installers & dealers page shows when the price list went.
+      if (label === "Price list sent") {
+        const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+        await db.from("whatsapp_chat_events").insert({ wa_id: waId, kind: "partner", detail: { field: "priceListAt", from: "", to: today }, by: "assistant" });
+      }
     },
 
     async saveTranscript(inboundId, text, label = "voice note") {
@@ -412,6 +430,7 @@ async function assistantDeps(): Promise<Parameters<typeof handleMessage>[0] | st
     send: sendText,
     sendImage,
     sendVideo,
+    sendDocument,
     alertOwner,
     transcribe: aws ? (m: InboundMessage) => transcribeWithAws(aws, m) : null,
     describe: aws ? (m: InboundMessage) => describeWithAws(aws, m) : null,

@@ -107,6 +107,17 @@ export const MEDIA: MediaItem[] = [
     when: "video: our EVE cells tested one by one on an internal-resistance / voltage meter. Send when they ask for a video, proof, testing or whether the cells are original.",
     video: `${SITE_URL}/assets/cells/cell-video-2.mp4`,
   },
+  // The installer pack (Raheel, 2026-12-09: "for installers → send them the product catalogue and prices pdf.
+  // that's the easiest way to build rapport"). Both PDFs live in private storage, bucket whatsapp-media.
+  {
+    key: "installer-pack",
+    when: "two PDFs: our product catalogue and the installer / dealer price list. ONLY for someone who has said they are a solar installer, a dealer, a reseller or a solar company. Send it once, early: with your first proper answer after they say so, or when they ask for a catalogue, brochure, rate list or price list. Never to an end user (an end user who asks for a catalogue gets the product photo or brochure instead).",
+    documents: [
+      { file: "docs/voltec-catalogue.pdf", filename: "Voltec Servo Stabilizers - Catalogue.pdf" },
+      { file: "docs/voltec-installer-price-list.pdf", filename: "Voltec Installer Price List.pdf" },
+    ],
+    label: "Price list sent",
+  },
   {
     key: "eve-cells-stock-video",
     when: "video: cartons of EVE cells in stock in the warehouse. Send when they ask about stock or quantity for a big order, after the test video.",

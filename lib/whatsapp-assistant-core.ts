@@ -120,6 +120,11 @@ export interface MediaItem {
   image?: string; // absolute https URL of a JPEG/PNG
   moreImages?: string[];
   video?: string; // MP4 ≤16 MB; sent alone (with the reply as caption) when there is no image
+  /** PDFs sent after the reply, each as a WhatsApp document. `file` is a path in private
+   *  storage (never a public URL: the installer price list is not public). */
+  documents?: Array<{ file: string; filename: string }>;
+  /** An Ops inbox label added once this item has gone out ("Price list sent"). */
+  label?: string;
 }
 
 // ── Settings Raheel edits on the Ops "WhatsApp AI" page ─────────────────────
@@ -364,7 +369,7 @@ export function systemPrompt(
   const products = catalog.length
     ? catalog.map((c) => `- ${c.key}: ${c.name}. ${c.facts}${c.image ? "" : " (no photo)"}`).join("\n")
     : "(none listed)";
-  const pictures = (extras.media ?? []).filter((m) => m.image || m.video);
+  const pictures = (extras.media ?? []).filter((m) => m.image || m.video || m.documents?.length);
   return (
     SYSTEM_RULES.replace("{{STYLE}}", styleBlock(extras.style, extras.split)).replace("{{BANK}}", extras.bank ? PAY_WITH_BANK : PAY_NO_BANK) +
     `\n\nSHOWROOM\n- Address: ${facts.address}\n- Hours: ${facts.hours}\n- Showroom landline: ${facts.landline}\n- Website: ${facts.website}` +
@@ -822,6 +827,8 @@ export interface Deps {
   sendImage: (to: string, imageUrl: string, caption: string) => Promise<string | null>;
   /** Send a product video after its photo; absent = photos only. */
   sendVideo?: (to: string, videoUrl: string, caption: string) => Promise<string | null>;
+  /** Send a PDF kept in private storage as a WhatsApp document. */
+  sendDocument?: (to: string, file: string, filename: string) => Promise<string | null>;
   /** Speech-to-text for voice notes (Amazon Transcribe, hi-IN); null when not set up. */
   transcribe: ((m: InboundMessage) => Promise<string | null>) | null;
   /** What a photo shows, in words (Amazon Nova on Bedrock); absent or null = photos go to Raheel. */
@@ -861,9 +868,9 @@ export function sendableFor(
   key: string | null | undefined,
   catalog: CatalogItem[],
   media: MediaItem[] = [],
-): { key: string; image?: string | null; moreImages?: string[]; video?: string } | null {
+): { key: string; image?: string | null; moreImages?: string[]; video?: string; documents?: MediaItem["documents"]; label?: string } | null {
   if (!key || key === "none") return null;
-  return catalog.find((c) => c.key === key && c.image) ?? media.find((m) => m.key === key && (m.image || m.video)) ?? null;
+  return catalog.find((c) => c.key === key && c.image) ?? media.find((m) => m.key === key && (m.image || m.video || m.documents?.length)) ?? null;
 }
 
 /** Holding reply when they send something the assistant can't read. No other
@@ -1021,6 +1028,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   const parts = splitReply(reply, Boolean(d.split));
   const wamids: string[] = [];
   let videoSent: string | null = null;
+  const docsSent: string[] = [];
   if (live && reply) {
     for (let i = 0; i < parts.length; i++) {
       if (i > 0) await d.sleep(1_200);
@@ -1032,6 +1040,17 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       if (!id) id = await d.send(waId, parts[i]);
       if (!id) break;
       wamids.push(id);
+      // PDFs (catalogue, installer price list) follow the first message, in order.
+      if (i === 0 && photo?.documents?.length && d.sendDocument) {
+        for (const doc of photo.documents) {
+          await d.sleep(800);
+          const sentId = await d.sendDocument(waId, doc.file, doc.filename);
+          if (!sentId) break;
+          wamids.push(sentId);
+          docsSent.push(doc.filename);
+        }
+        if (photo.label && docsSent.length === photo.documents.length && d.repo.addLabel) await d.repo.addLabel(waId, photo.label).catch(() => {});
+      }
       // A two-page brochure: page 2 follows page 1 straight away, with no caption.
       // Then the product's video, if it has one (the unit working on site).
       if (photoSent) {
@@ -1079,6 +1098,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       template: template ?? null,
       photo: photo?.image ?? null,
       video: videoSent,
+      docs: docsSent.length ? docsSent.join(", ") : null,
       voice,
       voice_text: voice ? text : null,
       wamid,
