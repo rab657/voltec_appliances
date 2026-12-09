@@ -69,7 +69,11 @@ Each chat has a "who replies" setting, chosen in the Ops inbox (`ops/` → `/inb
 
 WhatsApp sends only JPEG or PNG, so `public/assets/wa/` holds JPEG copies of the product photos (white background, at most 1200px). When a product gets a new photo:
 1. Add a JPEG with the same base name there.
-2. Add that name to `WA_PHOTOS` in `lib/whatsapp-assistant.ts`.
+2. Add that name to `WA_PHOTOS` in `lib/whatsapp-catalog.ts` (or map the product to it in `WA_IMAGE` when the WhatsApp photo differs from the website image).
+
+A product can also send a brochure (`WA_BROCHURE`: page 1 carries the reply, page 2 follows) and a video after its photo (`WA_VIDEO`, MP4 ≤16 MB).
+
+**Pictures besides product photos** (`MEDIA` in `lib/whatsapp-catalog.ts`): the solar size card, the real Lahore install (267V in → 223V to the inverter), the SVC-10KVA inside card + top view, and the installer video (720p, 4.8 MB). The AI sees each one with a line saying when to send it and puts its key in `image`. A video with no picture goes out on its own with the reply as its caption. Every assistant message that carried a photo or video shows up in the AI's copy of the chat as `[sent: key]`, so it doesn't send the same thing twice.
 
 ## Settings (Vercel → Project → Settings → Environment Variables)
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { PRODUCTS } from "./products";
-import type { CatalogItem } from "./whatsapp-assistant-core";
+import type { CatalogItem, MediaItem } from "./whatsapp-assistant-core";
 
 // Stabilizers on sale now, from the website catalogue, with a photo WhatsApp can
 // send. Used by the reply assistant and by the inbox's photo picker.
@@ -14,7 +14,16 @@ const SITE_URL = "https://voltecappliances.com";
 const WA_PHOTOS = new Set([
   "svc-stabilizer", "svc10-hero", "svc60-hero", "avr-a25", "avr-a50",
   "r2_voltec", "r3_voltec", "r4_voltec", "sjw50k-1", "sjw60k-1", "industrial-sjw", "svc15-solar",
+  "svc15-inv-studio",
 ]);
+
+// The WhatsApp photo for a product when it differs from the website image.
+// SVC-15KVA: the studio shot of the real cabinet (creatives/assets/solar/svc15-inv-studio.webp),
+// not the older label mockup, nor the generic small-unit photo the plain 15 kVA page uses.
+const WA_IMAGE: Record<string, string> = {
+  "vt-svc-15k-inv": "svc15-inv-studio",
+  "vt-svc-15k": "svc15-inv-studio",
+};
 
 // Products whose photo is followed by a video of the unit working (MP4, H.264 +
 // AAC, ≤16 MB, served from public/). SJW 60KVA: running a customer's laser-machine line.
@@ -49,12 +58,43 @@ export const CATALOG: CatalogItem[] = PRODUCTS.filter(
     kind: p.categoryId === "industrial" ? "industrial" : p.tech === "AVR" ? "avr" : "servo",
     phase: p.categoryId === "industrial" ? "three" : "single",
     facts: [p.tagline, spec("Capacity"), spec("Input range") && `Input: ${spec("Input range")}`].filter(Boolean).join(" · "),
-    image: WA_BROCHURE[p.id] ? `${SITE_URL}/assets/wa/${WA_BROCHURE[p.id][0]}.jpg` : waPhoto(p.image),
+    image: WA_BROCHURE[p.id] ? `${SITE_URL}/assets/wa/${WA_BROCHURE[p.id][0]}.jpg` : waPhoto(WA_IMAGE[p.id] ?? p.image),
     moreImages: WA_BROCHURE[p.id]?.slice(1).map((b) => `${SITE_URL}/assets/wa/${b}.jpg`),
     video: WA_VIDEO[p.id] ? `${SITE_URL}/${WA_VIDEO[p.id]}` : undefined,
     lowVoltage: /60v/i.test(p.id),
   };
 });
+
+// Pictures the AI may send besides product photos (Raheel 2026-12-03: "our WhatsApp AI
+// agent is ready with all the material like brochures, images"). From the approved
+// solar-installer set (creatives/out/solar/render4-size, render5-real), the SVC-10KVA
+// inside card (creatives/out/social/svc10-system-inside) + top view, and the installer
+// Reel (creatives/video/installer-reel, re-encoded to 720p so it fits WhatsApp's 16 MB).
+// The explainer illustrations (render1–3) stay ad-only.
+const wa = (f: string) => `${SITE_URL}/assets/wa/${f}`;
+export const MEDIA: MediaItem[] = [
+  {
+    key: "solar-size-card",
+    when: "card: inverter up to 6 kW → SVC-10KVA, 6–10 kW → SVC-15KVA, bigger → WhatsApp. Send when a solar installer or customer asks which size fits which inverter, or asks for sizes for their customers.",
+    image: wa("solar-size-card.jpg"),
+  },
+  {
+    key: "solar-install-proof",
+    when: "real photos of a Lahore install: grid 267V in, stabilizer gave 224V, the hybrid inverter got 223V. Send when they ask for proof, a real installation or whether it really works with an inverter.",
+    image: wa("solar-install-proof.jpg"),
+  },
+  {
+    key: "svc10-inside",
+    when: "the inside of the SVC-10KVA: our own control kit (\"Ye hamara system hai andar\") and a top view. Send when they ask what is inside, about build quality, or to see it from inside.",
+    image: wa("svc10-system-inside.jpg"),
+    moreImages: [wa("svc10-top-view.jpg")],
+  },
+  {
+    key: "installer-video",
+    when: "38-second video for solar installers: inverter tripping without a stabilizer, where it goes, inside, input 109–282V → steady output, a real install, sizes. Send when a solar installer asks for a video and the SVC-10KVA video has already been sent.",
+    video: wa("voltec-installer-reel.mp4"),
+  },
+];
 
 /** Products that have a sendable photo, for the inbox picker. */
 export function productPhotos(): Array<{ key: string; name: string; url: string }> {

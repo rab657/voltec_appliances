@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { getSupabaseAdmin } from "./supabase";
 import { SITE } from "./site";
-import { CATALOG } from "./whatsapp-catalog";
+import { CATALOG, MEDIA } from "./whatsapp-catalog";
 import type { WaWebhookBody } from "./whatsapp-leads";
 import { awsClients, describePhoto, DEFAULT_VISION_MODEL, makeBedrockDecider, transcribeVoiceNote, type AwsClients, type PhotoFormat } from "./whatsapp-assistant-aws";
 import {
@@ -29,6 +29,7 @@ import {
   formatPriceList,
   outgoingReply,
   quickReply,
+  sendableFor,
   splitReply,
   systemPrompt,
 } from "./whatsapp-assistant-core";
@@ -249,13 +250,14 @@ function supabaseRepo(): AssistantRepo | null {
       const since = new Date(Date.now() - 14 * DAY).toISOString();
       const { data, error } = await db
         .from("whatsapp_messages")
-        .select("direction,type,body,created_at,sent_at")
+        .select("direction,type,body,created_at,sent_at,photo:raw->>photo,video:raw->>video,img:raw->decision->>image")
         .eq("wa_id", waId)
         .gte("created_at", since)
         .order("created_at", { ascending: false })
         .limit(40);
       if (error) throw new Error(error.message);
-      return ((data ?? []) as Array<{ direction: string; type: string | null; body: string | null; created_at: string; sent_at: string | null }>)
+      type Row = { direction: string; type: string | null; body: string | null; created_at: string; sent_at: string | null; photo: string | null; video: string | null; img: string | null };
+      return ((data ?? []) as unknown as Row[])
         .reverse()
         .map((r) => ({
           direction: r.direction === "in" ? "in" : "out",
@@ -263,6 +265,8 @@ function supabaseRepo(): AssistantRepo | null {
           body: r.body,
           at: r.sent_at || r.created_at,
           sent: r.direction === "in" || Boolean(r.sent_at),
+          // Which product or picture went out with it, so the AI doesn't send it twice.
+          media: r.direction === "out" && (r.photo || r.video) ? r.img : null,
         }));
     },
 
@@ -364,7 +368,7 @@ function withSettings(cfg: AssistantConfig, ai: AiSettings): AssistantConfig {
 }
 
 function makeDecider(cfg: AssistantConfig, ai: AiSettings, aws: AwsClients | null): Decider | string {
-  const extras = { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies, bank: Boolean(ai.bankDetails?.trim()) };
+  const extras = { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies, media: MEDIA, bank: Boolean(ai.bankDetails?.trim()) };
   if (cfg.provider === "bedrock") {
     if (!aws) return "VOLTEC_AWS_* keys missing";
     return makeBedrockDecider(aws.bedrock, cfg, FACTS, CATALOG, extras);
@@ -392,6 +396,7 @@ async function assistantDeps(): Promise<Parameters<typeof handleMessage>[0] | st
     decide,
     facts: FACTS,
     catalog: CATALOG,
+    media: MEDIA,
     replies: ai.replies,
     split: ai.split,
     bankDetails: ai.bankDetails ?? "",
@@ -478,6 +483,10 @@ export interface Preview {
   model?: string;
   decision: Decision;
   photo: string | null;
+  /** Further pages after the photo (the brochure's back page). */
+  moreImages: string[];
+  /** A video after the photo, or on its own. */
+  video: string | null;
   /** The WhatsApp messages it would send: one, or up to three with "separate messages" on. */
   parts: string[];
 }
@@ -510,7 +519,10 @@ export async function previewReply(input: {
     })),
     { direction: "in", type: "text", body: input.message, at: new Date().toISOString(), sent: true },
   ];
-  const photoOf = (key: string | null | undefined) => CATALOG.find((c) => c.key === key)?.image ?? null;
+  const mediaOf = (key: string | null | undefined) => {
+    const m = sendableFor(key, CATALOG, MEDIA);
+    return { photo: m?.image ?? null, moreImages: m?.image ? m.moreImages ?? [] : [], video: m?.video ?? null };
+  };
 
   if (!input.instructions?.trim()) {
     const quick = quickReply(input.message, { adHeadline: input.adHeadline, history, facts: FACTS, catalog: CATALOG, replies: ai.replies });
@@ -518,7 +530,7 @@ export async function previewReply(input: {
       return {
         source: "template",
         template: quick.intent,
-        photo: photoOf(quick.image),
+        ...mediaOf(quick.image),
         parts: splitReply(quick.reply, ai.split),
         decision: {
           action: "reply",
@@ -547,7 +559,7 @@ export async function previewReply(input: {
     source: "ai",
     model: cfg.model,
     decision,
-    photo: reply ? photoOf(decision.image) : null,
+    ...(reply ? mediaOf(decision.image) : { photo: null, moreImages: [], video: null }),
     parts: splitReply(reply, ai.split),
   };
 }
@@ -631,6 +643,6 @@ export async function simJudge(input: { history: SimTurn[]; persona?: string | n
   const { bedrock, model } = simClient();
   const ai = input.settings ?? (await loadAiSettings());
   const cfg = withSettings(readConfig(process.env), ai);
-  const rules = systemPrompt(FACTS, cfg.priceList, CATALOG, { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies, bank: Boolean(ai.bankDetails?.trim()) });
+  const rules = systemPrompt(FACTS, cfg.priceList, CATALOG, { instructions: ai.instructions, knowledge: ai.knowledge, style: ai.style, split: ai.split, quickReplies: ai.quickReplies, media: MEDIA, bank: Boolean(ai.bankDetails?.trim()) });
   return judgeChat(bedrock, model, { history: input.history, persona: input.persona, expect: input.expect, rules });
 }

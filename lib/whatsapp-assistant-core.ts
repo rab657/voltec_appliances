@@ -111,6 +111,17 @@ export interface CatalogItem {
   lowVoltage?: boolean; // the 30 kVA 60V model
 }
 
+/** A picture (or video) the AI may send besides a product photo: the size card,
+ *  a real installation, the inside of the cabinet. Listed for the AI with when
+ *  to send it; sent the same way as a product photo. */
+export interface MediaItem {
+  key: string; // e.g. "solar-size-card"
+  when: string; // what it shows and when to send it, for the prompt
+  image?: string; // absolute https URL of a JPEG/PNG
+  moreImages?: string[];
+  video?: string; // MP4 ≤16 MB; sent alone (with the reply as caption) when there is no image
+}
+
 // ── Settings Raheel edits on the Ops "WhatsApp AI" page ─────────────────────
 // Stored in the website DB table whatsapp_ai_config (one row per key) and read
 // at run time by lib/whatsapp-assistant.ts. All optional: empty = built-in defaults.
@@ -275,11 +286,18 @@ HOW TO HELP
 - Ask their city once, early, if you don't know it.
 
 PHOTOS
-- "image" is a product key from the PRODUCTS list when you introduce or recommend one specific model that is in the PRICE LIST and its photo would help; otherwise "none". It must be the size and type they asked about, never a different size. Never send a photo already sent in this chat, and never with a refer_riaz or refer_shop hand-off.
+- "image" is a product key from the PRODUCTS list when you introduce or recommend one specific model that is in the PRICE LIST and its photo would help, or a key from the PICTURES list when what it shows answers their message; otherwise "none". A product photo must be the size and type they asked about, never a different size. Never with a refer_riaz or refer_shop hand-off.
+- A message ending in [sent: key] already carried that key's photos or video. Never send the same key twice in a chat: if they ask again, pick another fitting key, or say it is above.
 
 WHEN TO HAND OFF (action "handoff")
-ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · refer_riaz (a stabilizer that is not in the PRICE LIST) · refer_shop (a fridge, freezer or other single small appliance) · cells (lithium cells or batteries: a separate business; Raheel answers) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
-For every hand-off except ready_to_buy, "reply" is "": say nothing at all, Raheel answers himself (for refer_riaz and refer_shop the right message, with the number to call, is added automatically). For ready_to_buy, reply only with something real: the agreed price ("Chalein, 80,000 final, sirf aap ke liye.") and, when they want to pay, the payment message from PAYMENT AND DELIVERY; else "". Never send filler such as "message mil gaya", "check kar ke batata hoon" or "jald jawab deta hoon": it reads like a bot.
+ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · refer_riaz (a stabilizer that is not in the PRICE LIST) · refer_shop (a fridge, freezer or other single small appliance) · cells (lithium cells: only for what the PRICE LIST and the approved Q&A don't cover, e.g. bulk orders or a lower price; otherwise answer them like any listed product) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
+For every hand-off except ready_to_buy, "reply" is "": say nothing at all, Raheel answers himself (for refer_riaz and refer_shop the right message, with the number to call, is added automatically). One exception: if they asked about several sizes and some ARE in the PRICE LIST ("8kw 10kw 15kw prices?"), never hand off before answering those: give the listed models and prices in "reply" and use refer_riaz for the rest; the Riaz Sb message is added after your reply. For ready_to_buy, reply only with something real: the agreed price ("Chalein, 80,000 final, sirf aap ke liye.") and, when they want to pay, the payment message from PAYMENT AND DELIVERY; else "". Never send filler such as "message mil gaya", "check kar ke batata hoon" or "jald jawab deta hoon": it reads like a bot.
+
+UNREADABLE MESSAGES
+- A line that is only [unsupported] is a WhatsApp message we can't display (often a tap on an ad). Ignore it: answer their other messages, and never hand off just because of it.
+
+NEVER TALK A BUYER OUT OF IT
+- Never tell someone they don't need a stabilizer ("zaroorat nahi", "filhaal na lein"). If they say they have no problem today, explain simply what it protects against (high voltage at midday, surges after load-shedding, low voltage at night) and give the price.
 
 WHEN TO STAY QUIET (action "ignore", reply "")
 Thanks, "ok", emojis or greetings that need no answer, when nothing is pending. Also ignore messages that are clearly not for Voltec.
@@ -294,7 +312,7 @@ A [photo] message is their message: answer what it shows, the way Raheel would.
 - A screenshot of a Voltec ad or a photo of one of our products: they want that model. Answer as if they asked about it (what it is for and its price), then one question.
 - An inverter, meter or error screen: use the readings (voltage, fault code, inverter kW) to answer and size.
 - A payment receipt or bank transfer screenshot: hand off as ready_to_buy with reply "", and put the amount, bank, date and reference as described in the summary, so Raheel can check it.
-- Their own unit (inside it, damage, burnt parts, a fault): service. Lithium cells or batteries: cells.
+- Their own unit (inside it, damage, burnt parts, a fault): service. Lithium cells: answer as for cells above.
 - Anything else you can't use: media, reply "".
 
 SAFETY
@@ -322,6 +340,7 @@ export function systemPrompt(
     style?: string;
     split?: boolean;
     quickReplies?: Array<{ title: string; text: string }>;
+    media?: MediaItem[];
     /** Bank details are saved in Ops: the AI may send them (as {bank_details}). */
     bank?: boolean;
   } = {},
@@ -331,10 +350,12 @@ export function systemPrompt(
   const products = catalog.length
     ? catalog.map((c) => `- ${c.key}: ${c.name}. ${c.facts}${c.image ? "" : " (no photo)"}`).join("\n")
     : "(none listed)";
+  const pictures = (extras.media ?? []).filter((m) => m.image || m.video);
   return (
     SYSTEM_RULES.replace("{{STYLE}}", styleBlock(extras.style, extras.split)).replace("{{BANK}}", extras.bank ? PAY_WITH_BANK : PAY_NO_BANK) +
     `\n\nSHOWROOM\n- Address: ${facts.address}\n- Hours: ${facts.hours}\n- Showroom landline: ${facts.landline}\n- Website: ${facts.website}` +
     `\n\nPRODUCTS (key: name. facts)\n${products}` +
+    (pictures.length ? `\n\nPICTURES (key: what it shows, when to send it)\n${pictures.map((m) => `- ${m.key}: ${m.when}`).join("\n")}` : "") +
     `\n\nPRICE LIST (Pakistani rupees)\n${priceList || "(empty: no prices may be quoted yet)"}` +
     (extras.instructions?.trim()
       ? `\n\nSTANDING INSTRUCTIONS FROM RAHEEL (every chat; follow them where they differ from the rules above, but never quote a price that is not in the price list or in his instructions):\n${extras.instructions.trim().slice(0, 4000)}`
@@ -412,8 +433,11 @@ export function fillReply(text: string, facts: ShopFacts, vars: Record<string, s
  *  decisions pass through unchanged. */
 export function applyReferral(d: Decision, replies: Partial<Record<ReplyKey, string>> | undefined, facts: ShopFacts): Decision {
   if (d.action !== "handoff" || !isReferral(d.handoff_reason)) return d;
-  const text = replies?.[d.handoff_reason]?.trim() || REFERRAL_DEFAULTS[d.handoff_reason];
-  return { ...d, reply: fillReply(text, facts), image: "none" };
+  const text = fillReply(replies?.[d.handoff_reason]?.trim() || REFERRAL_DEFAULTS[d.handoff_reason], facts);
+  // Several sizes asked, some listed: their prices go first, then the referral
+  // (Volteco Solar, 2026-12-09: "8kw 10kw 15kw prices?" got only a hand-over).
+  const priced = d.handoff_reason === "refer_riaz" && /\bRs\.? ?\d/.test(d.reply) ? d.reply.trim() : "";
+  return { ...d, reply: priced && text ? `${priced}\n\n${text}` : priced || text, image: "none" };
 }
 
 /** Payment (Raheel, 2026-12-04): "we send bank account details and ask customers
@@ -483,6 +507,8 @@ export interface ChatRow {
   at: string; // ISO time
   /** Outbound rows only count as said to the customer if actually sent. */
   sent: boolean;
+  /** Assistant rows: the product or picture key whose photo/video went with it. */
+  media?: string | null;
 }
 
 function speaker(r: ChatRow): string | null {
@@ -507,7 +533,8 @@ export function transcript(rows: ChatRow[]): string {
       minute: "2-digit",
     });
     const text = (r.body || "").replace(/\s+/g, " ").trim() || `[${r.type || "message"}]`;
-    lines.push(`[${when}] ${who}: ${text.slice(0, 1200)}`);
+    const media = r.direction === "out" && r.media && r.media !== "none" ? ` [sent: ${r.media}]` : "";
+    lines.push(`[${when}] ${who}: ${text.slice(0, 1200)}${media}`);
   }
   return lines.join("\n");
 }
@@ -517,6 +544,11 @@ export function transcript(rows: ChatRow[]): string {
 const META_PREFILL = /^hello! can i get more info on this\??$/i;
 const OTHER_SIGNALS =
   /\d|kva|kv\b|rate|price|qeemat|keemat|kitne|kitna|dealer|whole ?sale|cell|batter|lithium|repair|kharab|install|order|buy|lena|chahiye|phase|ton\b|inverter|ac\b|machine|قیمت|ریٹ/i;
+// Asking for specs, photos, a brochure or a video ("specs bhejein", "pictures
+// bhej dein") is not a delivery question, even with "bhej" in it: the AI answers
+// with the spec reply and the photos.
+const MEDIA_ASK =
+  /spec|detail|tasve?e?r|tasw[ei]e?r|photo|pic|image|brochure|catalog|video|vedio|vdo|dikha|تصویر|تصاویر|ویڈیو|فوٹو/i;
 
 const INTENTS: Array<{ intent: string; match: RegExp }> = [
   { intent: "location", match: /location|address|kahan|kahaan|kidhar|showroom|shop|dukaan|map|direction|کہاں|ایڈریس/i },
@@ -561,8 +593,13 @@ export function quickReply(
   const pick = (q: QuickReply) => (sentBefore(q.reply) ? null : q);
 
   // The ad's default first message: introduce the advertised model, with its photo.
+  // A cells ad, or an ad that isn't about one listed model (a film, a page post),
+  // goes to the AI, which answers from the ad headline (Raheel, 2026-12-09:
+  // "better answer" than "Yeh Voltec ka stabilizer hai… istemal ya bechne?").
   if (META_PREFILL.test(t)) {
+    if (/cell|eve\b|lithium|lf ?100|batter/i.test(ctx.adHeadline ?? "")) return null;
     const p = productForHeadline(ctx.adHeadline, ctx.catalog);
+    if (!p) return null;
     const intro = p ? `Yeh Voltec ka ${p.name} hai. ${p.facts}\n\n` : "";
     return pick({
       intent: "ad_first_message",
@@ -577,7 +614,7 @@ export function quickReply(
 
   // Only short, single-topic messages get a fixed reply; anything with a size,
   // price, quantity or several topics goes to Claude.
-  if (t.length > 80 || OTHER_SIGNALS.test(t)) return null;
+  if (t.length > 80 || OTHER_SIGNALS.test(t) || MEDIA_ASK.test(t)) return null;
   const hits = INTENTS.filter((i) => i.match.test(t));
   if (hits.length !== 1) return null;
   // Once a price has been quoted, "payment kaise?" is usually someone agreeing to
@@ -747,6 +784,8 @@ export interface Deps {
   decide: Decider;
   facts: ShopFacts;
   catalog: CatalogItem[];
+  /** Pictures besides product photos (size card, real install…); absent = none. */
+  media?: MediaItem[];
   /** Fixed-reply wording from the Ops "WhatsApp AI" page. */
   replies?: Partial<Record<ReplyKey, string>>;
   /** Send a reply as separate short messages, cut at its blank lines (Ops setting). */
@@ -788,6 +827,17 @@ export function inboundText(m: InboundMessage): string {
   if (m.type === "button") return m.button?.text ?? m.button?.payload ?? "";
   if (m.type === "interactive") return m.interactive?.button_reply?.title ?? m.interactive?.list_reply?.title ?? "";
   return "";
+}
+
+/** What a decision's "image" key sends: a product (if it has a photo) or a
+ *  picture from the media list. Unknown keys and "none" send nothing extra. */
+export function sendableFor(
+  key: string | null | undefined,
+  catalog: CatalogItem[],
+  media: MediaItem[] = [],
+): { key: string; image?: string | null; moreImages?: string[]; video?: string } | null {
+  if (!key || key === "none") return null;
+  return catalog.find((c) => c.key === key && c.image) ?? media.find((m) => m.key === key && (m.image || m.video)) ?? null;
 }
 
 /** Holding reply when they send something the assistant can't read. No other
@@ -937,7 +987,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   }
 
   const reply = outgoingReply(decision);
-  const photo = reply ? d.catalog.find((c) => c.key === decision.image && c.image) ?? null : null;
+  const photo = reply ? sendableFor(decision.image, d.catalog, d.media) : null;
   // One message, or (with "separate messages" on) up to three, sent in order
   // with a short pause, like a person typing. A photo goes with the first as its
   // caption; if the photo fails, that part goes as text. A failed part stops the
@@ -951,6 +1001,8 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       let id: string | null = null;
       let photoSent = false;
       if (i === 0 && photo?.image) photoSent = Boolean((id = await d.sendImage(waId, photo.image, parts[0])));
+      // A video with no picture (the installer reel) carries the text itself.
+      else if (i === 0 && photo?.video && d.sendVideo && (id = await d.sendVideo(waId, photo.video, parts[0]))) videoSent = photo.video;
       if (!id) id = await d.send(waId, parts[i]);
       if (!id) break;
       wamids.push(id);

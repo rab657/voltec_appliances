@@ -33,6 +33,7 @@ import {
   EMPTY_SETTINGS,
   NO_LEAD,
   applyReferral,
+  sendableFor,
   fillBank,
   type AssistantRepo,
   type CatalogItem,
@@ -40,6 +41,7 @@ import {
   type Decision,
   type Deps,
   type InboundMessage,
+  type MediaItem,
   type Recent,
 } from "../lib/whatsapp-assistant-core";
 
@@ -86,7 +88,12 @@ function fakeRepo(rows: Row[], now: () => number, chat: ChatState = { handler: "
       return rows
         .filter((r) => r.wa_id === waId)
         .sort((a, b) => a.at - b.at)
-        .map((r) => ({ direction: r.direction, type: r.type, body: r.body, at: new Date(r.at).toISOString(), sent: r.direction === "in" || r.sent }));
+        .map((r) => {
+          // As the real repo does: which product/picture key went out with an assistant row.
+          const raw = (r.raw ?? {}) as { photo?: string | null; video?: string | null; decision?: { image?: string } };
+          const media = r.direction === "out" && (raw.photo || raw.video) ? raw.decision?.image ?? null : null;
+          return { direction: r.direction, type: r.type, body: r.body, at: new Date(r.at).toISOString(), sent: r.direction === "in" || r.sent, media };
+        });
     },
     async claim(waId, inboundId) {
       if (rows.some((r) => r.message_id === `assistant:${inboundId}`)) return false;
@@ -342,7 +349,7 @@ test("the AI is told about refer_riaz / refer_shop, and its answer format accept
   const sys = systemPrompt(FACTS, "- SVC 10 kVA: Rs 12,345 (TEST)", CATALOG);
   assert.match(sys, /not in the PRICE LIST[\s\S]*"refer_riaz"/);
   assert.match(sys, /fridge or freezer[\s\S]*"refer_shop"/);
-  assert.match(sys, /never with a refer_riaz or refer_shop hand-off/);
+  assert.match(sys, /never with a refer_riaz or refer_shop hand-off/i);
   for (const r of ["refer_riaz", "refer_shop"]) {
     const d = DecisionSchema.safeParse(normaliseDecision({ action: "handoff", reply: "", handoff_reason: r, summary: "x" }));
     assert.ok(d.success, r);
@@ -441,6 +448,21 @@ test("ad's default first message: product intro with the ad's product photo", as
   assert.equal(h.decideCalls(), 0);
   assert.equal(h.sent[0].image, "https://voltecappliances.com/assets/wa/svc10-hero.jpg");
   assert.match(h.sent[0].text, /10kVA/);
+});
+
+test("ad's default message on a cells ad or a page-post ad goes to the AI", async () => {
+  for (const headline of ["Genuine EVE LF100LA — Grade-A, in stock", "Voltec Appliances", "Solar Inverter ke liye Servo Motor Stabilizer"]) {
+    assert.equal(quickReply("Hello! Can I get more info on this?", { adHeadline: headline, history: [], facts: FACTS, catalog: CATALOG }), null, headline);
+  }
+});
+
+test("refer_riaz keeps the listed prices the AI wrote, then the referral", () => {
+  const base = { action: "handoff", image: "vt-svc-15k", heard: "", handoff_reason: "refer_riaz", summary: "", lead: { size_kva: null, phase: null, qty: null, city: null, interest: null, customer: null } } as any;
+  const both = applyReferral({ ...base, reply: "8 aur 10 kW ke liye SVC-15KVA Rs 95,000." }, { refer_riaz: "Riaz Sb se baat karein." }, FACTS);
+  assert.equal(both.reply, "8 aur 10 kW ke liye SVC-15KVA Rs 95,000.\n\nRiaz Sb se baat karein.");
+  assert.equal(both.image, "none");
+  const only = applyReferral({ ...base, reply: "check karta hoon" }, { refer_riaz: "Riaz Sb se baat karein." }, FACTS);
+  assert.equal(only.reply, "Riaz Sb se baat karein.");
 });
 
 test("60V ad picks the 60V model, not the plain 30 kVA", async () => {
@@ -768,6 +790,94 @@ test("a product with a video: photo with the text, then the video; none if the p
   await handleMessage(f.deps, f.inbound(ALI, "60 kva rate?"));
   assert.deepEqual(f.sent, [{ to: ALI, text: "Rs 425,000." }]);
   assert.deepEqual(fv, []);
+});
+
+// ── Pictures besides product photos, and "…bhejein" asks ────────────────────
+
+const MEDIA_FIX: MediaItem[] = [
+  { key: "solar-size-card", when: "size card", image: "https://voltecappliances.com/assets/wa/solar-size-card.jpg" },
+  { key: "svc10-inside", when: "inside", image: "https://voltecappliances.com/assets/wa/svc10-system-inside.jpg", moreImages: ["https://voltecappliances.com/assets/wa/svc10-top-view.jpg"] },
+  { key: "installer-video", when: "reel", video: "https://voltecappliances.com/assets/wa/voltec-installer-reel.mp4" },
+];
+
+test("asking for specs, photos, a brochure or a video never gets the payment/delivery reply", () => {
+  for (const q of ["Specs bhejein", "specs bhej dein", "pictures bhej dein", "tasveer bhejein", "tasweer bhejo", "photo bhejo", "video bhejein", "brochure bhej dein", "details bhejo", "pics send karo", "تصویر بھیجیں"]) {
+    assert.equal(quickReply(q, { history: [], facts: FACTS, catalog: CATALOG }), null, q);
+  }
+  // Real delivery questions keep the fixed reply.
+  for (const q of ["Karachi bhej sakte hain?", "delivery hoti hai?", "COD hai?", "courier se bhejenge?"]) {
+    assert.equal(quickReply(q, { history: [], facts: FACTS, catalog: CATALOG })?.intent, "payment", q);
+  }
+});
+
+test("'pictures bhej dein': the AI answers (with a photo), not the payment template", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Yeh SVC-10KVA hai.", "none", "vt-svc-10k"));
+  const o = await handleMessage(h.deps, h.inbound(ALI, "pictures bhej dein"));
+  assert.equal(o.status === "done" && o.source, "ai");
+  assert.equal(h.decideCalls(), 1);
+  assert.ok(h.sent[0].image);
+  assert.doesNotMatch(h.sent[0].text, /Cash on delivery|advance bank transfer/);
+});
+
+test("the AI can send a picture from the media list (size card), with the reply as caption", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Inverter ke hisaab se size yeh hai.", "none", "solar-size-card"));
+  h.deps.media = MEDIA_FIX;
+  await handleMessage(h.deps, h.inbound(ALI, "customer ke liye size batayein"));
+  assert.deepEqual(h.sent, [{ to: ALI, text: "Inverter ke hisaab se size yeh hai.", image: "https://voltecappliances.com/assets/wa/solar-size-card.jpg" }]);
+  // Without a media list the same key sends text only.
+  const g = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Ji.", "none", "solar-size-card"));
+  await handleMessage(g.deps, g.inbound(ALI, "size?"));
+  assert.equal(g.sent[0].image, undefined);
+});
+
+test("a two-picture item (inside + top view): both go, the first carries the text", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Ye hamara system hai andar.", "none", "svc10-inside"));
+  h.deps.media = MEDIA_FIX;
+  await handleMessage(h.deps, h.inbound(ALI, "andar se dikhayein"));
+  assert.deepEqual(h.sent.map((s) => [s.text, s.image]), [
+    ["Ye hamara system hai andar.", "https://voltecappliances.com/assets/wa/svc10-system-inside.jpg"],
+    ["", "https://voltecappliances.com/assets/wa/svc10-top-view.jpg"],
+  ]);
+});
+
+test("a video-only item (installer reel) goes as a video with the text as caption; text alone if it fails", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Yeh video dekhein.", "none", "installer-video"));
+  h.deps.media = MEDIA_FIX;
+  const videos: Array<[string, string]> = [];
+  h.deps.sendVideo = async (_to, url, caption) => { videos.push([url, caption]); return `wamid.v${videos.length}`; };
+  await handleMessage(h.deps, h.inbound(ALI, "video hai?"));
+  assert.deepEqual(videos, [["https://voltecappliances.com/assets/wa/voltec-installer-reel.mp4", "Yeh video dekhein."]]);
+  assert.equal(h.sent.length, 0);
+  const raw = h.rows.find((r) => r.type === "assistant:reply")!.raw as { video: string | null; wamid: string | null };
+  assert.equal(raw.video, "https://voltecappliances.com/assets/wa/voltec-installer-reel.mp4");
+  assert.equal(raw.wamid, "wamid.v1");
+  const f = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Yeh video dekhein.", "none", "installer-video"));
+  f.deps.media = MEDIA_FIX;
+  f.deps.sendVideo = async () => null;
+  await handleMessage(f.deps, f.inbound(ALI, "video hai?"));
+  assert.deepEqual(f.sent, [{ to: ALI, text: "Yeh video dekhein." }]);
+});
+
+test("what was already sent shows in the transcript as [sent: key], so the AI doesn't resend it", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Yeh 10 kVA hai.", "none", "vt-svc-10k"));
+  await handleMessage(h.deps, h.inbound(ALI, "10 kva?"));
+  h.advance(60_000);
+  await handleMessage(h.deps, h.inbound(ALI, "aur pictures?"));
+  const text = transcript(h.seen());
+  assert.match(text, /Voltec \(assistant\): Yeh 10 kVA hai\. \[sent: vt-svc-10k\]/);
+  assert.equal((text.match(/\[sent:/g) ?? []).length, 1);
+  assert.equal(transcript([{ direction: "in", type: "text", body: "hi", at: new Date(T0).toISOString(), sent: true, media: "vt-svc-10k" }]).includes("[sent"), false);
+});
+
+test("the AI is told about the pictures (PICTURES list); none listed = no section", () => {
+  const withMedia = systemPrompt(FACTS, "", CATALOG, { media: MEDIA_FIX });
+  assert.match(withMedia, /PICTURES \(key: what it shows, when to send it\)\n- solar-size-card: size card/);
+  assert.match(withMedia, /- installer-video: reel/);
+  assert.match(withMedia, /\[sent: key\]/);
+  assert.doesNotMatch(systemPrompt(FACTS, "", CATALOG), /PICTURES \(/);
+  assert.equal(sendableFor("none", CATALOG, MEDIA_FIX), null);
+  assert.equal(sendableFor("vt-svc-10k", CATALOG, MEDIA_FIX)?.image, "https://voltecappliances.com/assets/wa/svc10-hero.jpg");
+  assert.equal(sendableFor("svc10-inside", CATALOG, MEDIA_FIX)?.moreImages?.length, 1);
 });
 
 test("separate messages off: one message, even with a blank line in it", async () => {
