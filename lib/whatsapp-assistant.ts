@@ -299,6 +299,15 @@ function supabaseRepo(): AssistantRepo | null {
       await db.from("whatsapp_chat_events").insert({ wa_id: waId, kind: "handler", detail: { from, to: "human", reason, summary }, by: "assistant" });
     },
 
+    async addLabel(waId, label) {
+      const { data } = await db.from("whatsapp_chats").select("labels").eq("wa_id", waId).maybeSingle();
+      const from = ((data?.labels as string[] | null) ?? []) as string[];
+      if (from.includes(label)) return;
+      const to = [...from, label];
+      await db.from("whatsapp_chats").upsert({ wa_id: waId, labels: to, updated_by: "assistant", updated_at: new Date().toISOString() }, { onConflict: "wa_id" });
+      await db.from("whatsapp_chat_events").insert({ wa_id: waId, kind: "labels", detail: { from, to }, by: "assistant" });
+    },
+
     async saveTranscript(inboundId, text, label = "voice note") {
       const { error } = await db
         .from("whatsapp_messages")

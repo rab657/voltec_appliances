@@ -774,6 +774,16 @@ export interface AssistantRepo {
   saveTranscript(inboundId: string, text: string, label?: "voice note" | "photo"): Promise<void>;
   /** The assistant handed the chat over: mark it "You handling" in the Ops inbox. */
   handOver(waId: string, reason: string, summary: string): Promise<void>;
+  /** Add an Ops inbox label to the chat ("Installer", "Dealer") if it isn't there yet. */
+  addLabel?(waId: string, label: string): Promise<void>;
+}
+
+/** The Ops label for a trade partner, from the lead card (Raheel, 2026-12-09: "a tag that I
+ *  can see on ops so I can filter out end user vs. installer"). End users get none. */
+export function partnerLabel(customer: string | null | undefined): "Installer" | "Dealer" | null {
+  if (customer === "Solar installer") return "Installer";
+  if (customer === "Shop / dealer") return "Dealer";
+  return null;
 }
 
 /** What Raheel's hand-over alert says: whose chat, why, and the AI's note. */
@@ -1046,6 +1056,9 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
         .alertOwner({ waId, reason: decision.handoff_reason, summary: decision.summary, customerName: customerName ?? null })
         .catch(() => null);
   }
+  // An installer or dealer is tagged in the Ops inbox the moment the AI learns it.
+  const tag = partnerLabel(decision.lead?.customer);
+  if (tag && d.repo.addLabel) await d.repo.addLabel(waId, tag).catch(() => {});
   const kind = `${live ? "" : "shadow-"}${decision.action}`;
   await d.repo.finish(m.id, {
     type: live && reply && !sent ? "assistant:send-failed" : `assistant:${kind}`,

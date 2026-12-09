@@ -33,6 +33,7 @@ import {
   EMPTY_SETTINGS,
   NO_LEAD,
   applyReferral,
+  partnerLabel,
   sendableFor,
   fillBank,
   type AssistantRepo,
@@ -465,6 +466,13 @@ test("refer_riaz keeps the listed prices the AI wrote, then the referral", () =>
   assert.equal(only.reply, "Riaz Sb se baat karein.");
   const sized = applyReferral({ ...base, reply: "Aap ke 12 kW single-phase inverter ke liye Voltec 20 kVA sahi rahega." }, { refer_riaz: "Riaz Sb se baat karein." }, FACTS);
   assert.equal(sized.reply, "Aap ke 12 kW single-phase inverter ke liye Voltec 20 kVA sahi rahega.\n\nRiaz Sb se baat karein.");
+});
+
+test("partner label: installers and dealers get an Ops tag, end users none", () => {
+  assert.equal(partnerLabel("Solar installer"), "Installer");
+  assert.equal(partnerLabel("Shop / dealer"), "Dealer");
+  assert.equal(partnerLabel("Home"), null);
+  assert.equal(partnerLabel(null), null);
 });
 
 test("60V ad picks the 60V model, not the plain 30 kVA", async () => {
