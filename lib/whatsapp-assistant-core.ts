@@ -131,6 +131,9 @@ export interface PriceRow {
   retail: number | null; // end users (home, shop, factory): the price they hear first
   dealer5: number | null; // resellers and solar installers, any quantity: their LOWEST price
   dealer10: number | null; // per unit, 10+ units
+  /** The printed installer / dealer price list rate (Raheel, 2026-12-09: "match the list for installers"):
+   *  fixed, quoted at once to installers, dealers and resellers, never bargained. */
+  installer?: number | null;
   quote: boolean; // may the AI quote this row
 }
 
@@ -230,6 +233,12 @@ const BARGAIN_RULES = `BARGAINING (every customer bargains; the customer must ne
 - If they want less than the lowest, hold your last price once. If they still insist, hand off with reason "bargaining" (Raheel decides; the customer is not told).
 - When they agree a price, thank them and hand off with reason "ready_to_buy", with the agreed price in the summary.`;
 
+/** The installer price list rate, when the row has one: said as it is, with no bargaining band. */
+const fixed = (r: PriceRow) =>
+  (r.installer ?? 0) > 0
+    ? ` · installers, dealers and resellers ${rs(r.installer!)} FIXED (our printed installer price list: quote exactly this at once, even for 1 piece; never higher, never lower)`
+    : "";
+
 /** The PRICE LIST section, from the rows the AI may quote. Empty string = none. */
 export function formatPriceList(s: AiSettings): string {
   const bargaining = (s.bargain || 0) > 0;
@@ -240,9 +249,10 @@ export function formatPriceList(s: AiSettings): string {
       if (bargaining) {
         const { home, reseller } = priceBand(s, r);
         const band = (b: { say: number; lowest: number }) => (b.lowest < b.say ? `say ${rs(b.say)}, lowest ${rs(b.lowest)}` : `${rs(b.say)}, no room`);
+        if (fixed(r)) return `- ${r.model.trim()}: end users ${band(home!)}${fixed(r)}${wholesale}`;
         return `- ${r.model.trim()}: end users ${band(home!)}${reseller ? ` · resellers and solar installers ${band(reseller)}` : ""}${wholesale}`;
       }
-      const reseller = s.dealerQuotes && r.dealer5 ? ` · reseller price: ${rs(r.dealer5)} each` : "";
+      const reseller = fixed(r) || (s.dealerQuotes && r.dealer5 ? ` · reseller price: ${rs(r.dealer5)} each` : "");
       return `- ${r.model.trim()}: ${rs(r.retail!)}${reseller}${wholesale}`;
     });
   if (!lines.length) return "";

@@ -176,6 +176,7 @@ export function coerceSettings(x: unknown): AiSettings | null {
         retail: num(r.retail),
         dealer5: num(r.dealer5),
         dealer10: num(r.dealer10),
+        installer: num(r.installer),
         quote: Boolean(r.quote),
       }))
     : [];
