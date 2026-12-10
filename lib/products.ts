@@ -731,12 +731,12 @@ export const PRODUCTS: Product[] = [
     tagline: "For bigger loads and machines — single or 3-phase.",
     highlight: ["20kVA", "single or 3-phase"],
     description:
-      "A 20kVA servo stabilizer for bigger loads: large solar inverters, CNC and laser machines, and light commercial loads. Stepless servo correction holds a steady 220V across a wide 150V–270V input, with heavy copper windings and large contacts built for continuous load. Available single-phase or three-phase, made to your supply.",
+      "A 20kVA servo stabilizer for bigger loads: large solar inverters, CNC and laser machines, and light commercial loads. Stepless servo correction holds a steady 220V across a wide 140V–300V input, with heavy copper windings and large contacts built for continuous load. Available single-phase or three-phase, made to your supply.",
     image: "assets/svc-stabilizer.png",
     specs: [
       ["Technology", "SVC — servo motor"],
       ["Capacity", "20kVA, single or 3-phase"],
-      ["Input range", "150V – 270V AC (lower on request)"],
+      ["Input range", "140V – 300V AC"],
       ["Output", "220V ±3%"],
       ["Efficiency", "> 96%"],
       ["Display", "LCD, voltage + load"],
@@ -747,7 +747,7 @@ export const PRODUCTS: Product[] = [
       subtitle: "Servo Motor Stabilizer for Bigger Loads",
       eyebrow: "Servo motor stabilizer · bigger loads",
       lede: "For bigger loads, large solar inverters and machines. Single-phase or three-phase.",
-      tiles: [["20 kVA", "Capacity"], ["150–270V", "Input range"], ["220V ±3%", "Output"], ["1 or 3-phase", "Supply"], ["> 96%", "Efficiency"], ["1 year", "Warranty"]],
+      tiles: [["20 kVA", "Capacity"], ["140–300V", "Input range"], ["220V ±3%", "Output"], ["1 or 3-phase", "Supply"], ["> 96%", "Efficiency"], ["1 year", "Warranty"]],
       featuresTitle: "For bigger loads",
       featureCards: [
         { title: "Single or three-phase", text: "Tell us your supply and we send the right one." },

@@ -325,6 +325,10 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
   ) {
     inputRange = v === 0 || v >= 140 ? "140–300V in, 220V ±3% out" : "100–300V version, 220V ±3% out";
     if (v > 0 && v < 140) notes.push("Your voltage drops below 140V, so order the 100V version. Say your lowest reading when you order.");
+  } else if (recommended?.id === "vt-svc-20k") {
+    // SVC-20KVA: 140–300V (Raheel 2026-12-10, same as the price list).
+    inputRange = "140–300V in, 220V ±3% out";
+    if (v > 0 && v < 140) notes.push("Your voltage drops below 140V. Send your lowest reading on WhatsApp and we will advise the right version.");
   } else if (recommended?.id === "vt-avr-a25") {
     inputRange = v >= 150 || v === 0 ? "150V version" : v >= 120 ? "120V version" : v >= 100 ? "100V version" : "70V version";
   } else if (v === 0 || v >= 150) {
