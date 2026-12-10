@@ -611,6 +611,9 @@ export function hasEchoes(body: WaWebhookBody): boolean {
   );
 }
 
+/** Texts the phone app sends by itself (Meta's automated answers set on the ads), lower case. */
+export const AUTO_ECHO_TEXTS = new Set(["ji zaroor, main abhi jawab deta hoon."]);
+
 export async function recordEchoes(body: WaWebhookBody): Promise<number> {
   const db = getSupabaseAdmin();
   if (!db) return 0;
@@ -627,13 +630,17 @@ export async function recordEchoes(body: WaWebhookBody): Promise<number> {
             .select("id", { count: "exact", head: true })
             .eq("raw->>wamid", e.id);
           if ((count ?? 0) > 0) continue;
+          // The phone app's own automation (an ad's ready-made answer to a button like "Price chahiye")
+          // also comes back as an echo. It is not Raheel typing, so it is saved as "auto:" and doesn't
+          // silence the assistant for 12 hours. Found 10 Dec 2026: 6 leads got only this line, then nothing.
+          const automated = e.type === "text" && AUTO_ECHO_TEXTS.has((e.text?.body ?? "").trim().toLowerCase());
           const { error } = await db.from("whatsapp_messages").upsert(
             {
               lead_id: null,
               wa_id: normaliseWaId(e.to),
               message_id: e.id,
               direction: "out",
-              type: `human:${e.type ?? "text"}`,
+              type: `${automated ? "auto" : "human"}:${e.type ?? "text"}`,
               body: e.type === "text" ? e.text?.body ?? null : `[${e.type ?? "message"}]`,
               raw: e as unknown as Record<string, unknown>,
               sent_at: e.timestamp ? new Date(Number(e.timestamp) * 1000).toISOString() : new Date().toISOString(),
