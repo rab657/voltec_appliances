@@ -14,15 +14,29 @@ const SITE_URL = "https://voltecappliances.com";
 const WA_PHOTOS = new Set([
   "svc-stabilizer", "svc10-hero", "svc60-hero", "avr-a25", "avr-a50",
   "r2_voltec", "r3_voltec", "r4_voltec", "sjw50k-1", "sjw60k-1", "industrial-sjw", "svc15-solar",
-  "svc15-inv-studio",
+  "svc15-inv-studio", "tnd30-studio", "svc30-studio", "sjw50-studio", "sjw60-studio",
 ]);
 
 // The WhatsApp photo for a product when it differs from the website image.
 // SVC-15KVA: the studio shot of the real cabinet (creatives/assets/solar/svc15-inv-studio.webp),
 // not the older label mockup, nor the generic small-unit photo the plain 15 kVA page uses.
+// "" = send no photo: better none than the wrong unit. The 3, 5 and 20 kVA have no photo of their own and used to
+// fall back to the 1 kVA box (which also prints "99% COPPER"); Raheel 2026-12-10: "wrong image bro".
+// 30 kVA, TND-30 and SJW 50/60: the studio shots the website uses (from the real cabinets).
 const WA_IMAGE: Record<string, string> = {
   "vt-svc-15k-inv": "svc15-inv-studio",
   "vt-svc-15k": "svc15-inv-studio",
+  "vt-svc-3k": "",
+  "vt-svc-5k": "",
+  "vt-svc-20k": "",
+  "vt-svc-30k": "svc30-studio",
+  "vt-svc-30k-60v": "tnd30-studio",
+  "vt-ind-50k": "sjw50-studio",
+  "vt-ind-60k": "sjw60-studio",
+  // 100–500 kVA are made to the load; the only photo was a cabinet labelled SJW-20KVA.
+  "vt-ind-100k": "",
+  "vt-ind-200k": "",
+  "vt-ind-500k": "",
 };
 
 // Products whose photo is followed by a video of the unit working (MP4, H.264 +
