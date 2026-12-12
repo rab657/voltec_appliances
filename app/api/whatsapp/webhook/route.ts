@@ -4,6 +4,7 @@ import { ingestWhatsappWebhook, type WaWebhookBody } from "@/lib/whatsapp-leads"
 import { autoReply } from "@/lib/whatsapp-autoreply";
 import { hasEchoes, recordEchoes, runAssistant } from "@/lib/whatsapp-assistant";
 import { hasMedia, persistMedia } from "@/lib/whatsapp-media-store";
+import { maybeRunFollowups } from "@/lib/whatsapp-followup";
 import { hasStatuses, recordStatuses } from "@/lib/whatsapp-status";
 
 // WhatsApp Cloud API webhook.
@@ -96,6 +97,9 @@ export async function POST(req: Request) {
       });
       // AI reply assistant — OFF unless WHATSAPP_ASSISTANT is set (see lib/whatsapp-assistant.ts).
       after(() => runAssistant(body));
+      // Follow-ups for buyers who went quiet (throttled; off unless the "followup" setting is on).
+      const followups = maybeRunFollowups();
+      if (followups) after(() => followups);
     }
     // Delivery receipts (sent / delivered / read / failed) for messages we sent.
     if (hasStatuses(body)) {

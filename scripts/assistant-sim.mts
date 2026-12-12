@@ -14,6 +14,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import fs from "node:fs";
 import { awsClients, makeBedrockDecider, normaliseDecision, transcribeVoiceNote } from "../lib/whatsapp-assistant-aws";
 import { coerceSettings } from "../lib/whatsapp-assistant-sim";
+import { dueFollowups, FOLLOWUP_DEFAULT, productOf, type FollowupRow } from "../lib/whatsapp-followup-core";
 import {
   DEBOUNCE_MS,
   HANDOFF_QUIET_MS,
@@ -1039,6 +1040,53 @@ async function voice(file: string) {
   const text = await transcribeVoiceNote(aws.transcribe, buf, { languageCode: process.env.WHATSAPP_TRANSCRIBE_LANGUAGE || "hi-IN", encoding: enc, ...(enc === "pcm" ? { sampleRate: 16000 } : {}) });
   console.log(`\nvoice (${enc}, ${((Date.now() - t0) / 1000).toFixed(1)}s): ${text ?? "(nothing heard)"}`);
 }
+
+// ── Follow-ups for buyers who went quiet (lib/whatsapp-followup-core.ts) ──────
+
+test("follow-up: due 20–23 h after the customer's last message, with the model we quoted", async () => {
+  const now = Date.parse("2026-12-13T12:00:00Z");
+  const at = (h: number) => new Date(now - h * 3_600_000).toISOString();
+  const S = { ...FOLLOWUP_DEFAULT, on: true };
+  const chat = (wa: string, h: number, extra: FollowupRow[] = []): FollowupRow[] => [
+    { wa_id: wa, direction: "in", type: "text", body: "10kw inverter hai, price?", created_at: at(h), sent_at: null, message_id: `in-${wa}` },
+    { wa_id: wa, direction: "out", type: "assistant:reply", body: "Aap ke liye Voltec SVC-15KVA (INV) sahi rahega. Price: Rs 95,000/-", created_at: at(h - 0.01), sent_at: at(h - 0.01) },
+    ...extra,
+  ];
+  const rows = [
+    ...chat("921", 21),                       // due
+    ...chat("922", 10),                       // too early
+    ...chat("923", 23.5),                     // window almost closed: too late
+    ...chat("924", 21, [{ wa_id: "924", direction: "in", type: "text", body: "kal batata hoon", created_at: at(20.5), sent_at: null, message_id: "in2" }]), // wrote again and we haven't answered: a "needs reply", not a follow-up
+    ...chat("925", 21, [{ wa_id: "925", direction: "out", type: "human:text", body: "Ji bhai", created_at: at(20), sent_at: at(20) }]), // Raheel talking
+    ...chat("926", 21, [{ wa_id: "926", direction: "out", type: "assistant:handoff", body: "Riaz Sb…", created_at: at(20.9), sent_at: at(20.9) }]), // handed over
+    ...chat("927", 21, [{ wa_id: "927", direction: "out", type: "assistant:followup", body: "…", created_at: at(1), sent_at: at(1) }]), // already followed up
+    ...chat("928", 21),                       // AI switched off
+    ...chat("923001115800", 21),              // Riaz Sb's test number
+  ];
+  const due = dueFollowups(rows, now, S, { handlers: { "928": "human" }, numbers: (w) => w.endsWith("5800") });
+  assert.deepEqual(due.map((d) => d.waId).sort(), ["921"]);
+  assert.match(due.find((d) => d.waId === "921")!.text, /SVC-15KVA \(INV\)/);
+});
+
+test("follow-up: plain text when our last answer had no price; nothing when we never answered", async () => {
+  const now = Date.parse("2026-12-13T12:00:00Z");
+  const at = (h: number) => new Date(now - h * 3_600_000).toISOString();
+  const rows: FollowupRow[] = [
+    { wa_id: "931", direction: "in", type: "text", body: "Hello", created_at: at(21), sent_at: null, message_id: "a" },
+    { wa_id: "931", direction: "out", type: "assistant:reply", body: "Aap ko stabilizer kis cheez ke liye chahiye?", created_at: at(20.9), sent_at: at(20.9) },
+    { wa_id: "932", direction: "in", type: "text", body: "Price?", created_at: at(21), sent_at: null, message_id: "b" },
+  ];
+  const due = dueFollowups(rows, now, { ...FOLLOWUP_DEFAULT, on: true });
+  assert.equal(due.length, 1);
+  assert.equal(due[0].text, FOLLOWUP_DEFAULT.textPlain);
+  const cells = dueFollowups([
+    { wa_id: "933", direction: "in", type: "text", body: "EVE cells chahiye", created_at: at(21), sent_at: null, message_id: "c" },
+    { wa_id: "933", direction: "out", type: "assistant:reply", body: "Kitne cells chahiye?", created_at: at(20.9), sent_at: at(20.9) },
+  ], now, { ...FOLLOWUP_DEFAULT, on: true });
+  assert.equal(cells[0].text, FOLLOWUP_DEFAULT.textCells);
+  assert.equal(productOf("EVE LF100LA cell Rs 9,300 per cell"), "EVE lithium cells");
+  assert.equal(productOf("SJW-60KVA 3-phase: Rs 410,000"), "SJW-60KVA");
+});
 
 // ── Run ─────────────────────────────────────────────────────────────────────
 
