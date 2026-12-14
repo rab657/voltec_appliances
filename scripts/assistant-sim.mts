@@ -869,6 +869,26 @@ test("a video-only item (installer reel) goes as a video with the text as captio
   assert.deepEqual(f.sent, [{ to: ALI, text: "Yeh video dekhein." }]);
 });
 
+test("cells answer: the price is the first video's caption, then the other videos in order with no caption; none if the first failed", async () => {
+  const CELLS: MediaItem[] = [{ key: "eve-cells", when: "cells videos", video: "https://x/qr.mp4", moreVideos: ["https://x/unbox.mp4", "https://x/busbar.mp4"] }];
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Rs 9,000 per cell.", "none", "eve-cells"));
+  h.deps.media = CELLS;
+  const videos: Array<[string, string]> = [];
+  h.deps.sendVideo = async (_to, url, caption) => { videos.push([url, caption]); return `wamid.v${videos.length}`; };
+  await handleMessage(h.deps, h.inbound(ALI, "cells price?"));
+  assert.deepEqual(videos, [["https://x/qr.mp4", "Rs 9,000 per cell."], ["https://x/unbox.mp4", ""], ["https://x/busbar.mp4", ""]]);
+  const raw = h.rows.find((r) => r.type === "assistant:reply")!.raw as { video: string | null; videos?: string[]; wamids?: string[] };
+  assert.deepEqual(raw.videos, ["https://x/unbox.mp4", "https://x/busbar.mp4"]);
+  assert.equal(raw.wamids?.length, 3);
+  const f = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Rs 9,000 per cell.", "none", "eve-cells"));
+  f.deps.media = CELLS;
+  const fv: string[] = [];
+  f.deps.sendVideo = async (_to, url) => { fv.push(url); return null; };
+  await handleMessage(f.deps, f.inbound(ALI, "cells price?"));
+  assert.deepEqual(fv, ["https://x/qr.mp4"]);
+  assert.deepEqual(f.sent, [{ to: ALI, text: "Rs 9,000 per cell." }]);
+});
+
 test("the installer pack: text first, then both PDFs as documents, and the chat is labelled", async () => {
   const pack = { key: "installer-pack", when: "catalogue + price list", documents: [{ file: "docs/a.pdf", filename: "A.pdf" }, { file: "docs/b.pdf", filename: "B.pdf" }], label: "Price list sent" };
   const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Catalogue aur price list bhej raha hoon.", "none", "installer-pack"));

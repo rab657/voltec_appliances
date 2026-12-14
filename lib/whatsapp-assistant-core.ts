@@ -121,6 +121,9 @@ export interface MediaItem {
   image?: string; // absolute https URL of a JPEG/PNG
   moreImages?: string[];
   video?: string; // MP4 ≤16 MB; sent alone (with the reply as caption) when there is no image
+  /** Further MP4s (≤16 MB each) sent straight after the first video, with no caption
+   *  (the EVE cells answer: QR check, unboxing, busbar + nut bolts). */
+  moreVideos?: string[];
   /** PDFs sent after the reply, each as a WhatsApp document. `file` is a path in private
    *  storage (never a public URL: the installer price list is not public). */
   documents?: Array<{ file: string; filename: string }>;
@@ -869,7 +872,7 @@ export function sendableFor(
   key: string | null | undefined,
   catalog: CatalogItem[],
   media: MediaItem[] = [],
-): { key: string; image?: string | null; moreImages?: string[]; video?: string; documents?: MediaItem["documents"]; label?: string } | null {
+): { key: string; image?: string | null; moreImages?: string[]; video?: string; moreVideos?: string[]; documents?: MediaItem["documents"]; label?: string } | null {
   if (!key || key === "none") return null;
   return catalog.find((c) => c.key === key && c.image) ?? media.find((m) => m.key === key && (m.image || m.video || m.documents?.length)) ?? null;
 }
@@ -1043,6 +1046,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   const parts = splitReply(reply, Boolean(d.split));
   const wamids: string[] = [];
   let videoSent: string | null = null;
+  const videosSent: string[] = [];
   const docsSent: string[] = [];
   if (live && reply) {
     for (let i = 0; i < parts.length; i++) {
@@ -1055,6 +1059,16 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       if (!id) id = await d.send(waId, parts[i]);
       if (!id) break;
       wamids.push(id);
+      // More videos after a captioned video (the cells answer), in order, no caption.
+      if (i === 0 && videoSent && photo?.moreVideos?.length && d.sendVideo) {
+        for (const url of photo.moreVideos) {
+          await d.sleep(800);
+          const more = await d.sendVideo(waId, url, "");
+          if (!more) break;
+          wamids.push(more);
+          videosSent.push(url);
+        }
+      }
       // PDFs (catalogue, installer price list) follow the first message, in order.
       if (i === 0 && photo?.documents?.length && d.sendDocument) {
         for (const doc of photo.documents) {
@@ -1113,6 +1127,7 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       template: template ?? null,
       photo: photo?.image ?? null,
       video: videoSent,
+      videos: videosSent.length ? videosSent : undefined,
       docs: docsSent.length ? docsSent.join(", ") : null,
       voice,
       voice_text: voice ? text : null,

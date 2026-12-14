@@ -109,17 +109,26 @@ export const MEDIA: MediaItem[] = [
     when: "38-second video for solar installers: inverter tripping without a stabilizer, where it goes, inside, input 109–282V → steady output, a real install, sizes. Send when a solar installer asks for a video and the SVC-10KVA video has already been sent.",
     video: wa("voltec-installer-reel.mp4"),
   },
-  // EVE cells (Raheel, 2026-12-09: "I have videos & pictures listed on the website that
-  // we need to share"): the same photos and videos as /products/vt-eve-lf100.
+  // EVE cells. Raheel, 2026-12-14: "Include all these movies in the WhatsApp message we send":
+  // the first cells answer goes out with three of his own videos (the reply is the first one's
+  // caption): a cell's QR code checked on EVE's site (EVE Power, LiFePO4, 100Ah), a carton
+  // opened, and two cells with the copper busbars and nut bolts that come with them.
+  // Re-encoded 720p H.264 from ~/Downloads/Testing Docs (video_1, video_2, IMG_9159).
   {
     key: "eve-cells",
-    when: "EVE LF100LA lithium cells: a studio photo, real cells with their QR codes, and a carton of 8. Send with the first cells price or when they ask for pictures of the cells.",
+    when: "three videos of our EVE LF100LA cells: QR code checked on EVE's site, a carton opened, two cells with the copper busbars and nut bolts that come with them. Send with the FIRST cells answer (the price), once per chat.",
+    video: `${SITE_URL}/assets/cells/eve-qr-check.mp4`,
+    moreVideos: [`${SITE_URL}/assets/cells/eve-cells-unboxing.mp4`, `${SITE_URL}/assets/cells/eve-cells-busbar.mp4`],
+  },
+  {
+    key: "eve-cells-photos",
+    when: "EVE LF100LA cell photos: a studio photo, real cells with their QR codes, and a carton of 8. Send when they ask for pictures of the cells after the videos.",
     image: wa("eve-cell-2.jpg"),
     moreImages: [wa("eve-cell-3.jpg"), wa("eve-cell-4.jpg")],
   },
   {
     key: "eve-cells-test-video",
-    when: "video: our EVE cells tested one by one on an internal-resistance / voltage meter. Send when they ask for a video, proof, testing or whether the cells are original.",
+    when: "video: our EVE cells tested one by one on an internal-resistance / voltage meter. Send when they ask for a test video or more proof, after the eve-cells videos.",
     video: `${SITE_URL}/assets/cells/cell-video-2.mp4`,
   },
   // The installer pack (Raheel, 2026-12-09: "for installers → send them the product catalogue and prices pdf.

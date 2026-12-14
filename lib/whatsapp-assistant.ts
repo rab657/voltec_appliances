@@ -515,6 +515,8 @@ export interface Preview {
   moreImages: string[];
   /** A video after the photo, or on its own. */
   video: string | null;
+  /** Further videos after the first (the cells answer). */
+  moreVideos?: string[];
   /** The WhatsApp messages it would send: one, or up to three with "separate messages" on. */
   parts: string[];
 }
@@ -549,7 +551,7 @@ export async function previewReply(input: {
   ];
   const mediaOf = (key: string | null | undefined) => {
     const m = sendableFor(key, CATALOG, MEDIA);
-    return { photo: m?.image ?? null, moreImages: m?.image ? m.moreImages ?? [] : [], video: m?.video ?? null };
+    return { photo: m?.image ?? null, moreImages: m?.image ? m.moreImages ?? [] : [], video: m?.video ?? null, moreVideos: m?.moreVideos ?? [] };
   };
 
   if (!input.instructions?.trim()) {
