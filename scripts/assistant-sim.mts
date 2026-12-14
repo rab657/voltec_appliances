@@ -35,6 +35,7 @@ import {
   NO_LEAD,
   applyReferral,
   partnerLabel,
+  cellsLabel,
   sendableFor,
   fillBank,
   type AssistantRepo,
@@ -1148,6 +1149,20 @@ test("a tap on a reason button tags the chat; 'not now' gets the fixed answer, '
 // ── Run ─────────────────────────────────────────────────────────────────────
 
 let failed = 0;
+test("Cells label: from the cells ad, the lead card or cell videos; never on a stabilizer chat", async () => {
+  assert.equal(cellsLabel("EVE LF100LA Original Cell: har cell ki testing report", { lead: NO_LEAD, image: "none" }), "Cells");
+  assert.equal(cellsLabel(null, { lead: { ...NO_LEAD, interest: "Lithium cells" }, image: "none" }), "Cells");
+  assert.equal(cellsLabel(null, { lead: NO_LEAD, image: "eve-cells" }), "Cells");
+  assert.equal(cellsLabel("Solar Inverter ke liye Servo Motor Stabilizer", { lead: { ...NO_LEAD, interest: "Servo stabilizer" }, image: "vt-svc-10k" }), null);
+  assert.equal(cellsLabel("Every home needs steady voltage", { lead: NO_LEAD, image: "none" }), null);
+  // A cells-ad chat is tagged even when a newer message drops this turn's answer.
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Kitnay cells chahiye?", "none", "none"));
+  const labels: string[] = [];
+  h.deps.repo.addLabel = async (_w, l) => { labels.push(l); };
+  await handleMessage(h.deps, h.inbound(ALI, "Hello! Can I get more info on this?", "text", "EVE LF100LA Original Cell: har cell ki testing report"));
+  assert.deepEqual(labels, ["Cells"]);
+});
+
 for (const [name, fn] of tests) {
   try { await fn(); console.log(`✓ ${name}`); }
   catch (e) { failed++; console.log(`✗ ${name}\n  ${e instanceof Error ? e.message : e}`); }

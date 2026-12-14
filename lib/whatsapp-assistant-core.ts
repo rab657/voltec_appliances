@@ -809,6 +809,16 @@ export function partnerLabel(customer: string | null | undefined): "Installer" |
   return null;
 }
 
+/** The Ops "Cells" label: a lithium-cells chat, so the inbox can be filtered by business
+ *  (Raheel, 2026-12-14: "make sure tagging is accurate… critical so we can filter accordingly
+ *  in ops inbox"). From the ad they tapped (its headline), the lead card, or cell media sent. */
+export function cellsLabel(adHeadline: string | null | undefined, decision: Pick<Decision, "lead" | "image">): "Cells" | null {
+  if (/\b(cells?|eve|lithium|lf ?100\w*)\b/i.test(adHeadline ?? "")) return "Cells";
+  if (decision.lead?.interest === "Lithium cells") return "Cells";
+  if ((decision.image ?? "").startsWith("eve-cells")) return "Cells";
+  return null;
+}
+
 /** What Raheel's hand-over alert says: whose chat, why, and the AI's note. */
 export interface OwnerAlert {
   waId: string;
@@ -1026,6 +1036,10 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       return { status: "done", action: "error", sent: false, shadow: !live, source: "ai" };
     }
   }
+
+  // Tag a cells chat at once, before anything can drop this turn (a newer message).
+  const cells = cellsLabel(m.referral?.headline, decision);
+  if (cells && d.repo.addLabel) await d.repo.addLabel(waId, cells).catch(() => {});
 
   // Keep the voice note readable in the chat log: the AI's Roman Urdu version
   // replaces the Hindi-script transcript (the original stays in this row's raw).
