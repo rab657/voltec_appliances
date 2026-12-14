@@ -32,15 +32,24 @@ STATE = ROOT / ".data" / "cells-dec14.json"
 CR = ROOT / "creatives" / "cells-dec14"
 
 HEADLINE = "EVE LF100LA Original Cell: har cell ki testing report"
-GREETING = "Assalam o Alaikum! Main Raheel, Voltec. EVE LF100LA original cells. Neeche se chunein ya apna sawal likhein 👇"
+# Raheel, 2026-12-14: "Send pre-built EVE cell message. End with kitnay cells chahiay?" No price (standing rule).
+GREETING = ("Assalam o Alaikum! Main Raheel, Voltec.\n"           # Meta limit: 300 characters
+            "Original EVE LF100LA 3.2V 100Ah, direct EVE factory se. Hum EVE ke authorized seller hain.\n"
+            "✅ Har cell ki testing report\n"
+            "✅ IR 0.3 mΩ se kam: Grade A+\n"
+            "✅ Busbar + nut bolts saath\n"
+            "✅ Bilty poore Pakistan mein\n"
+            "Grade B ka kaam nahi karte.\n\n"
+            "Kitnay cells chahiye?")
 # Not "bhej…": it fires the fixed payment/delivery reply (INTENTS in lib/whatsapp-assistant-core.ts).
 # "cell" / "chahiye" keep every tap with the AI.
-OPTS = ["Cells ka rate chahiye", "Testing report chahiye", "Original cell kaise pehchanein?"]
+OPTS = ["8 cells (1 carton)", "16 cells", "32 se zyada cells"]   # quantity taps → the AI quotes that tier at once
 AUTO_ANSWER = "Ji zaroor, main abhi jawab deta hoon."   # must stay in AUTO_ECHO_TEXTS (lib/whatsapp-assistant.ts)
 
 MSG = ("Original EVE LF100LA lithium cell, 3.2V 100Ah, Grade A.\n"
        "Direct EVE factory se. Hum EVE ke authorized seller hain.\n\n"
-       "✅ Har cell ki apni testing report (IR 0.3 mΩ ya kam)\n"
+       "✅ Har cell ki apni testing report\n"
+       "✅ IR 0.3 mΩ se kam: Grade A+ ki nishaani\n"
        "✅ QR scan karein: EVE Power, 100Ah\n"
        "✅ Pakistan ki garmi mein bhi takreeban 5,000 cycles\n"
        "✅ Copper busbar + nut bolts saath\n"
@@ -51,8 +60,8 @@ MSG = ("Original EVE LF100LA lithium cell, 3.2V 100Ah, Grade A.\n"
        "rate ke liye apni quantity aur sheher WhatsApp karein. 0321 1644447")
 
 ADS = [
-    {"key": "video", "name": "Cells · QR + report video", "video": CR / "video/eve-cells-ad-v1-9x16.mp4", "thumb": CR / "out/video-cover.jpg"},
-    {"key": "static", "name": "Cells · report static", "img": CR / "out/static-v2.png"},
+    {"key": "video", "name": "Cells · QR + report video", "video": CR / "video/eve-cells-ad-v2-9x16.mp4", "thumb": CR / "out/video-cover.jpg"},
+    {"key": "static", "name": "Cells · report static", "img": CR / "out/static-v3.png"},
 ]
 
 AUDIENCES = ["120248832291210617",   # Punjab lithium trade — Places sweep Aug 2026
@@ -170,6 +179,31 @@ def cmd_build():
     cmd_status()
 
 
+def cmd_recreative():
+    """New media + creatives (copy, welcome message, video/image) swapped onto the existing PAUSED ads."""
+    st = load()
+    for a in ADS:
+        m = st["media"][a["key"]]
+        if "img" in a: m["hash"] = img_hash(jpeg(a["img"]))
+        else:
+            m["thumb"] = img_hash(a["thumb"])
+            r = api(f"{ACT}/advideos", "POST", files={"source": a["video"]}, name=f"Voltec EVE cells ad {a['video'].stem}")
+            if not r.get("id"): die("video upload failed", r)
+            m["video_id"] = r["id"]
+            for _ in range(40):
+                if api(r["id"], fields="status").get("status", {}).get("video_status") == "ready": break
+                time.sleep(15)
+        save(st)
+        cr = api(f"{ACT}/adcreatives", "POST", name=a["name"], object_story_spec=json.dumps(story(a, m)))
+        if not cr.get("id"): die(f"creative failed: {a['key']}", cr)
+        ad = st["ads"][a["key"]]
+        r = api(ad["ad"], "POST", creative=json.dumps({"creative_id": cr["id"]}))
+        if not r.get("success"): die(f"swap failed: {a['key']}", r)
+        ad.setdefault("creative_prev", []).append(ad["creative"]); ad["creative"] = cr["id"]; save(st)
+        print(f"  ad {a['key']}: creative {cr['id']}")
+    cmd_status()
+
+
 def cmd_status():
     st = load()
     for k in ["campaign", "adset"]:
@@ -186,5 +220,5 @@ def set_status(s):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
-    {"upload": cmd_upload, "build": cmd_build, "status": cmd_status,
+    {"upload": cmd_upload, "build": cmd_build, "status": cmd_status, "recreative": cmd_recreative,
      "activate": lambda: set_status("ACTIVE"), "pause": lambda: set_status("PAUSED")}[cmd]()
