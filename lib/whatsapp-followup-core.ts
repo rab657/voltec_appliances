@@ -120,7 +120,8 @@ export function dueFollowups(
 // approved template (WHATSAPP template `quiet_reason`) with four tap-buttons. Only chats that got a
 // price, once per chat ever. A tap tags the chat in Ops ("Quiet: price" …) and gets an answer.
 
-export const REASON_TEMPLATE = "quiet_reason";
+// v2 = Raheel's own wording (2026-12-14: the first draft was "too salesy and sounds automated").
+export const REASON_TEMPLATE = "quiet_reason_v2";
 export const QUIET_REASONS = [
   { button: "Price zyada laga", label: "Quiet: price", reply: "" }, // the AI answers: value first, then the price talk
   {

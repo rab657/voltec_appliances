@@ -15,7 +15,7 @@ const HOUR = 3_600_000;
 const SKIP_NUMBER = (waId: string) => waId.endsWith("5800") || waId.startsWith("971");
 // What the quiet_reason template says (kept here so the inbox and the AI see the same words).
 export const REASON_BODY =
-  "Assalam o Alaikum! Voltec se Raheel. Aap ne stabilizer ke baare mein poocha tha. Agar abhi faisla nahi hua, to bas ek button daba dein, taake main behtar madad kar sakoon.\n[Buttons: Price zyada laga · Abhi zaroorat nahi · Kahin aur se le liya · Kuch sawal hain]";
+  "Salam, Raheel here from Voltec. Aap ney stabilizer kay baaray main poocha tha - kuch finalize hua? Any question, do let me know.\n[Buttons: Price zyada laga · Abhi zaroorat nahi · Kahin aur se le liya · Kuch sawal hain]";
 
 export interface FollowupReport {
   on: boolean;
