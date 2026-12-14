@@ -124,6 +124,10 @@ export interface MediaItem {
   /** Further MP4s (≤16 MB each) sent straight after the first video, with no caption
    *  (the EVE cells answer: QR check, unboxing, busbar + nut bolts). */
   moreVideos?: string[];
+  /** Send every video first, together, with no caption, and the reply after them as its own
+   *  message (Raheel, 2026-12-14, cells: "we send all videos collectively so users can view
+   *  with a fixed message"). */
+  videosFirst?: boolean;
   /** PDFs sent after the reply, each as a WhatsApp document. `file` is a path in private
    *  storage (never a public URL: the installer price list is not public). */
   documents?: Array<{ file: string; filename: string }>;
@@ -872,7 +876,7 @@ export function sendableFor(
   key: string | null | undefined,
   catalog: CatalogItem[],
   media: MediaItem[] = [],
-): { key: string; image?: string | null; moreImages?: string[]; video?: string; moreVideos?: string[]; documents?: MediaItem["documents"]; label?: string } | null {
+): { key: string; image?: string | null; moreImages?: string[]; video?: string; moreVideos?: string[]; videosFirst?: boolean; documents?: MediaItem["documents"]; label?: string } | null {
   if (!key || key === "none") return null;
   return catalog.find((c) => c.key === key && c.image) ?? media.find((m) => m.key === key && (m.image || m.video || m.documents?.length)) ?? null;
 }
@@ -1048,19 +1052,35 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   let videoSent: string | null = null;
   const videosSent: string[] = [];
   const docsSent: string[] = [];
+  // A video set (the cells videos): all of them first, back to back, then the text.
+  let setSent = false;
+  if (live && reply && photo?.videosFirst && photo.video && d.sendVideo) {
+    for (const url of [photo.video, ...(photo.moreVideos ?? [])]) {
+      if (setSent) await d.sleep(300);
+      const vid = await d.sendVideo(waId, url, "");
+      if (!vid) break;
+      wamids.push(vid);
+      if (!setSent) videoSent = url;
+      else videosSent.push(url);
+      setSent = true;
+    }
+  }
   if (live && reply) {
     for (let i = 0; i < parts.length; i++) {
       if (i > 0) await d.sleep(1_200);
       let id: string | null = null;
       let photoSent = false;
-      if (i === 0 && photo?.image) photoSent = Boolean((id = await d.sendImage(waId, photo.image, parts[0])));
+      if (i === 0 && photo?.videosFirst) {
+        // the set went out above; the text follows as plain messages
+        if (setSent) await d.sleep(800);
+      } else if (i === 0 && photo?.image) photoSent = Boolean((id = await d.sendImage(waId, photo.image, parts[0])));
       // A video with no picture (the installer reel) carries the text itself.
       else if (i === 0 && photo?.video && d.sendVideo && (id = await d.sendVideo(waId, photo.video, parts[0]))) videoSent = photo.video;
       if (!id) id = await d.send(waId, parts[i]);
       if (!id) break;
       wamids.push(id);
       // More videos after a captioned video (the cells answer), in order, no caption.
-      if (i === 0 && videoSent && photo?.moreVideos?.length && d.sendVideo) {
+      if (i === 0 && videoSent && !photo?.videosFirst && photo?.moreVideos?.length && d.sendVideo) {
         for (const url of photo.moreVideos) {
           await d.sleep(800);
           const more = await d.sendVideo(waId, url, "");

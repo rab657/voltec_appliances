@@ -869,24 +869,25 @@ test("a video-only item (installer reel) goes as a video with the text as captio
   assert.deepEqual(f.sent, [{ to: ALI, text: "Yeh video dekhein." }]);
 });
 
-test("cells answer: the price is the first video's caption, then the other videos in order with no caption; none if the first failed", async () => {
-  const CELLS: MediaItem[] = [{ key: "eve-cells", when: "cells videos", video: "https://x/qr.mp4", moreVideos: ["https://x/unbox.mp4", "https://x/busbar.mp4"] }];
-  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Rs 9,000 per cell.", "none", "eve-cells"));
+test("cells answer: all three videos first, together, no caption, then the reply as its own message; text alone if the videos fail", async () => {
+  const CELLS: MediaItem[] = [{ key: "eve-cells", when: "cells videos", video: "https://x/qr.mp4", moreVideos: ["https://x/unbox.mp4", "https://x/busbar.mp4"], videosFirst: true }];
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Rs 8,900 per cell.", "none", "eve-cells"));
   h.deps.media = CELLS;
-  const videos: Array<[string, string]> = [];
-  h.deps.sendVideo = async (_to, url, caption) => { videos.push([url, caption]); return `wamid.v${videos.length}`; };
+  const order: string[] = [];
+  h.deps.sendVideo = async (_to, url, caption) => { order.push(`video ${url} [${caption}]`); return `wamid.v${order.length}`; };
+  const send0 = h.deps.send;
+  h.deps.send = async (to, text) => { order.push(`text ${text}`); return send0(to, text); };
   await handleMessage(h.deps, h.inbound(ALI, "cells price?"));
-  assert.deepEqual(videos, [["https://x/qr.mp4", "Rs 9,000 per cell."], ["https://x/unbox.mp4", ""], ["https://x/busbar.mp4", ""]]);
+  assert.deepEqual(order, ["video https://x/qr.mp4 []", "video https://x/unbox.mp4 []", "video https://x/busbar.mp4 []", "text Rs 8,900 per cell."]);
   const raw = h.rows.find((r) => r.type === "assistant:reply")!.raw as { video: string | null; videos?: string[]; wamids?: string[] };
+  assert.equal(raw.video, "https://x/qr.mp4");
   assert.deepEqual(raw.videos, ["https://x/unbox.mp4", "https://x/busbar.mp4"]);
-  assert.equal(raw.wamids?.length, 3);
-  const f = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Rs 9,000 per cell.", "none", "eve-cells"));
+  assert.equal(raw.wamids?.length, 4);
+  const f = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Rs 8,900 per cell.", "none", "eve-cells"));
   f.deps.media = CELLS;
-  const fv: string[] = [];
-  f.deps.sendVideo = async (_to, url) => { fv.push(url); return null; };
+  f.deps.sendVideo = async () => null;
   await handleMessage(f.deps, f.inbound(ALI, "cells price?"));
-  assert.deepEqual(fv, ["https://x/qr.mp4"]);
-  assert.deepEqual(f.sent, [{ to: ALI, text: "Rs 9,000 per cell." }]);
+  assert.deepEqual(f.sent, [{ to: ALI, text: "Rs 8,900 per cell." }]);
 });
 
 test("the installer pack: text first, then both PDFs as documents, and the chat is labelled", async () => {

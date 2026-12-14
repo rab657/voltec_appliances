@@ -33,13 +33,10 @@ CR = ROOT / "creatives" / "cells-dec14"
 
 HEADLINE = "EVE LF100LA Original Cell: har cell ki testing report"
 # Raheel, 2026-12-14: "Send pre-built EVE cell message. End with kitnay cells chahiay?" No price (standing rule).
-GREETING = ("Assalam o Alaikum! Main Raheel, Voltec.\n"           # Meta limit: 300 characters
-            "Original EVE LF100LA 3.2V 100Ah, direct EVE factory se. Hum EVE ke authorized seller hain.\n"
-            "✅ Har cell ki testing report\n"
-            "✅ IR 0.3 mΩ se kam: Grade A+\n"
-            "✅ Busbar + nut bolts saath\n"
-            "✅ Bilty poore Pakistan mein\n"
-            "Grade B ka kaam nahi karte.\n\n"
+GREETING = ("Original EVE LF100LA 3.2V 100Ah, direct EVE factory se.\n\n"   # Raheel's exact wording, 2026-12-14 (Meta max 300 chars)
+            "✅ Har cell ki testing report & certification available\n"
+            "✅ IR < 0.3 mΩ (Grade A+)\n"
+            "✅ Busbar + nut bolts saath\n\n"
             "Kitnay cells chahiye?")
 # Not "bhej…": it fires the fixed payment/delivery reply (INTENTS in lib/whatsapp-assistant-core.ts).
 # "cell" / "chahiye" keep every tap with the AI.
@@ -48,8 +45,8 @@ AUTO_ANSWER = "Ji zaroor, main abhi jawab deta hoon."   # must stay in AUTO_ECHO
 
 MSG = ("Original EVE LF100LA lithium cell, 3.2V 100Ah, Grade A.\n"
        "Direct EVE factory se. Hum EVE ke authorized seller hain.\n\n"
-       "✅ Har cell ki apni testing report\n"
-       "✅ IR 0.3 mΩ se kam: Grade A+ ki nishaani\n"
+       "✅ Har cell ki testing report & certification available\n"
+       "✅ IR < 0.3 mΩ (Grade A+)\n"
        "✅ QR scan karein: EVE Power, 100Ah\n"
        "✅ Pakistan ki garmi mein bhi takreeban 5,000 cycles\n"
        "✅ Copper busbar + nut bolts saath\n"
@@ -60,7 +57,7 @@ MSG = ("Original EVE LF100LA lithium cell, 3.2V 100Ah, Grade A.\n"
        "rate ke liye apni quantity aur sheher WhatsApp karein. 0321 1644447")
 
 ADS = [
-    {"key": "video", "name": "Cells · QR + report video", "video": CR / "video/eve-cells-ad-v2-9x16.mp4", "thumb": CR / "out/video-cover.jpg"},
+    {"key": "video", "name": "Cells · QR + report video", "video": CR / "video/eve-cells-ad-v3-9x16.mp4", "thumb": CR / "out/video-cover.jpg"},
     {"key": "static", "name": "Cells · report static", "img": CR / "out/static-v3.png"},
 ]
 

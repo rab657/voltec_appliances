@@ -110,8 +110,8 @@ export const MEDIA: MediaItem[] = [
     video: wa("voltec-installer-reel.mp4"),
   },
   // EVE cells. Raheel, 2026-12-14: "Include all these movies in the WhatsApp message we send":
-  // the first cells answer goes out with three of his own videos (the reply is the first one's
-  // caption): a cell's QR code checked on EVE's site (EVE Power, LiFePO4, 100Ah), a carton
+  // the first cells answer goes out with three of his own videos, all together first, then the
+  // reply as its own message ("we send all videos collectively… with a fixed message"): a cell's QR code checked on EVE's site (EVE Power, LiFePO4, 100Ah), a carton
   // opened, and two cells with the copper busbars and nut bolts that come with them.
   // Re-encoded 720p H.264 from ~/Downloads/Testing Docs (video_1, video_2, IMG_9159).
   {
@@ -119,6 +119,7 @@ export const MEDIA: MediaItem[] = [
     when: "three videos of our EVE LF100LA cells: QR code checked on EVE's site, a carton opened, two cells with the copper busbars and nut bolts that come with them. Send with the FIRST cells answer (the price), once per chat.",
     video: `${SITE_URL}/assets/cells/eve-qr-check.mp4`,
     moreVideos: [`${SITE_URL}/assets/cells/eve-cells-unboxing.mp4`, `${SITE_URL}/assets/cells/eve-cells-busbar.mp4`],
+    videosFirst: true,
   },
   {
     key: "eve-cells-photos",
