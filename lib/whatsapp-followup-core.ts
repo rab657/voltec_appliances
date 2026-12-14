@@ -40,13 +40,14 @@ export interface FollowupSettings {
 export const FOLLOWUP_DEFAULT: FollowupSettings = {
   on: false,
   text:
-    "Assalam o Alaikum! Kal aap ne {product} ke baare mein poocha tha. Koi sawal ho to yahin batayein. " +
-    "Chahein to chalta hua live test ki video bhej doon? 1 saal warranty, delivery poore Pakistan mein.",
+    "Salam, Raheel here from Voltec. Kal aap ney {product} kay baaray main poocha tha - kya socha phir? " +
+    "Koi cheez clear nahi hui to bata dein.",
   textPlain:
-    "Assalam o Alaikum! Koi aur sawal ho to yahin batayein, main jawab deta hoon. " +
-    "Size ya price ke liye apne inverter ka kW ya load bhej dein.",
+    "Salam, Raheel here from Voltec. Aap ney stabilizer kay baaray main poocha tha - aap ki requirement kya hai? " +
+    "Bata dein, phir sahi size aur rate bata deta hoon.",
   textCells:
-    "Assalam o Alaikum! Koi aur sawal ho to yahin batayein. EVE cells ke liye bas itna bata dein ke kitne cells chahiye.",
+    "Salam, Raheel here from Voltec. Aap ney EVE cells kay baaray main poocha tha - kitney cells chahiye aur kis kaam kay liye? " +
+    "Phir rate bata deta hoon.",
   minHours: 20,
   maxHours: 23,
 };
