@@ -150,6 +150,12 @@ export const MEDIA: MediaItem[] = [
     when: "one PDF: our product catalogue. For an installer, dealer or solar company who already got the price list (a line above says the price list was sent) and asks for the catalogue, e.g. taps \"Catalogue bhej dein\". If they have neither yet, use installer-pack instead.",
     documents: [{ file: "docs/voltec-catalogue.pdf", filename: "Voltec Servo Stabilizers - Catalogue.pdf" }],
   },
+  // Raheel's business card (2026-12-14: "this is my business card in case anyone asks").
+  {
+    key: "business-card",
+    when: "Raheel's business card: Voltec Appliances, his name, WhatsApp, showroom landline, website, Lahore address. Send ONLY when they ask for a visiting card, business card, contact card or company details.",
+    image: wa("raheel-business-card.jpg"),
+  },
   {
     key: "eve-cells-stock-video",
     when: "video: cartons of EVE cells in stock in the warehouse. Send when they ask about stock or quantity for a big order, after the test video.",
