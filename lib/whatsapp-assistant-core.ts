@@ -571,6 +571,7 @@ export function transcript(rows: ChatRow[]): string {
 // ── Fixed replies for basic questions (no AI call) ──────────────────────────
 
 const META_PREFILL = /^hello! can i get more info on this\??$/i;
+const CELLS_WORDS = /\b(cells?|eve|lithium|lf ?100\w*)\b/i;
 const OTHER_SIGNALS =
   /\d|kva|kv\b|rate|price|qeemat|keemat|kitne|kitna|dealer|whole ?sale|cell|batter|lithium|repair|kharab|install|order|buy|lena|chahiye|phase|ton\b|inverter|ac\b|machine|قیمت|ریٹ/i;
 // Asking for specs, photos, a brochure or a video ("specs bhejein", "pictures
@@ -652,6 +653,11 @@ export function quickReply(
   const priced = ctx.history.some((r) => r.direction === "out" && /\bRs\.?\s?\d/i.test(r.body ?? ""));
   if (priced && hits[0].intent !== "location" && hits[0].intent !== "hours") return null;
   const f = ctx.facts;
+  // A lithium-cells chat (Raheel, 2026-12-14): the stock greeting and warranty answers are
+  // about stabilizers, so those go to the AI (cells carry no warranty).
+  const cellsChat =
+    CELLS_WORDS.test(ctx.adHeadline ?? "") || ctx.history.some((r) => CELLS_WORDS.test(r.body ?? ""));
+  if (cellsChat && (hits[0].intent === "warranty" || hits[0].intent === "greeting")) return null;
   switch (hits[0].intent) {
     case "location":
       return pick({

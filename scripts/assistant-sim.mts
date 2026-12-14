@@ -1163,6 +1163,15 @@ test("Cells label: from the cells ad, the lead card or cell videos; never on a s
   assert.deepEqual(labels, ["Cells"]);
 });
 
+test("cells chat: greeting and warranty go to the AI; stabilizer chats keep the fixed replies", () => {
+  const facts = { ...FACTS };
+  const cellsHist: ChatRow[] = [{ direction: "out", type: "assistant:reply", body: "Original EVE LF100LA… Kitnay cells chahiye?", at: new Date().toISOString(), sent: true }];
+  assert.equal(quickReply("warranty?", { history: cellsHist, facts, catalog: [] }), null);
+  assert.equal(quickReply("AoA", { adHeadline: "EVE LF100LA Original Cell: har cell ki testing report", history: [], facts, catalog: [] }), null);
+  assert.equal(quickReply("aap ki location?", { history: cellsHist, facts, catalog: [] })?.intent, "location");
+  assert.equal(quickReply("warranty?", { history: [], facts, catalog: [] })?.intent, "warranty");
+});
+
 for (const [name, fn] of tests) {
   try { await fn(); console.log(`✓ ${name}`); }
   catch (e) { failed++; console.log(`✗ ${name}\n  ${e instanceof Error ? e.message : e}`); }
