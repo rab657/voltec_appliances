@@ -33,6 +33,8 @@ export interface FollowupSettings {
   textCells: string;
   minHours: number;
   maxHours: number;
+  /** Step 2: the "why did you go quiet" template, two days on. Off until the template is approved. */
+  reasonOn?: boolean;
 }
 
 export const FOLLOWUP_DEFAULT: FollowupSettings = {
@@ -109,6 +111,71 @@ export function dueFollowups(
       product,
       text: quote ? s.text.replaceAll("{product}", product) : CELLS.test(list.map((r) => r.body ?? "").join(" ")) ? s.textCells : s.textPlain,
     });
+  }
+  return out;
+}
+
+// ── Step 2: ask why (Raheel, 2026-12-14: "we need to know the reason for ghosting or not replying") ──
+// Two days after the customer's last message the free window is closed, so this goes out as an
+// approved template (WHATSAPP template `quiet_reason`) with four tap-buttons. Only chats that got a
+// price, once per chat ever. A tap tags the chat in Ops ("Quiet: price" …) and gets an answer.
+
+export const REASON_TEMPLATE = "quiet_reason";
+export const QUIET_REASONS = [
+  { button: "Price zyada laga", label: "Quiet: price", reply: "" }, // the AI answers: value first, then the price talk
+  {
+    button: "Abhi zaroorat nahi",
+    label: "Quiet: not now",
+    reply: "Koi baat nahi, bilkul. Jab bhi zaroorat ho, yahin message kar dein. Main aap ko wahi rate aur poori madad doon ga.",
+  },
+  {
+    button: "Kahin aur se le liya",
+    label: "Quiet: bought elsewhere",
+    reply: "Shukriya batane ka. Agar bata sakein ke kaunsa brand aur kis wajah se liya, to hamare liye seekhna asaan ho jaye ga. Aap ke liye kabhi bhi hazir hain.",
+  },
+  { button: "Kuch sawal hain", label: "Quiet: has questions", reply: "" }, // the AI answers
+] as const;
+export type QuietReason = (typeof QUIET_REASONS)[number];
+
+/** A tap on one of the reason buttons (also matches the same words typed by hand). */
+export function quietReason(text: string): QuietReason | null {
+  const t = text.trim().toLowerCase();
+  return QUIET_REASONS.find((r) => r.button.toLowerCase() === t) ?? null;
+}
+
+export interface DueReasonAsk {
+  waId: string;
+  inboundId: string;
+  product: string;
+}
+
+/**
+ * Who gets the reason ask: last customer message 44–72 h ago, we sent a price after it, nothing from
+ * them since, no hand-over or Raheel message after it, the AI isn't off, and no reason ask ever before
+ * in the rows given (the runner reads 10 days).
+ */
+export function dueReasonAsks(
+  rows: FollowupRow[],
+  now: number,
+  skip: { handlers?: Record<string, string | null | undefined>; numbers?: (waId: string) => boolean } = {},
+  window = { minHours: 44, maxHours: 72 },
+): DueReasonAsk[] {
+  const by = new Map<string, FollowupRow[]>();
+  for (const r of rows) by.set(r.wa_id, [...(by.get(r.wa_id) ?? []), r]);
+  const out: DueReasonAsk[] = [];
+  for (const [waId, list] of by) {
+    if (skip.numbers?.(waId) || skip.handlers?.[waId] === "human") continue;
+    if (list.some((r) => r.type === "assistant:reason-ask")) continue;
+    list.sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const lastIn = [...list].reverse().find((r) => r.direction === "in");
+    if (!lastIn) continue;
+    const age = now - Date.parse(lastIn.created_at);
+    if (age < window.minHours * HOUR || age > window.maxHours * HOUR) continue;
+    const after = list.filter((r) => r.created_at > lastIn.created_at && r.direction === "out");
+    if (after.some((r) => (r.type ?? "").startsWith("human:") || /handoff/.test(r.type ?? ""))) continue;
+    const quote = [...after].reverse().find((r) => r.sent_at && PRICE.test(r.body ?? ""));
+    if (!quote) continue;
+    out.push({ waId, inboundId: lastIn.message_id ?? `${waId}:${lastIn.created_at}`, product: productOf(quote.body ?? "") });
   }
   return out;
 }

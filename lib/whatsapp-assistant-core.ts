@@ -16,6 +16,7 @@
 // nothing) · test (send only to WHATSAPP_ASSISTANT_TEST_NUMBERS, shadow for the
 // rest) · on (send to everyone not on WHATSAPP_ASSISTANT_SKIP).
 
+import { quietReason } from "./whatsapp-followup-core";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
@@ -958,7 +959,21 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   let usage: unknown;
   let source: "template" | "ai" | "rule";
   let template: string | undefined;
-  if (MEDIA.has(type) && !text) {
+  // A tap on the "why did you go quiet" buttons: tag the chat for Ops, answer two of them as written.
+  const reason = quietReason(text);
+  if (reason && d.repo.addLabel) await d.repo.addLabel(waId, reason.label).catch(() => {});
+  if (reason?.reply) {
+    source = "rule";
+    decision = {
+      action: "reply",
+      reply: reason.reply,
+      image: "none",
+      heard: "",
+      handoff_reason: "none",
+      summary: `Tapped "${reason.button}" on the follow-up.`,
+      lead: NO_LEAD,
+    };
+  } else if (MEDIA.has(type) && !text) {
     // Videos, documents, photos we couldn't read and voice notes we couldn't
     // transcribe go straight to Raheel, with no message.
     source = "rule";

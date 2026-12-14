@@ -14,7 +14,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import fs from "node:fs";
 import { awsClients, makeBedrockDecider, normaliseDecision, transcribeVoiceNote } from "../lib/whatsapp-assistant-aws";
 import { coerceSettings } from "../lib/whatsapp-assistant-sim";
-import { dueFollowups, FOLLOWUP_DEFAULT, productOf, type FollowupRow } from "../lib/whatsapp-followup-core";
+import { dueFollowups, dueReasonAsks, FOLLOWUP_DEFAULT, productOf, quietReason, type FollowupRow } from "../lib/whatsapp-followup-core";
 import {
   DEBOUNCE_MS,
   HANDOFF_QUIET_MS,
@@ -1086,6 +1086,42 @@ test("follow-up: plain text when our last answer had no price; nothing when we n
   assert.equal(cells[0].text, FOLLOWUP_DEFAULT.textCells);
   assert.equal(productOf("EVE LF100LA cell Rs 9,300 per cell"), "EVE lithium cells");
   assert.equal(productOf("SJW-60KVA 3-phase: Rs 410,000"), "SJW-60KVA");
+});
+
+test("reason ask: 44–72 h after a quoted price, once per chat ever", async () => {
+  const now = Date.parse("2026-12-14T12:00:00Z");
+  const at = (h: number) => new Date(now - h * 3_600_000).toISOString();
+  const chat = (wa: string, h: number, quoted = true, extra: FollowupRow[] = []): FollowupRow[] => [
+    { wa_id: wa, direction: "in", type: "text", body: "15 kva rate?", created_at: at(h), sent_at: null, message_id: `in-${wa}` },
+    { wa_id: wa, direction: "out", type: "assistant:reply", body: quoted ? "SVC-15KVA ki price Rs 95,000 hai." : "Aap ko kis cheez ke liye chahiye?", created_at: at(h - 0.01), sent_at: at(h - 0.01) },
+    ...extra,
+  ];
+  const rows = [
+    ...chat("941", 50), // due
+    ...chat("942", 30), // too early: still the follow-up's time
+    ...chat("943", 80), // too late
+    ...chat("944", 50, false), // no price given
+    ...chat("945", 50, true, [{ wa_id: "945", direction: "out", type: "assistant:reason-ask", body: "…", created_at: at(200), sent_at: at(200) }]), // asked before
+    ...chat("946", 50, true, [{ wa_id: "946", direction: "out", type: "assistant:followup", body: "…", created_at: at(29), sent_at: at(29) }]), // followed up: still due
+  ];
+  assert.deepEqual(dueReasonAsks(rows, now).map((d) => d.waId).sort(), ["941", "946"]);
+  assert.equal(quietReason(" price zyada laga ")?.label, "Quiet: price");
+  assert.equal(quietReason("price zyada hai"), null);
+});
+
+test("a tap on a reason button tags the chat; 'not now' gets the fixed answer, 'price' goes to the AI", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Rate ki baat karte hain.", "none"));
+  const labels: string[] = [];
+  h.deps.repo.addLabel = async (_w, l) => { labels.push(l); };
+  await handleMessage(h.deps, { ...h.inbound(ALI, ""), type: "button", button: { text: "Abhi zaroorat nahi", payload: "Abhi zaroorat nahi" } } as never);
+  assert.deepEqual(labels, ["Quiet: not now"]);
+  assert.match(h.sent[0].text, /Jab bhi zaroorat ho/);
+  const p = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Rate ki baat karte hain.", "none"));
+  const pl: string[] = [];
+  p.deps.repo.addLabel = async (_w, l) => { pl.push(l); };
+  await handleMessage(p.deps, { ...p.inbound(ALI, ""), type: "button", button: { text: "Price zyada laga", payload: "Price zyada laga" } } as never);
+  assert.deepEqual(pl, ["Quiet: price"]);
+  assert.equal(p.sent[0].text, "Rate ki baat karte hain.");
 });
 
 // ── Run ─────────────────────────────────────────────────────────────────────
