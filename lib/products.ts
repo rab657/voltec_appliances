@@ -800,8 +800,8 @@ export const PRODUCTS: Product[] = [
     tagline: "Starts working at 60V. Single-phase 30kVA, high-quality copper coil.",
     useFor: "A factory, mill or workshop on a weak single-phase line",
     highlight: ["60V", "minimum input"],
-    // Raheel 2026-12-04: "30kva = 220,000" (was 225,000 on the site).
-    price: 220000,
+    // Raheel 2026-12-15: "update price to Rs.250,000" (was 220,000 since 2026-12-04).
+    price: 250000,
     description:
       "Most stabilizers cut off below 150V. This one starts working at 60V. It is a 30kVA single-phase servo stabilizer for the weakest lines in the country — the factory areas of Faisalabad, Karachi and Lahore, Peshawar, Swabi and Mardan, and Gilgit and Skardu, where voltage drops all day and machines stall. A servo motor sweeps a slider across a high-quality copper autotransformer and holds a steady 220V from 60V all the way up to 250V. Built from excellent quality raw materials. This is a single-phase unit, not three-phase.",
     // Cover is the campaign creative, minus its baked-in phone CTA — the page has
