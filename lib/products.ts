@@ -1321,8 +1321,8 @@ export const PRODUCTS: Product[] = [
     categoryId: "cells",
     tech: "LFP",
     badge: "Most shipped",
-    // Raheel 2026-12-04: "Rs 9,300 … cut 9500 instead of 10,000" → now Rs 9,300.
-    price: 9300,
+    // Raheel 2026-12-15: "cell price on ChatGPT = Rs.9000 per cell", website too (was 9,300 since 2026-12-04).
+    price: 9000,
     // Genuine former price (Rs 9,500 list price until 2026-12-04) — drives the
     // struck-through was/now + SAVE badge on the product page.
     compareAt: 9500,

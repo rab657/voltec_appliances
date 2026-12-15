@@ -6,8 +6,9 @@ import { buildChatgptFeed } from "@/lib/chatgpt-feed";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const gz = gzipSync(Buffer.from(await buildChatgptFeed(), "utf-8"));
+export async function GET(req: Request) {
+  const apex = new URL(req.url).searchParams.get("host") === "apex";
+  const gz = gzipSync(Buffer.from(await buildChatgptFeed(apex), "utf-8"));
   return new Response(new Uint8Array(gz), {
     headers: {
       "content-type": "application/gzip",

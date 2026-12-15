@@ -64,7 +64,7 @@ const money = (n: number) => `${n.toFixed(2)} PKR`;
 const rs = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
 const plain = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
-function row(p: Product) {
+function row(p: Product, site: string = PROFILE_SITE) {
   const page = p.page;
   const title = page?.h1 && page?.subtitle ? `${page.h1} — ${page.subtitle}` : p.name;
   const versions = (page?.versions ?? []).filter((v) => typeof v.price === "number");
@@ -77,10 +77,10 @@ function row(p: Product) {
     item_id: p.id,
     title: title.slice(0, 150),
     description: plain(`${FEED_COPY[p.id] ?? p.description ?? p.tagline ?? ""}${versionLine}${isCell ? " Sold by the carton of 8 cells." : ""} Order from the product page on voltecappliances.com via WhatsApp +92 321 1644447; delivered anywhere in Pakistan.`).slice(0, 5000),
-    url: `${PROFILE_SITE}/products/${p.id}`,
+    url: `${site}/products/${p.id}`,
     brand: isCell ? "EVE" : "Voltec",
     seller_name: "Voltec Appliances",
-    seller_url: `${PROFILE_SITE}/`,
+    seller_url: `${site}/`,
     image_url: absUrl(`/assets/feed/${p.id}.jpg`),
     availability: "in_stock",
     // A real price cut shows as sale_price under the former price (OpenAI: sale_price < price).
@@ -102,14 +102,17 @@ function row(p: Product) {
 
 /** The feed rows: visible products with a public price and a feed JPEG. Shared with the
  *  Google Merchant Center feed (app/google-merchant.xml), so both carry the same copy and prices. */
-export async function feedRows(): Promise<ReturnType<typeof row>[]> {
+export async function feedRows(site: string = PROFILE_SITE): Promise<ReturnType<typeof row>[]> {
   const products = resolveProducts(await getMediaMap()).filter(
     (p) => !p.hidden && !isProductInHiddenFamily(p) && typeof p.price === "number" && p.price > 0 && FEED_IMAGES.has(p.id),
   );
-  return products.map(row);
+  return products.map((p) => row(p, site));
 }
 
-/** The feed as JSONL text: one product per line (OpenAI file-upload format). */
-export async function buildChatgptFeed(): Promise<string> {
-  return (await feedRows()).map((r) => JSON.stringify(r)).join("\n") + "\n";
+/** The feed as JSONL text: one product per line (OpenAI file-upload format).
+ *  `apex` = product links on the bare domain instead of www (feed URL `?host=apex`): on
+ *  2026-12-15 the hub rejected the www links it had accepted on 2026-12-04, so the host
+ *  can be switched from the feed URL without a deploy. */
+export async function buildChatgptFeed(apex = false): Promise<string> {
+  return (await feedRows(apex ? "https://voltecappliances.com" : PROFILE_SITE)).map((r) => JSON.stringify(r)).join("\n") + "\n";
 }
