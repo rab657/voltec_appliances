@@ -116,7 +116,9 @@ export const MEDIA: MediaItem[] = [
   // Re-encoded 720p H.264 from ~/Downloads/Testing Docs (video_1, video_2, IMG_9159).
   {
     key: "eve-cells",
-    when: "three videos of our EVE LF100LA cells: QR code checked on EVE's site, a carton opened, two cells with the copper busbars and nut bolts that come with them. Send with the FIRST cells answer (the price), once per chat.",
+    when: "the cells set: 3 photos (studio, real cells with QR codes, a carton of 8) and 3 videos (QR code checked on EVE's site, a carton opened, two cells with busbars and nut bolts). Send with the FIRST cells answer, once per chat.",
+    image: wa("eve-cell-2.jpg"),
+    moreImages: [wa("eve-cell-3.jpg"), wa("eve-cell-4.jpg")],
     video: `${SITE_URL}/assets/cells/eve-qr-check.mp4`,
     moreVideos: [`${SITE_URL}/assets/cells/eve-cells-unboxing.mp4`, `${SITE_URL}/assets/cells/eve-cells-busbar.mp4`],
     videosFirst: true,

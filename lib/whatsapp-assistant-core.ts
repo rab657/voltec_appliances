@@ -1072,15 +1072,26 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
   let videoSent: string | null = null;
   const videosSent: string[] = [];
   const docsSent: string[] = [];
-  // A video set (the cells videos): all of them first, back to back, then the text.
+  // A media set (the cells answer): its photos, then all its videos, back to back, then the text.
   let setSent = false;
+  const photosSent: string[] = [];
+  if (live && reply && photo?.videosFirst) {
+    for (const url of photo.image ? [photo.image, ...(photo.moreImages ?? [])] : []) {
+      if (setSent) await d.sleep(300);
+      const img = await d.sendImage(waId, url, "");
+      if (!img) break;
+      wamids.push(img);
+      photosSent.push(url);
+      setSent = true;
+    }
+  }
   if (live && reply && photo?.videosFirst && photo.video && d.sendVideo) {
     for (const url of [photo.video, ...(photo.moreVideos ?? [])]) {
       if (setSent) await d.sleep(300);
       const vid = await d.sendVideo(waId, url, "");
       if (!vid) break;
       wamids.push(vid);
-      if (!setSent) videoSent = url;
+      if (!videoSent) videoSent = url;
       else videosSent.push(url);
       setSent = true;
     }
@@ -1165,7 +1176,8 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       decision,
       source,
       template: template ?? null,
-      photo: photo?.image ?? null,
+      photo: photo?.videosFirst ? photosSent[0] ?? null : photo?.image ?? null,
+      photos: photosSent.length > 1 ? photosSent.slice(1) : undefined,
       video: videoSent,
       videos: videosSent.length ? videosSent : undefined,
       docs: docsSent.length ? docsSent.join(", ") : null,
