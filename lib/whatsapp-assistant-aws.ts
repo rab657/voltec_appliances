@@ -202,8 +202,43 @@ export async function describePhoto(
 
 // ── Voice notes → text (Amazon Transcribe streaming) ────────────────────────
 // Transcribe has no Urdu language code; spoken Urdu is transcribed with the
-// Hindi model (hi-IN), which writes it in Devanagari. The reply model reads that
-// and writes a Roman Urdu version for the record ("heard").
+// Hindi model (hi-IN), which writes it in Devanagari. toUrduScript() then
+// rewrites it in Urdu (Nastaliq) script before it is stored, so the inbox and
+// the reply model never see Hindi script (Raheel, 2026-12-15: "no hindi").
+
+const DEVANAGARI = /[ऀ-ॿ]/;
+
+export const URDU_SCRIPT_PROMPT = `This is an automatic transcript of a Pakistani customer's WhatsApp voice note. The speech was Urdu, but the transcriber wrote it in Hindi (Devanagari) script.
+Rewrite it in Urdu script, with normal Urdu spelling (e.g. "ज़रूरत" → "ضرورت", "स्क्रीन" → "اسکرین"). Keep English words, brand names, model names and numbers as they are, in Latin letters and digits. Do not translate, summarise, correct or add anything.
+Reply with the Urdu text only.
+
+`;
+
+/** Devanagari transcript → Urdu script. Returns the input unchanged when it has
+ *  no Devanagari, or when the model fails (a Hindi-script transcript beats none). */
+export async function toUrduScript(
+  client: BedrockRuntimeClient,
+  text: string,
+  model = DEFAULT_VISION_MODEL,
+): Promise<string> {
+  if (!DEVANAGARI.test(text)) return text;
+  try {
+    const res = await client.send(
+      new ConverseCommand({
+        modelId: model,
+        messages: [{ role: "user", content: [{ text: URDU_SCRIPT_PROMPT + text }] }],
+        inferenceConfig: { maxTokens: 1500, temperature: 0 },
+      }),
+    );
+    const out = (res.output?.message?.content ?? []).map((b) => b.text ?? "").join("").trim().replace(/^["“]|["”]$/g, "");
+    // A reply still mostly in Devanagari, or empty, is not a rewrite.
+    const deva = (out.match(/[ऀ-ॿ]/g) ?? []).length;
+    return out && deva < out.length * 0.1 ? out : text;
+  } catch (e) {
+    console.error(`[whatsapp-assistant] urdu script failed: ${e instanceof Error ? e.name : "error"}`);
+    return text;
+  }
+}
 
 /** WhatsApp voice notes are Ogg Opus. The OpusHead packet carries the input
  *  sample rate (bytes 12–15 after the "OpusHead" magic). */

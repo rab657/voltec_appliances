@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from "./supabase";
 import { SITE } from "./site";
 import { CATALOG, MEDIA } from "./whatsapp-catalog";
 import type { WaWebhookBody } from "./whatsapp-leads";
-import { awsClients, describePhoto, DEFAULT_VISION_MODEL, makeBedrockDecider, transcribeVoiceNote, type AwsClients, type PhotoFormat } from "./whatsapp-assistant-aws";
+import { awsClients, describePhoto, DEFAULT_VISION_MODEL, makeBedrockDecider, transcribeVoiceNote, toUrduScript, type AwsClients, type PhotoFormat } from "./whatsapp-assistant-aws";
 import {
   handleMessage,
   makeClaudeDecider,
@@ -182,7 +182,9 @@ async function transcribeWithAws(aws: AwsClients, m: InboundMessage): Promise<st
   const audio = new Uint8Array(await audioRes.arrayBuffer());
   if (audio.length > MAX_VOICE_BYTES) return null;
   try {
-    return await transcribeVoiceNote(aws.transcribe, audio, { languageCode: STT_LANGUAGE });
+    const said = await transcribeVoiceNote(aws.transcribe, audio, { languageCode: STT_LANGUAGE });
+    // hi-IN writes Urdu speech in Hindi script; store it in Urdu script.
+    return said ? await toUrduScript(aws.bedrock, said, VISION_MODEL) : null;
   } catch (e) {
     console.error(`[whatsapp-assistant] transcription failed: ${e instanceof Error ? e.name : "error"}`);
     return null;

@@ -195,7 +195,7 @@ const SPLIT_RULE =
 const ALWAYS_RULES = `ALWAYS, WHATEVER THE STYLE ABOVE SAYS
 - Be honest. If they sincerely ask whether this is a bot or a real person, never deny it: say some replies are written by an automatic assistant and that you read every chat yourself, e.g. "Ji, kuch jawab automatic assistant likhta hai, lekin main har chat khud parhta hoon."
 - Never mention other stabilizer brands. Never write a phone number yourself other than the showroom landline (a referral message adds its own number).
-- Lines marked [voice note] are automatic transcripts of voice messages. The transcriber writes Urdu speech in Hindi (Devanagari) script and makes mistakes. If the meaning is unclear, ask them politely to type it, or hand off.
+- Lines marked [voice note] are automatic transcripts of voice messages. They are in Urdu script (sometimes Hindi script, if the rewrite failed) and the transcriber makes mistakes. If the meaning is unclear, ask them politely to type it, or hand off.
 - Lines marked [photo] are an automatic description of a picture they sent (with their caption, if any). You cannot see the picture: never claim more than the description says.`;
 
 function styleBlock(style: string | undefined, split: boolean | undefined): string {
