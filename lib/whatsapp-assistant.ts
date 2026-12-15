@@ -1,6 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { getSupabaseAdmin } from "./supabase";
+import { sendTeamPush } from "./team-push";
 import { SITE } from "./site";
 import { CATALOG, MEDIA } from "./whatsapp-catalog";
 import type { WaWebhookBody } from "./whatsapp-leads";
@@ -128,10 +129,29 @@ const ALERT_LABEL: Record<string, string> = {
   price_missing: "price not in the list",
   sizing: "needs sizing",
   refer_riaz: "size we don't list",
+  refer_shop: "sent to the shop",
+  service: "service or repair",
+  media: "sent a photo or file",
+  unclear: "message unclear",
+  cells: "cells order",
+  other: "needs a person",
 };
 
 // Template parameters can't hold line breaks, tabs or long runs of spaces.
 const oneLine = (s: string, max: number) => s.replace(/\s+/g, " ").trim().slice(0, max) || "-";
+
+// Push to the Ops app (lib/team-push.ts). Same reasons-in-words as the +971
+// alert; every live hand-over goes, not only the ones in alerts.reasons.
+async function notifyTeam(a: OwnerAlert & { receipt: boolean }): Promise<void> {
+  const name = a.customerName ? oneLine(a.customerName, 40) : `+${a.waId}`;
+  const why = a.receipt ? "payment receipt" : ALERT_LABEL[a.reason] ?? a.reason.replace(/_/g, " ");
+  await sendTeamPush(a.receipt ? "receipt" : "handoff", {
+    title: a.receipt ? `Payment receipt · ${name}` : `${name}: ${why}`,
+    body: oneLine(a.summary, 180),
+    url: `/inbox/${a.waId}`,
+    tag: `chat-${a.waId}`,
+  });
+}
 
 async function alertOwner(a: OwnerAlert): Promise<string | null> {
   const s = alertSettings;
@@ -434,6 +454,7 @@ async function assistantDeps(): Promise<Parameters<typeof handleMessage>[0] | st
     sendVideo,
     sendDocument,
     alertOwner,
+    notifyTeam,
     transcribe: aws ? (m: InboundMessage) => transcribeWithAws(aws, m) : null,
     describe: aws ? (m: InboundMessage) => describeWithAws(aws, m) : null,
     sleep: (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),

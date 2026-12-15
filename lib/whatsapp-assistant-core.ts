@@ -860,6 +860,9 @@ export interface Deps {
   /** After a live hand-over: ping Raheel on his own WhatsApp (it decides by reason).
    *  Returns the alert's message id, or null when no alert went out. Absent = no alerts. */
   alertOwner?: (a: OwnerAlert) => Promise<string | null>;
+  /** Push to the Ops app on the team's phones (web/lib/team-push.ts). Every live
+   *  hand-over; a payment receipt photo is its own kind. Must not throw. */
+  notifyTeam?: (a: OwnerAlert & { receipt: boolean }) => Promise<void>;
   sleep: (ms: number) => Promise<void>;
   now: () => number;
 }
@@ -1164,6 +1167,18 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
       alert = await d
         .alertOwner({ waId, reason: decision.handoff_reason, summary: decision.summary, customerName: customerName ?? null })
         .catch(() => null);
+    // The team's phones hear about every chat waiting on a person (Raheel,
+    // 2026-12-16): a photo the AI read as a payment is a receipt to check.
+    if (d.notifyTeam)
+      await d
+        .notifyTeam({
+          waId,
+          reason: decision.handoff_reason,
+          summary: decision.summary,
+          customerName: customerName ?? null,
+          receipt: type === "image" && decision.handoff_reason === "ready_to_buy",
+        })
+        .catch(() => {});
   }
   // An installer or dealer is tagged in the Ops inbox the moment the AI learns it.
   const tag = partnerLabel(decision.lead?.customer);

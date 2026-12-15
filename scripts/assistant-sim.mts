@@ -260,6 +260,30 @@ test("live hand-over pings Raheel with the reason and the AI's note; shadow draf
   assert.equal(f.chat.handler, "human");
 });
 
+test("team push: every live hand-over notifies the phones; a payment photo is a receipt; drafts and failures don't break anything", async () => {
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "", "bargaining"));
+  const pushes: Array<{ reason: string; receipt: boolean }> = [];
+  h.deps.notifyTeam = async (a) => { pushes.push({ reason: a.reason, receipt: a.receipt }); };
+  await handleMessage(h.deps, h.inbound(ALI, "80 hazar mein de do"), "Ali");
+  assert.deepEqual(pushes, [{ reason: "bargaining", receipt: false }]);
+
+  const p = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "", "ready_to_buy"), null, async () => "[photo] Bank transfer receipt, Rs 90,000, Meezan, ref 1234");
+  p.deps.notifyTeam = async (a) => { pushes.push({ reason: a.reason, receipt: a.receipt }); };
+  await handleMessage(p.deps, p.inbound(ALI, "", "image"));
+  assert.deepEqual(pushes.at(-1), { reason: "ready_to_buy", receipt: true });
+
+  const s = setup({ WHATSAPP_ASSISTANT: "shadow" }, () => decision("handoff", "", "bargaining"));
+  let n = 0;
+  s.deps.notifyTeam = async () => { n++; };
+  await handleMessage(s.deps, s.inbound(ALI, "80 hazar"));
+  assert.equal(n, 0, "a draft notifies nobody");
+
+  const f = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "", "bargaining"));
+  f.deps.notifyTeam = async () => { throw new Error("push down"); };
+  assert.equal((await handleMessage(f.deps, f.inbound(ALI, "80 hazar"))).action, "handoff");
+  assert.equal(f.chat.handler, "human");
+});
+
 test("refer_riaz: an unlisted size gets Raheel's Riaz Sb message, no photo, and the chat comes to Raheel", async () => {
   const riaz = "Jee mil jayay ga. Is product ka rate, information aap ko Riaz Sb dain gay. Unhain aap 0300 0000000 par WhatsApp kr lain.";
   const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("handoff", "Yeh bara SJW model hai, detail bhejta hoon.", "refer_riaz", "vt-ind-50k"));
