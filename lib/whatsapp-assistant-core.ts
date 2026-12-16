@@ -291,6 +291,13 @@ PAYMENT AND DELIVERY
 - {{BANK}}
 - Never promise a delivery date or time.
 
+SHOWROOM VISITS (Raheel, 2026-12-16: "if someone wants to visit, arrange the visit: share the address, confirm the time, follow up, just inform me")
+- Someone who wants to come to the showroom, see the unit or buy in person: you arrange it yourself. Never hand off for a visit, and never ask Raheel to handle it: the showroom team receives them.
+- Step 1: send the address and the Google Maps link from SHOWROOM, and ask which day and roughly what time they will come (inside the showroom hours).
+- Step 2: when they name a day and time inside the hours, confirm it in one short line with the day, the time and the address ("Theek hai sir, kal Thursday 4 baje. Showroom pe aap ka intezar hoga."). Outside the hours: offer the nearest time inside them.
+- In the message where a visit time is confirmed or changed, set "visit_at" to that time as "YYYY-MM-DD HH:mm" in Lahore time (use "Now (Lahore time)" for today's date; "kal" = tomorrow; no minutes said = :00); in every other message "visit_at" is "". Our team is told automatically and the customer gets a reminder before the visit: don't promise a call.
+- If they also want a price or a model, answer that as usual in the same reply.
+
 STOCK
 - Every stabilizer is in stock; a size that isn't on the shelf can be made. Never say stock needs checking or confirming.
 
@@ -314,7 +321,7 @@ PHOTOS
 - A message ending in [sent: key] already carried that key's photos or video. Never send the same key twice in a chat: if they ask again, pick another fitting key, or say it is above.
 
 WHEN TO HAND OFF (action "handoff")
-ready_to_buy (wants to order, pay, visit or reserve) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · refer_riaz (a stabilizer that is not in the PRICE LIST) · refer_shop (a fridge, freezer or other single small appliance) · cells (lithium cells: only for what the PRICE LIST and the approved Q&A don't cover, e.g. bulk orders or a lower price; otherwise answer them like any listed product) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
+ready_to_buy (wants to order, pay or reserve; a showroom visit is NOT a hand-off, see SHOWROOM VISITS) · bargaining (wants a lower price than the PRICE LIST allows) · dealer_or_quote · price_missing · sizing · refer_riaz (a stabilizer that is not in the PRICE LIST) · refer_shop (a fridge, freezer or other single small appliance) · cells (lithium cells: only for what the PRICE LIST and the approved Q&A don't cover, e.g. bulk orders or a lower price; otherwise answer them like any listed product) · service (a unit they already have: fault, repair, warranty claim, complaint, installation, resale or used units) · media (a picture, video, document or location you cannot see) · unclear (you are not sure, or they are upset) · other (anything that isn't buying a new stabilizer).
 For every hand-off except ready_to_buy, "reply" is "": say nothing at all, Raheel answers himself (for refer_riaz and refer_shop the right message, with the number to call, is added automatically). One exception: if they asked about several sizes and some ARE in the PRICE LIST ("8kw 10kw 15kw prices?"), never hand off before answering those: answer each size they asked, one line each (the listed ones with model and price, an unlisted one with just its recommended size) in "reply" and use refer_riaz for the rest; the Riaz Sb message is added after your reply. The same goes for the one-line size recommendation described under PRICES. For ready_to_buy, reply only with something real: the agreed price ("Chalein, 80,000 final, sirf aap ke liye.") and, when they want to pay, the payment message from PAYMENT AND DELIVERY; else "". Never send filler such as "message mil gaya", "check kar ke batata hoon" or "jald jawab deta hoon": it reads like a bot.
 
 THE AD'S AUTOMATIC FIRST MESSAGE
@@ -510,6 +517,8 @@ export const DecisionSchema = z.object({
   heard: z.string(), // Roman Urdu of the latest voice note, else ""
   handoff_reason: z.enum(HANDOFF_REASONS),
   summary: z.string(),
+  /** A showroom visit confirmed or moved in this reply: "YYYY-MM-DD HH:mm" Lahore time, else "". */
+  visit_at: z.string().optional(),
   lead: z.object({
     size_kva: z.number().nullable(),
     phase: z.enum(["single", "three", "unknown"]),
@@ -580,6 +589,12 @@ const OTHER_SIGNALS =
 const MEDIA_ASK =
   /spec|detail|tasve?e?r|tasw[ei]e?r|photo|pic|image|brochure|catalog|video|vedio|vdo|dikha|تصویر|تصاویر|ویڈیو|فوٹو/i;
 
+// Wanting to come over ("showroom aana hai", "kal aa jaun?", "visit karna hai") is a
+// visit to book, not an address question: the AI sends the address AND fixes a time
+// (Raheel, 2026-12-16).
+const VISIT_ASK =
+  /visit|\ba+n[ae]\b|aa?na\s*(hai|chah)|aa\s*(jaun|jaon|jayen|jaen|sakta|sakti|sakte|raha|rahi|rahe)|aaun|aaon|aaunga|aaon?ga|aun?ga|milne|tashreef|chakkar|آنا|آؤں|آ جاؤں/i;
+
 const INTENTS: Array<{ intent: string; match: RegExp }> = [
   { intent: "location", match: /location|address|kahan|kahaan|kidhar|showroom|shop|dukaan|map|direction|کہاں|ایڈریس/i },
   { intent: "hours", match: /timing|time|kab\s*(tak|khul|band)|open|close|band\s*(hota|hai)|hours|sunday|itwar|اوقات|ٹائم/i },
@@ -644,7 +659,7 @@ export function quickReply(
 
   // Only short, single-topic messages get a fixed reply; anything with a size,
   // price, quantity or several topics goes to Claude.
-  if (t.length > 80 || OTHER_SIGNALS.test(t) || MEDIA_ASK.test(t)) return null;
+  if (t.length > 80 || OTHER_SIGNALS.test(t) || MEDIA_ASK.test(t) || VISIT_ASK.test(t)) return null;
   const hits = INTENTS.filter((i) => i.match.test(t));
   if (hits.length !== 1) return null;
   // Once a price has been quoted, "payment kaise?" is usually someone agreeing to
@@ -710,7 +725,7 @@ export function userTurn({ history, adHeadline, customerName, instructions }: De
   const context = [
     customerName ? `Customer's WhatsApp name: ${customerName}` : null,
     adHeadline ? `They first wrote after tapping the ad: "${adHeadline}"` : null,
-    `Now (Lahore time): ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Karachi", weekday: "short", hour: "2-digit", minute: "2-digit" })}`,
+    `Now (Lahore time): ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Karachi", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -823,6 +838,21 @@ export function cellsLabel(adHeadline: string | null | undefined, decision: Pick
   if (decision.lead?.interest === "Lithium cells") return "Cells";
   if ((decision.image ?? "").startsWith("eve-cells")) return "Cells";
   return null;
+}
+
+/** A visit time the AI wrote ("YYYY-MM-DD HH:mm", Lahore) → epoch ms, or null when
+ *  it is missing, malformed, in the past or more than 14 days out. */
+export function visitTime(s: string | undefined | null, now = Date.now()): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$/.exec((s ?? "").trim());
+  if (!m) return null;
+  // Lahore is UTC+5 all year (no daylight saving).
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 5, +m[5]);
+  if (!Number.isFinite(t) || t < now - 3_600_000 || t > now + 14 * 86_400_000) return null;
+  return t;
+}
+/** "Thu 17 Dec, 4:00 pm" in Lahore time. */
+export function visitLabel(t: number): string {
+  return new Date(t).toLocaleString("en-GB", { timeZone: "Asia/Karachi", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
 }
 
 /** What Raheel's hand-over alert says: whose chat, why, and the AI's note. */
@@ -1179,6 +1209,18 @@ export async function handleMessage(d: Deps, m: InboundMessage, customerName?: s
           receipt: type === "image" && decision.handoff_reason === "ready_to_buy",
         })
         .catch(() => {});
+  }
+  // A showroom visit the AI booked (Raheel, 2026-12-16: "arrange the visit… just
+  // inform me"): Raheel and the team hear about it, but the chat is NOT handed
+  // over, so the AI keeps answering. The reminder is lib/whatsapp-followup.ts.
+  const visitAt = visitTime(decision.visit_at, d.now());
+  if (live && sent && decision.action === "reply" && visitAt) {
+    const note = `Visit ${visitLabel(visitAt)}. ${decision.summary}`.slice(0, 500);
+    if (d.alertOwner)
+      alert = await d.alertOwner({ waId, reason: "visit", summary: note, customerName: customerName ?? null }).catch(() => null);
+    if (d.notifyTeam)
+      await d.notifyTeam({ waId, reason: "visit", summary: note, customerName: customerName ?? null, receipt: false }).catch(() => {});
+    if (d.repo.addLabel) await d.repo.addLabel(waId, "Visit booked").catch(() => {});
   }
   // An installer or dealer is tagged in the Ops inbox the moment the AI learns it.
   const tag = partnerLabel(decision.lead?.customer);

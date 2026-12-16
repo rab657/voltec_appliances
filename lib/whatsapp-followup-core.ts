@@ -181,3 +181,84 @@ export function dueReasonAsks(
   }
   return out;
 }
+
+// ── Showroom visit reminders (Raheel, 2026-12-16: "arrange the visit… confirm the time, follow up") ──
+// The AI books a visit with decision.visit_at ("YYYY-MM-DD HH:mm", Lahore). About two hours before it, the
+// customer gets one reminder with the address. Only inside WhatsApp's free 24-hour window (their last
+// message less than 23 h before we send): a visit booked further out goes without one, and the team was
+// told about it when it was booked. A later booking in the same chat replaces the earlier one.
+
+export interface VisitBooking {
+  wa_id: string;
+  /** decision.visit_at as the AI wrote it. */
+  visit_at: string;
+  created_at: string;
+}
+
+export interface DueVisitReminder {
+  waId: string;
+  at: number;
+  /** Unique per chat and visit time, so it goes once. */
+  key: string;
+  text: string;
+}
+
+export const VISIT_REMINDER_TEXT =
+  "Salam sir, Voltec se. Aaj {time} aap ka showroom visit hai.\nAddress: {address}\nGoogle Maps: {maps}\nKoi tabdeeli ho to yahan bata dein.";
+
+/** "YYYY-MM-DD HH:mm" in Lahore (UTC+5, no daylight saving) → epoch ms, or null. */
+export function lahoreTime(s: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$/.exec(s.trim());
+  if (!m) return null;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 5, +m[5]);
+  return Number.isFinite(t) ? t : null;
+}
+
+export function dueVisitReminders(
+  bookings: VisitBooking[],
+  rows: FollowupRow[],
+  now: number,
+  facts: { address: string; maps: string },
+  skip: { numbers?: (waId: string) => boolean } = {},
+): DueVisitReminder[] {
+  const latest = new Map<string, VisitBooking>();
+  for (const b of bookings) {
+    const prev = latest.get(b.wa_id);
+    if (!prev || b.created_at > prev.created_at) latest.set(b.wa_id, b);
+  }
+  const out: DueVisitReminder[] = [];
+  for (const [waId, b] of latest) {
+    if (skip.numbers?.(waId)) continue;
+    const at = lahoreTime(b.visit_at);
+    if (at === null) continue;
+    // Two hours before, give or take: from 2.5 h to 1 h ahead.
+    if (now < at - 2.5 * HOUR || now > at - HOUR) continue;
+    // Booked less than 3 hours ahead: they just confirmed it, no reminder needed.
+    if (at - Date.parse(b.created_at) < 3 * HOUR) continue;
+    const lastIn = rows.filter((r) => r.wa_id === waId && r.direction === "in").map((r) => r.created_at).sort().pop();
+    if (!lastIn || now - Date.parse(lastIn) > 23 * HOUR) continue;
+    const time = new Date(at).toLocaleTimeString("en-GB", { timeZone: "Asia/Karachi", hour: "numeric", minute: "2-digit", hour12: true });
+    out.push({
+      waId,
+      at,
+      key: `visit:${waId}:${b.visit_at.replace(/\D/g, "")}`,
+      text: VISIT_REMINDER_TEXT.replace("{time}", time).replace("{address}", facts.address).replace("{maps}", facts.maps),
+    });
+  }
+  return out;
+}
+
+/** Chats with a visit still ahead: the "kya socha phir?" follow-up would read wrong there. */
+export function upcomingVisits(bookings: VisitBooking[], now: number): Set<string> {
+  const latest = new Map<string, VisitBooking>();
+  for (const b of bookings) {
+    const prev = latest.get(b.wa_id);
+    if (!prev || b.created_at > prev.created_at) latest.set(b.wa_id, b);
+  }
+  const out = new Set<string>();
+  for (const [waId, b] of latest) {
+    const at = lahoreTime(b.visit_at);
+    if (at !== null && at > now - 2 * HOUR) out.add(waId);
+  }
+  return out;
+}

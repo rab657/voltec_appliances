@@ -135,6 +135,7 @@ const ALERT_LABEL: Record<string, string> = {
   unclear: "message unclear",
   cells: "cells order",
   other: "needs a person",
+  visit: "showroom visit booked",
 };
 
 // Template parameters can't hold line breaks, tabs or long runs of spaces.
@@ -155,7 +156,8 @@ async function notifyTeam(a: OwnerAlert & { receipt: boolean }): Promise<void> {
 
 async function alertOwner(a: OwnerAlert): Promise<string | null> {
   const s = alertSettings;
-  if (!s?.to || !s.reasons.includes(a.reason)) return null;
+  // A booked visit always goes (Raheel, 2026-12-16: "just inform me").
+  if (!s?.to || (a.reason !== "visit" && !s.reasons.includes(a.reason))) return null;
   const who = `${a.customerName ? `${oneLine(a.customerName, 60)}, ` : ""}+${a.waId}`;
   const id = await graphSend({
     to: s.to,

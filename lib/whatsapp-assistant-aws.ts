@@ -87,6 +87,7 @@ export function normaliseDecision(x: unknown): unknown {
     heard: typeof o.heard === "string" ? o.heard : "",
     handoff_reason: str(o.handoff_reason) ?? "none",
     summary: typeof o.summary === "string" ? o.summary : "",
+    visit_at: str(o.visit_at) ?? "",
     lead: {
       size_kva: num(lead.size_kva),
       phase: lead.phase === "single" || lead.phase === "three" ? lead.phase : "unknown",

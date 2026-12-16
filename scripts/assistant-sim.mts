@@ -14,7 +14,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import fs from "node:fs";
 import { awsClients, makeBedrockDecider, normaliseDecision, transcribeVoiceNote } from "../lib/whatsapp-assistant-aws";
 import { coerceSettings } from "../lib/whatsapp-assistant-sim";
-import { dueFollowups, dueReasonAsks, FOLLOWUP_DEFAULT, productOf, quietReason, type FollowupRow } from "../lib/whatsapp-followup-core";
+import { dueFollowups, dueReasonAsks, dueVisitReminders, upcomingVisits, FOLLOWUP_DEFAULT, productOf, quietReason, type FollowupRow } from "../lib/whatsapp-followup-core";
 import {
   DEBOUNCE_MS,
   HANDOFF_QUIET_MS,
@@ -458,6 +458,51 @@ test("location question: fixed reply with address and map link, no Claude", asyn
   assert.equal(h.decideCalls(), 0);
   assert.match(h.sent[0].text, /Temple Rd/);
   assert.match(h.sent[0].text, /google\.com\/maps/);
+});
+
+test("a visit is booked by the AI: wanting to come goes to the AI, not the fixed address reply", async () => {
+  for (const t of ["Showroom aana hai", "Mian khud aap k outlets pe ana chahta hon", "kal aa jaun?", "visit karna hai"]) {
+    const h = setup({ WHATSAPP_ASSISTANT: "on" });
+    const o = await handleMessage(h.deps, h.inbound(ALI, t));
+    assert.equal(o.status === "done" && o.source, "ai", t);
+  }
+  const plain = setup({ WHATSAPP_ASSISTANT: "on" });
+  await handleMessage(plain.deps, plain.inbound(ALI, "address?"));
+  assert.equal(plain.decideCalls(), 0, "a plain address question keeps the fixed reply");
+});
+
+test("a booked visit tells Raheel and the team but does NOT hand the chat over; the AI keeps going", async () => {
+  // T0 = 12:00 Lahore on 3 Dec; the AI confirms tomorrow 4 pm.
+  const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => ({ ...decision("reply", "Theek hai sir, kal Thursday 4 baje."), visit_at: "2026-12-04 16:00", summary: "15 kVA, visiting" }));
+  const alerts: Array<{ reason: string; summary: string }> = [];
+  const pushes: string[] = [];
+  h.deps.alertOwner = async (a) => { alerts.push(a); return "wamid.alert"; };
+  h.deps.notifyTeam = async (a) => { pushes.push(a.reason); };
+  const o = await handleMessage(h.deps, h.inbound(ALI, "kal 4 baje aa jaun ga"), "Ali");
+  assert.equal(o.status === "done" && o.action, "reply");
+  assert.equal(h.sent.length, 1, "the customer gets the confirmation");
+  assert.equal(h.chat.handler, "auto", "the AI stays on the chat");
+  assert.equal(alerts.length, 1);
+  assert.equal(alerts[0].reason, "visit");
+  assert.match(alerts[0].summary, /^Visit Fri 4 Dec, 4:00 pm\. 15 kVA, visiting/);
+  assert.deepEqual(pushes, ["visit"]);
+
+  // No time, a time in the past, or nonsense: nobody is pinged.
+  for (const v of ["", "kal 4 baje", "2026-12-01 16:00"]) {
+    const n = setup({ WHATSAPP_ASSISTANT: "on" }, () => ({ ...decision("reply", "Address yeh hai."), visit_at: v }));
+    let pinged = 0;
+    n.deps.alertOwner = async () => { pinged++; return null; };
+    await handleMessage(n.deps, n.inbound(ALI, "showroom aana hai"));
+    assert.equal(pinged, 0, `visit_at "${v}"`);
+  }
+});
+
+test("the AI is told to arrange visits itself and never to hand them off", () => {
+  const p = systemPrompt(FACTS, [], CATALOG);
+  assert.match(p, /SHOWROOM VISITS/);
+  assert.match(p, /Never hand off for a visit/);
+  assert.match(p, /a showroom visit is NOT a hand-off/);
+  assert.doesNotMatch(p, /wants to order, pay, visit or reserve/);
 });
 
 test("warranty, payment, timings and greeting all get fixed replies", async () => {
@@ -1132,6 +1177,34 @@ test("follow-up: plain text when our last answer had no price; nothing when we n
   assert.equal(cells[0].text, FOLLOWUP_DEFAULT.textCells);
   assert.equal(productOf("EVE LF100LA cell Rs 9,300 per cell"), "EVE lithium cells");
   assert.equal(productOf("SJW-60KVA 3-phase: Rs 410,000"), "SJW-60KVA");
+});
+
+test("visit reminder: about 2 h before, once, only inside the 24 h window; the latest booking wins", async () => {
+  const H = 3_600_000;
+  const at = Date.parse("2026-12-04T11:00:00Z"); // 4 pm Lahore
+  const facts = { address: "Abid Market, Lahore", maps: "https://maps.example" };
+  const book = (wa: string, v: string, made: number) => ({ wa_id: wa, visit_at: v, created_at: new Date(made).toISOString() });
+  const inRow = (wa: string, t: number) => ({ wa_id: wa, direction: "in", type: "text", body: "ok", created_at: new Date(t).toISOString(), sent_at: null });
+  const bookings = [book("A", "2026-12-04 16:00", at - 20 * H)];
+  // Too early, in the window, too late.
+  assert.equal(dueVisitReminders(bookings, [inRow("A", at - 20 * H)], at - 3 * H, facts).length, 0);
+  const due = dueVisitReminders(bookings, [inRow("A", at - 20 * H)], at - 2 * H, facts);
+  assert.equal(due.length, 1);
+  assert.match(due[0].text, /Aaj 4:00 pm aap ka showroom visit hai/);
+  assert.match(due[0].text, /Abid Market/);
+  assert.equal(due[0].key, "visit:A:202612041600");
+  assert.equal(dueVisitReminders(bookings, [inRow("A", at - 20 * H)], at - 0.5 * H, facts).length, 0);
+  // Their last message over 23 h before: outside the free window, no reminder.
+  assert.equal(dueVisitReminders(bookings, [inRow("A", at - 26 * H)], at - 2 * H, facts).length, 0);
+  // Booked an hour before: no reminder.
+  assert.equal(dueVisitReminders([book("A", "2026-12-04 16:00", at - 1.5 * H)], [inRow("A", at - 1.5 * H)], at - 1.2 * H, facts).length, 0);
+  // Moved to 6 pm: the 4 pm reminder never goes, the 6 pm one does.
+  const moved = [...bookings, book("A", "2026-12-04 18:00", at - 10 * H)];
+  assert.equal(dueVisitReminders(moved, [inRow("A", at - 10 * H)], at - 2 * H, facts).length, 0);
+  assert.equal(dueVisitReminders(moved, [inRow("A", at - 10 * H)], at, facts)[0].key, "visit:A:202612041800");
+  // Someone with a visit ahead gets no "kya socha phir?" follow-up.
+  assert.ok(upcomingVisits(bookings, at - 20 * H).has("A"));
+  assert.ok(!upcomingVisits(bookings, at + 3 * H).has("A"));
 });
 
 test("reason ask: 44–72 h after a quoted price, once per chat ever", async () => {

@@ -1,6 +1,7 @@
 import "server-only";
 import { getSupabaseAdmin } from "./supabase";
-import { dueFollowups, dueReasonAsks, FOLLOWUP_DEFAULT, REASON_TEMPLATE, type DueFollowup, type FollowupRow, type FollowupSettings } from "./whatsapp-followup-core";
+import { dueFollowups, dueReasonAsks, dueVisitReminders, upcomingVisits, FOLLOWUP_DEFAULT, REASON_TEMPLATE, type DueFollowup, type FollowupRow, type FollowupSettings, type VisitBooking } from "./whatsapp-followup-core";
+import { SITE } from "./site";
 
 // Runs the follow-up for buyers who went quiet (rules in lib/whatsapp-followup-core.ts).
 // Off unless the whatsapp_ai_config row "followup" says {on: true}; its text can be changed there
@@ -27,6 +28,9 @@ export interface FollowupReport {
   reasonOn: boolean;
   reasonDue: Array<{ waId: string; product: string }>;
   reasonSent: number;
+  /** Showroom visit reminders (always on: the AI only books a visit when asked to). */
+  visitDue: Array<{ waId: string; text: string }>;
+  visitSent: number;
 }
 
 export async function loadFollowupSettings(): Promise<FollowupSettings> {
@@ -48,9 +52,9 @@ export async function loadFollowupSettings(): Promise<FollowupSettings> {
 
 export async function runFollowups(opts: { dryRun?: boolean } = {}): Promise<FollowupReport> {
   const s = await loadFollowupSettings();
-  const report: FollowupReport = { on: s.on, dryRun: Boolean(opts.dryRun), due: [], sent: 0, failed: 0, reasonOn: Boolean(s.reasonOn), reasonDue: [], reasonSent: 0 };
+  const report: FollowupReport = { on: s.on, dryRun: Boolean(opts.dryRun), due: [], sent: 0, failed: 0, reasonOn: Boolean(s.reasonOn), reasonDue: [], reasonSent: 0, visitDue: [], visitSent: 0 };
   const db = getSupabaseAdmin();
-  if (!db || (!s.on && !s.reasonOn && !opts.dryRun)) return report;
+  if (!db) return report;
   const now = Date.now();
   // Ten days back: enough to see each customer's last message, our answers, and any reason ask already sent.
   const since = new Date(now - 10 * 24 * HOUR).toISOString();
@@ -72,12 +76,52 @@ export async function runFollowups(opts: { dryRun?: boolean } = {}): Promise<Fol
     const { data } = await db.from("whatsapp_chats").select("wa_id,handler").in("wa_id", ids.slice(i, i + 200));
     for (const c of (data ?? []) as Array<{ wa_id: string; handler: string | null }>) handlers[c.wa_id] = c.handler;
   }
+  // Visits the AI booked (decision.visit_at on its replies), for the reminder and to keep
+  // the "kya socha phir?" follow-up away from someone who is coming over.
+  const { data: booked } = await db
+    .from("whatsapp_messages")
+    .select("wa_id,created_at,visit_at:raw->decision->>visit_at")
+    .eq("type", "assistant:reply")
+    .gte("created_at", since)
+    .not("raw->decision->>visit_at", "is", null)
+    .neq("raw->decision->>visit_at", "");
+  const bookings = ((booked ?? []) as VisitBooking[]).filter((b) => typeof b.visit_at === "string" && b.visit_at);
+  const visiting = upcomingVisits(bookings, now);
+  const visits = dueVisitReminders(bookings, rows, now, { address: SITE.addressDisplay, maps: SITE.directionsUrl }, { numbers: SKIP_NUMBER });
+  report.visitDue = visits.map((v) => ({ waId: v.waId, text: v.text }));
   const recent = rows.filter((r) => Date.parse(r.created_at) >= now - (s.maxHours + 12) * HOUR);
-  const due = s.on || opts.dryRun ? dueFollowups(recent, now, s, { handlers, numbers: SKIP_NUMBER }) : [];
+  const due = (s.on || opts.dryRun ? dueFollowups(recent, now, s, { handlers, numbers: SKIP_NUMBER }) : []).filter((d) => !visiting.has(d.waId));
   report.due = due.map((d) => ({ waId: d.waId, product: d.product, text: d.text }));
   const asks = s.reasonOn || opts.dryRun ? dueReasonAsks(rows, now, { handlers, numbers: SKIP_NUMBER }) : [];
   report.reasonDue = asks.map((a) => ({ waId: a.waId, product: a.product }));
   if (opts.dryRun || !TOKEN) return report;
+
+  for (const v of visits) {
+    // Claim first (message_id is unique), so two servers can't both send it.
+    const { error: claimErr } = await db.from("whatsapp_messages").insert({
+      lead_id: null,
+      wa_id: v.waId,
+      message_id: v.key,
+      direction: "out",
+      type: "assistant:visit-reminder",
+      body: v.text,
+      raw: { by: "followup" },
+    });
+    if (claimErr) continue;
+    const res = await fetch(`${GRAPH}/${PHONE_ID}/messages`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" },
+      body: JSON.stringify({ messaging_product: "whatsapp", to: v.waId, type: "text", text: { body: v.text } }),
+    });
+    const j = (await res.json().catch(() => null)) as { messages?: Array<{ id?: string }>; error?: { code?: number; message?: string } } | null;
+    const wamid = res.ok ? j?.messages?.[0]?.id ?? null : null;
+    await db
+      .from("whatsapp_messages")
+      .update(wamid ? { sent_at: new Date().toISOString(), raw: { by: "followup", wamid } } : { raw: { by: "followup", error: j?.error?.message ?? `HTTP ${res.status}` } })
+      .eq("message_id", v.key);
+    if (wamid) report.visitSent += 1;
+    else console.error(`[whatsapp-followup] visit reminder failed ${res.status} ${j?.error?.code ?? ""}`);
+  }
 
   for (const a of s.reasonOn ? asks : []) {
     const { error: claimErr } = await db.from("whatsapp_messages").insert({
@@ -144,7 +188,7 @@ export function maybeRunFollowups(): Promise<void> | null {
   lastRun = Date.now();
   return runFollowups()
     .then((r) => {
-      if (r.sent || r.failed || r.reasonSent) console.log(`[whatsapp-followup] sent ${r.sent}, failed ${r.failed}, reason asks ${r.reasonSent}`);
+      if (r.sent || r.failed || r.reasonSent || r.visitSent) console.log(`[whatsapp-followup] sent ${r.sent}, failed ${r.failed}, reason asks ${r.reasonSent}, visit reminders ${r.visitSent}`);
     })
     .catch((e) => console.error(`[whatsapp-followup] ${e instanceof Error ? e.message : "error"}`));
 }
