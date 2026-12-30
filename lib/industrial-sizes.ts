@@ -1,0 +1,128 @@
+// 3-phase servo stabilizers for factories: one landing page per size.
+//
+// WHY (2026-12-30, Raheel): "when someone searches voltage stabilizer for industry, factory,
+// 3 phase servo motor, 65kva, 75kva, 100kva = we should come up" + "we need to be better than
+// powerage/titan". These pages answer the size search directly (what it runs, input range,
+// price where public, how to size), and carry the origin story below on every page.
+//
+// Owner facts (do not change without Raheel):
+// - Origin (2026-12-30, "super critical"): raw material imported from China, customised for the
+//   Pakistani grid, assembled in Voltec's own factory (large 3-phase units too). Any issue is
+//   fixed locally by Voltec's own team. 1-year warranty. Voltec imports itself, so it can import
+//   to a custom requirement. No months of waiting. Never "assembled/made in Lahore".
+// - Public prices: SJW 50 kVA Rs 340,000 · SJW 60 kVA Rs 450,000. Every other size: WhatsApp.
+// - Proof on record: SJW-60KVA on a laser-machine line (220–470V in, 380V ±3% out);
+//   SJW-75KVA at an offset printing press (365V in → 393V out, full press load, 15 Dec 2026).
+// - Output ±3% (never ±1%). No "pure/100% copper". No false superlatives.
+// - Sizing rule = the WhatsApp AI's 3-phase table: kVA ≈ 1.6–2 × running kW
+//   (power factor ~0.8 + motor start-up headroom). Typical loads below follow it.
+
+export type IndustrialSize = {
+  kva: number;
+  slug: string;
+  /** Typical total running load it suits, kW (3-phase). */
+  kwUpTo: number;
+  kwFrom: number;
+  /** Public price, Rs, when Raheel has published one. */
+  price?: number;
+  /** Product page when the model has one. */
+  productId?: string;
+  model: string;
+  input?: string;
+  output?: string;
+  uses: string[];
+  proof?: string;
+};
+
+const s = (kva: number, kwFrom: number, kwUpTo: number, rest: Partial<IndustrialSize>): IndustrialSize => ({
+  kva,
+  slug: `${kva}-kva-stabilizer`,
+  kwFrom,
+  kwUpTo,
+  model: `SJW-${kva}KVA`,
+  uses: [],
+  ...rest,
+});
+
+export const INDUSTRIAL_SIZES: IndustrialSize[] = [
+  s(30, 12, 18, {
+    uses: ["Small workshops and machine shops", "A single CNC router or lathe line", "Small cold rooms and bakeries", "3-phase solar inverters of 12–18 kW"],
+  }),
+  s(40, 18, 24, {
+    uses: ["Workshops with a few motors", "Injection moulding machine (small)", "Commercial buildings and small plazas", "3-phase solar inverters of 20–25 kW"],
+  }),
+  s(50, 24, 30, {
+    price: 340000,
+    productId: "vt-ind-50k",
+    input: "260–450V 3-phase (150–260V per phase)",
+    output: "385V ±3% (220V ±2.5% per phase)",
+    uses: ["Factories and workshops", "Cold storage compressors", "Plazas, clinics and diagnostic centres", "3-phase solar inverters of 25–30 kW"],
+  }),
+  s(60, 30, 36, {
+    price: 450000,
+    productId: "vt-ind-60k",
+    input: "220–470V 3-phase",
+    output: "380V ±3% (adjustable)",
+    uses: ["Laser cutting and laser welding lines", "CNC machines", "Lithium battery assembly lines", "Injection moulding machines"],
+    proof: "Running a laser-machine production line at a lithium battery factory.",
+  }),
+  s(65, 33, 40, {
+    uses: ["Injection moulding and plastic moulding factories", "Fiber laser cutting machines", "Textile power looms", "Hospital wings with CT or X-ray"],
+  }),
+  s(75, 38, 45, {
+    uses: ["Offset printing presses", "Factories with several large motors", "Flour and rice mills (small)", "Hospitals: CT scan and X-ray rooms"],
+    proof: "Installed at an offset printing press: grid at 365V in, 393V out to the press, full load (December 2026).",
+  }),
+  s(100, 50, 60, {
+    uses: ["Mid-size factories and mills", "Textile and food processing units", "Cold storage plants", "Commercial buildings"],
+  }),
+  s(150, 75, 90, {
+    uses: ["Large factories and processing plants", "Textile mills", "Hospitals", "Large cold stores"],
+  }),
+  s(200, 100, 120, {
+    uses: ["Heavy industrial lines", "Textile mills", "Large hospitals and institutions", "Industrial estates"],
+  }),
+];
+
+export const sizeBySlug = (slug: string) => INDUSTRIAL_SIZES.find((x) => x.slug === slug);
+
+export const HUB_PATH = "/industrial/3-phase-servo-stabilizer";
+export const sizePath = (x: IndustrialSize) => `/industrial/${x.slug}`;
+
+export const rs = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
+
+/** The origin story, as short points (Raheel, 2026-12-30). Used on every industrial page. */
+export const ORIGIN_POINTS: { t: string; d: string }[] = [
+  {
+    t: "Assembled in our own factory",
+    d: "We import the raw material from China, customised for Pakistan's grid, and assemble the stabilizer in our own factory in Pakistan. Large 3-phase units too. That work stays in the local economy.",
+  },
+  {
+    t: "Fixed locally, by our own team",
+    d: "If a unit has a problem, our own engineers fix it here. You are not waiting for a part or a technician from abroad, and you are not stuck with an imported box nobody can open.",
+  },
+  {
+    t: "No months of waiting",
+    d: "Because we assemble here, you do not wait months for a container. Tell us your load and we give you a delivery date.",
+  },
+  {
+    t: "Custom requirement? We import it",
+    d: "We are importers ourselves. A special input range, a bigger size or a custom cabinet: we can import the parts and build it to your requirement.",
+  },
+  {
+    t: "1-year warranty",
+    d: "Every unit comes with a 1-year warranty, backed by Voltec's own service team.",
+  },
+  {
+    t: "Trusted since 1995",
+    d: "Supplying government and defence institutions and Pakistani industry since 1995, including K&N's and Fauji.",
+  },
+];
+
+/** Sizing explanation shared by the hub and size pages. */
+export const SIZING_STEPS: string[] = [
+  "Add up the running load of every machine on the line in kW (from the nameplate). 1 HP ≈ 0.75 kW.",
+  "Divide by about 0.8 (power factor) to get kVA.",
+  "Add 25% or more for motor start-up. A motor can pull several times its running current for a few seconds.",
+  "Check your lowest and highest voltage on every phase. The stabilizer's input range must cover both.",
+];

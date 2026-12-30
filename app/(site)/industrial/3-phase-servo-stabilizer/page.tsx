@@ -1,0 +1,242 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import JsonLd from "@/components/JsonLd";
+import WhatsAppButton from "@/components/WhatsAppButton";
+import { absUrl, SITE } from "@/lib/site";
+import { getT } from "@/lib/i18n-server";
+import { HUB_PATH, INDUSTRIAL_SIZES, rs, sizePath } from "@/lib/industrial-sizes";
+import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
+
+// "Industrial / factory / 3-phase servo voltage stabilizer" — the hub for factory searches.
+// WHY (2026-12-30, Raheel): "when someone searches voltage stabilizer for industry, factory, 3 phase
+// servo motor, 65kva, 75kva, 100kva = we should come up" + "be better than powerage/titan".
+// Research the same day: rivals show up only through resellers (conflicting prices), no one in
+// Pakistan has a 65 or 75 kVA page, no sizing method, no local repair / lead-time message.
+// Owner facts live in lib/industrial-sizes.ts.
+
+const UPDATED = "30 December 2026";
+const UPDATED_ISO = "2026-12-30";
+const TITLE = "3 Phase Servo Voltage Stabilizer for Factories in Pakistan: Sizes & Price";
+const DESCRIPTION =
+  "Industrial 3-phase servo stabilizers for factories, CNC, laser, injection moulding, printing and textile: 30 to 200 kVA and custom. Assembled in Voltec's own factory, fixed locally, 1-year warranty. 50 kVA Rs 340,000 · 60 kVA Rs 450,000.";
+
+const MACHINES: { t: string; d: string }[] = [
+  { t: "CNC and laser machines", d: "Laser cutters, laser welders and CNC routers stop mid-job on a voltage dip, and drives burn on a spike. 60 kVA runs a laser line today." },
+  { t: "Injection and plastic moulding", d: "Heaters and big motors on one line. A weak phase overheats the motor and spoils the shot. Usually 50–75 kVA." },
+  { t: "Printing presses", d: "A press runs as one machine: if the voltage drops, the whole job stops. A 75 kVA runs an offset press at full load." },
+  { t: "Textile, flour and rice mills", d: "Many motors starting at once. Size for the start-up current, usually 100 kVA and up." },
+  { t: "Cold storage", d: "Compressors that must run all day. Low voltage burns compressor motors. 50–100 kVA." },
+  { t: "Hospitals: CT scan and X-ray", d: "Imaging machines need steady 3-phase power. Usually 20–75 kVA per room or wing." },
+];
+
+const FACTS: [string, string][] = [
+  ["Type", "3-phase servo motor voltage stabilizer (SJW series), buck & boost, each phase corrected on its own"],
+  ["Sizes", "30, 40, 50, 60, 65, 75, 100, 150 and 200 kVA; bigger or custom input range built to order"],
+  ["Output", "380–400V 3-phase ±3%"],
+  ["Protection", "Over and under voltage, phase failure, delay before reconnect, digital volt and amp meters"],
+  ["Price", `SJW-50KVA ${rs(340000)} · SJW-60KVA ${rs(450000)} · other sizes on WhatsApp the same day`],
+  ["Made", "Raw material imported from China, customised for Pakistan's grid, assembled in Voltec's own factory"],
+  ["Service", "Fixed locally by Voltec's own engineers · 1-year warranty · delivered anywhere in Pakistan"],
+  ["Seller", "Voltec Appliances, since 1995 · WhatsApp 0321 1644447"],
+];
+
+const FAQS: { q: string; a: string }[] = [
+  {
+    q: "What is a 3-phase servo voltage stabilizer?",
+    a: "A stabilizer for a 3-phase supply (400V) that keeps each phase at the right voltage. A servo motor moves a variable transformer on each phase, raising low voltage and bringing high voltage down, so machines get steady power. Voltec's SJW series gives 380–400V ±3% out.",
+  },
+  {
+    q: "What size stabilizer do I need for my factory?",
+    a: "Add the running kW of all machines, divide by 0.8 for kVA, and add 25% or more for motor start-up. As a rule, kVA ≈ 1.6–2 × running kW: a 30 kW load needs about 50 kVA, 36 kW about 60 kVA, 45 kW about 75 kVA, 60 kW about 100 kVA. Send your machine list on WhatsApp and Voltec sizes it the same day.",
+  },
+  {
+    q: "What is the price of a 3-phase stabilizer in Pakistan?",
+    a: `Voltec SJW-50KVA is ${rs(340000)} and SJW-60KVA is ${rs(450000)} (December 2026), with a 1-year warranty. For 30, 40, 65, 75, 100, 150 or 200 kVA, send the size and your city on WhatsApp for a same-day price.`,
+  },
+  {
+    q: "Do you have 65 kVA and 75 kVA stabilizers?",
+    a: "Yes. Voltec supplies 65 kVA and 75 kVA 3-phase servo stabilizers. A Voltec 75 kVA runs an offset printing press at full load (grid 365V in, 393V out). Because Voltec assembles in its own factory, in-between sizes like 65 and 75 kVA are not a problem.",
+  },
+  {
+    q: "Servo or static stabilizer for a factory?",
+    a: "A servo stabilizer is the standard choice for factories: it handles heavy motor loads and start-up current, corrects smoothly and is easy to service locally. Ask on WhatsApp if your load is mostly electronics and you want to discuss other options.",
+  },
+  ...COMMON_FAQS,
+  {
+    q: "Factory ke liye kitne kVA ka 3-phase stabilizer chahiye?",
+    a: "Saari machines ke kW jama karein, phir 1.6 se 2 se zarb dein. 30 kW ke liye taqreeban 50 kVA, 45 kW ke liye 75 kVA, 60 kW ke liye 100 kVA. Machines ki list WhatsApp par bhejein, hum usi din size aur rate bata dete hain.",
+  },
+];
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: HUB_PATH },
+  openGraph: { type: "website", title: TITLE, description: DESCRIPTION, url: absUrl(HUB_PATH), images: [{ url: absUrl("/assets/cards/sjw60-studio.webp") }] },
+};
+
+export default async function ThreePhaseHubPage() {
+  const t = await getT();
+  const url = absUrl(HUB_PATH);
+
+  return (
+    <main>
+      <JsonLd
+        id="ld-ind-faq"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+        }}
+      />
+      <JsonLd
+        id="ld-ind-sizes"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Voltec 3-phase servo voltage stabilizers by size",
+          itemListElement: INDUSTRIAL_SIZES.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: `${x.kva} kVA 3-phase servo stabilizer`, url: absUrl(sizePath(x)) })),
+        }}
+      />
+      <JsonLd
+        id="ld-ind-page"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: TITLE,
+          url,
+          dateModified: UPDATED_ISO,
+          inLanguage: "en-PK",
+          about: { "@type": "Thing", name: "3-phase servo voltage stabilizer" },
+          publisher: { "@type": "Organization", name: SITE.name, url: absUrl("/") },
+        }}
+      />
+      <JsonLd
+        id="ld-ind-crumbs"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: absUrl("/") },
+            { "@type": "ListItem", position: 2, name: "Industrial", item: absUrl("/industrial") },
+            { "@type": "ListItem", position: 3, name: "3-phase servo stabilizer", item: url },
+          ],
+        }}
+      />
+
+      <section className="page-head">
+        <div className="container hyb-hero">
+          <div>
+            <div className="crumbs">
+              <Link href="/">{t("nav.home")}</Link> <span>/</span> <Link href="/industrial">Industrial</Link> <span>/</span> <span>3-phase</span>
+            </div>
+            <div className="med-eyebrow">For factories · Across Pakistan · Since 1995</div>
+            <h1>3-phase servo voltage stabilizer for factories</h1>
+            <p className="page-lede" style={{ maxWidth: "58ch" }}>
+              One voltage drop can stop your whole production line. A Voltec 3-phase servo stabilizer corrects{" "}
+              <strong>each phase on its own</strong> and keeps your machines at a steady 380–400V. From 30 to 200 kVA, and
+              bigger to order. <strong>Assembled in our own factory, fixed locally, 1-year warranty.</strong>
+            </p>
+            <div className="hyb-price-line">
+              <span>
+                <b>50 kVA</b>: {rs(340000)}
+              </span>
+              <span>
+                <b>60 kVA</b>: {rs(450000)}
+              </span>
+              <span>
+                <b>65, 75, 100 kVA+</b>: price on WhatsApp, same day
+              </span>
+            </div>
+            <div className="med-cta">
+              <WhatsAppButton lead from="industrial-3phase" productName="3-phase factory stabilizer" message="Hi Voltec! Factory ke liye 3-phase stabilizer chahiye. Machines / load: ___ kW. City: ___">
+                Send my machine list
+              </WhatsAppButton>
+              <a href="#sizes" className="btn btn-ghost">
+                See sizes
+              </a>
+            </div>
+          </div>
+          <figure className="hyb-hero-fig is-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/cards/sjw60-studio.webp" alt="Voltec SJW-60KVA 3-phase servo voltage stabilizer for factories" width={1000} height={1000} />
+            <figcaption>Voltec SJW-60KVA, 3-phase servo stabilizer</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="section hairline-top" id="sizes">
+        <div className="container">
+          <div className="med-narrow" style={{ marginBottom: 20 }}>
+            <h2 className="med-h2">Choose your size</h2>
+            <p className="med-body">Each size has its own page: what it runs, input range, price and delivery.</p>
+          </div>
+          <div className="ind-sizes">
+            {INDUSTRIAL_SIZES.map((x) => (
+              <Link key={x.kva} href={sizePath(x)}>
+                <strong>{x.kva} kVA</strong>
+                <span>
+                  {x.kwFrom}–{x.kwUpTo} kW load{x.price ? ` · ${rs(x.price)}` : ""}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ background: "var(--paper-2)" }}>
+        <div className="container">
+          <div className="med-narrow" style={{ marginBottom: 24 }}>
+            <div className="med-eyebrow">Where it works</div>
+            <h2 className="med-h2">Stabilizers for every kind of factory machine</h2>
+          </div>
+          <div className="hyb-why">
+            {MACHINES.map((m) => (
+              <div key={m.t}>
+                <h3>{m.t}</h3>
+                <p>{m.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <SizingSection />
+      <OriginSection />
+
+      <section className="section hairline-top">
+        <div className="container">
+          <h2 className="med-h2" style={{ marginBottom: 18 }}>At a glance</h2>
+          <dl className="hyb-facts">
+            {FACTS.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="med-body hyb-small">Page updated {UPDATED}.</p>
+        </div>
+      </section>
+
+      <section className="section hairline-top">
+        <div className="container hyb-proof">
+          <video src="/assets/industrial/sjw60k-laser.mp4" controls muted playsInline preload="none" />
+          <div>
+            <h2 className="med-h2">Running a laser line today.</h2>
+            <p className="med-body">
+              A Voltec SJW-60KVA on a laser-machine production line at a lithium battery factory. Come and see a unit at our
+              showroom ({SITE.addressDisplay}), or ask for a live video on WhatsApp.
+            </p>
+            <p className="med-body" style={{ marginTop: 14 }}>
+              <Link href="/products/vt-ind-60k">SJW-60KVA details</Link> · <Link href="/products/vt-ind-50k">SJW-50KVA details</Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <FaqBlock faqs={FAQS} title={<>Factory stabilizer <em>questions</em>.</>} />
+      <FinalCta />
+    </main>
+  );
+}

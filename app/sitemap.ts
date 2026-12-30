@@ -1,3 +1,4 @@
+import { HUB_PATH, INDUSTRIAL_SIZES, sizePath } from "@/lib/industrial-sizes";
 import { MEDICAL_PAGES } from "@/lib/medical-pages";
 import type { MetadataRoute } from "next";
 import { getMediaMap, resolveProducts } from "@/lib/product-media";
@@ -33,6 +34,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 28 days as a result — it is the bulk / tender / importer page and the destination
     // of the live Google Search campaign. Never drop a real route from this list.
     { url: absUrl("/industrial"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: absUrl(HUB_PATH), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    ...INDUSTRIAL_SIZES.map((x) => ({ url: absUrl(sizePath(x)), lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: absUrl("/solar"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     // Owns "stabilizer for solar inverter", hybrid and on-grid (2026-12-02): sizes, the public 10 kVA price, net metering.
     { url: absUrl("/stabilizer-for-solar-inverter"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },

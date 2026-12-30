@@ -49,7 +49,7 @@ export default async function SiteFooter() {
                 <Link href="/ac">{t("mn.sol.home.t")}</Link>
               </li>
               <li>
-                <Link href="/industrial">{t("mn.sol.ind.t")}</Link>
+                <Link href="/industrial/3-phase-servo-stabilizer">{t("mn.sol.ind.t")}</Link>
               </li>
               <li>
                 <Link href="/medical">{t("foot.medical")}</Link>

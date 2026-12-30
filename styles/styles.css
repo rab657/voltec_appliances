@@ -3156,3 +3156,16 @@ footer.site .foot-bottom {
 }
 /* Calculator: the long API URL sits on its own line on phones. */
 @media (max-width: 640px) { .med-body code { display: block; margin: 8px 0; } }
+
+/* ===== Industrial 3-phase pages (2026-12-30) ===== */
+.ind-table { width: 100%; min-width: 520px; border-collapse: collapse; border-top: 2px solid var(--ink); font-size: 15px; }
+.ind-table th { text-align: left; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); padding: 12px 10px; border-bottom: 1px solid var(--rule); }
+.ind-table td { padding: 12px 10px; border-bottom: 1px solid var(--rule); }
+.ind-table td a { font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.ind-table tr.is-on td { background: var(--paper-2); font-weight: 600; }
+.ind-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ind-sizes a { display: block; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.ind-sizes a strong { display: block; font-size: 20px; }
+.ind-sizes a span { font-size: 13px; color: var(--ink-3); }
+.ind-sizes a:hover { border-color: var(--ink); }
+.ind-uses { margin: 0; padding-left: 20px; line-height: 1.8; font-size: 16px; }

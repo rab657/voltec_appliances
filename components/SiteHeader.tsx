@@ -47,7 +47,7 @@ const ICONS: Record<string, React.ReactNode> = {
 const SOLUTIONS = [
   { key: "solar", href: "/stabilizer-for-solar-inverter" },
   { key: "home", href: "/ac" },
-  { key: "ind", href: "/industrial" },
+  { key: "ind", href: "/industrial/3-phase-servo-stabilizer" },
   { key: "med", href: "/medical" },
 ];
 const RESOURCES = [
