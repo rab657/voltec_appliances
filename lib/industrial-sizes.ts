@@ -32,6 +32,8 @@ export type IndustrialSize = {
   output?: string;
   uses: string[];
   proof?: string;
+  /** A clip of this unit working (self-hosted MP4 with a -poster.webp sibling). */
+  video?: string;
   /** Studio photo of this exact unit; pages fall back to the SJW-60 photo. */
   image?: string;
 };
@@ -66,6 +68,7 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
     productId: "vt-ind-60k",
     input: "220–470V 3-phase",
     image: "/assets/cards/sjw60-studio.webp",
+    video: "/assets/industrial/sjw60k-laser.mp4",
     output: "380V ±3% (adjustable)",
     uses: ["Laser cutting and laser welding lines", "CNC machines", "Lithium battery assembly lines", "Injection moulding machines"],
     proof: "Running a laser-machine production line at a lithium battery factory.",
@@ -77,6 +80,7 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
     price: 515000,
     productId: "vt-ind-75k",
     image: "/assets/cards/sjw75-studio.webp",
+    video: "/assets/industrial/sjw75-press.mp4",
     uses: ["Offset printing presses", "Factories with several large motors", "Flour and rice mills (small)", "Hospitals: CT scan and X-ray rooms"],
     proof: "Installed at an offset printing press: grid at 365V in, 393V out to the press, full load (December 2026).",
   }),

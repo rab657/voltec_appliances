@@ -200,6 +200,20 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
               </p>
             )}
           </div>
+          {x.video && (
+            <div className="hyb-proof" style={{ marginTop: 28 }}>
+              <video src={x.video} poster={x.video.replace(/\.mp4$/, "-poster.webp")} controls muted playsInline preload="none" />
+              <div>
+                <h2 className="med-h2">See it working.</h2>
+                <p className="med-body">{x.proof}</p>
+                {x.productId && (
+                  <p className="med-body" style={{ marginTop: 14 }}>
+                    <Link href={`/products/${x.productId}`}>More videos and full specs on the {x.model} page</Link>
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

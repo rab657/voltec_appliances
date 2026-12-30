@@ -14,6 +14,7 @@ export type MachinePage = {
   sizes: { load: string; kva: number }[];
   faqs: { q: string; a: string }[];
   wa: string;
+  video?: { src: string; title: string; text: string };
 };
 
 export const MACHINE_PAGES: MachinePage[] = [
@@ -39,6 +40,7 @@ export const MACHINE_PAGES: MachinePage[] = [
       { q: "Single-phase or 3-phase stabilizer for a CNC?", a: "Match the machine's supply. Small CNC routers on 220V take a single-phase servo stabilizer (10 or 15 kVA). Most industrial CNC and laser machines are 3-phase and need a 3-phase servo stabilizer." },
     ],
     wa: "Hi Voltec! CNC / laser machine ke liye stabilizer chahiye. Machine: ___ kW, single / 3-phase. City: ___",
+    video: { src: "/assets/industrial/sjw60k-laser.mp4", title: "A Voltec 60 kVA on a laser line.", text: "An SJW-60KVA running a laser-machine production line at a lithium battery factory." },
   },
   {
     slug: "stabilizer-for-injection-moulding-machine",
@@ -84,6 +86,7 @@ export const MACHINE_PAGES: MachinePage[] = [
       { q: "What size stabilizer for an offset printing press?", a: "A typical 4-colour offset press runs about 38–45 kW and needs a 75 kVA 3-phase stabilizer. The Voltec SJW-75KVA (Rs 515,000) runs an offset press at full load today: 365V in, 393V out. Send the press's nameplate on WhatsApp to confirm." },
     ],
     wa: "Hi Voltec! Printing press ke liye 3-phase stabilizer chahiye. Press: ___ kW. City: ___",
+    video: { src: "/assets/industrial/sjw75-press.mp4", title: "A Voltec 75 kVA on an offset press.", text: "The grid comes in at about 366V and the press gets a steady 392V on all three phases, with the whole press running." },
   },
   {
     slug: "stabilizer-for-ct-scan-x-ray",

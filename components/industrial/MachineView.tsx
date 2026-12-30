@@ -80,6 +80,18 @@ export default function MachineView({ m, homeLabel }: { m: MachinePage; homeLabe
         </div>
       </section>
 
+      {m.video && (
+        <section className="section hairline-top">
+          <div className="container hyb-proof">
+            <video src={m.video.src} poster={m.video.src.replace(/\.mp4$/, "-poster.webp")} controls muted playsInline preload="none" />
+            <div>
+              <h2 className="med-h2">{m.video.title}</h2>
+              <p className="med-body">{m.video.text}</p>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="section hairline-top" id="sizes">
         <div className="container">
           <div className="med-narrow" style={{ marginBottom: 18 }}>

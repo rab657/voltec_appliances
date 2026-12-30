@@ -1259,6 +1259,9 @@ export const PRODUCTS: Product[] = [
       "When the voltage drops, a printing press or a moulding line stops mid-job and the material is wasted. The Voltec SJW-75KVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so the machines keep running on steady power. It runs about 38–45 kW of machines. One runs an offset printing press at full load today: grid at 365V in, 393V out. Assembled in Voltec's own factory from raw material customised for Pakistan's grid, fixed locally by Voltec's own engineers, with a 1-year warranty.",
     image: "assets/cards/sjw75-studio.webp",
     images: ["assets/cards/sjw75-studio.webp"],
+    // Raheel's own clips (2026-12-30: "we have the inside view + explanation video… usage"):
+    // the press at full load (15 Dec, 366V in → 392V out) and the inside walk-around (showroom, 14 Dec).
+    videos: ["assets/industrial/sjw75-press.mp4", "assets/industrial/sjw75-inside.mp4"],
     features: [
       "75 kVA, 3-phase: runs about 38–45 kW of machines",
       "Buck & boost: fixes both low and high voltage, each phase on its own",
@@ -1299,6 +1302,17 @@ export const PRODUCTS: Product[] = [
         { title: "Boards burn", text: "A spike when power returns damages drives and control boards." },
       ],
       fix: "the SJW-75KVA holds the machines at a steady 3-phase voltage and cuts off before damage reaches them.",
+      live: {
+        title: "Running an offset printing press at full load.",
+        text: "This SJW-75KVA runs a 4-colour offset printing press. The grid comes in at about 366V and the press gets a steady 392V on all three phases, with the whole press running. Ask for a live video on WhatsApp, or see a unit at our showroom.",
+        stats: [["366V", "Grid in"], ["392V", "To the press"], ["Full load", "Whole press running"]],
+      },
+      liveCta: "Watch it on a printing press",
+      live2: {
+        title: "Inside the SJW-75KVA.",
+        text: "Open the door: one servo-driven coil for each phase, each with its own control board, so every phase is corrected on its own. Breakers and contactors on the panel, and a clear input and output terminal block for a clean install. Assembled in Voltec's own factory, so our engineers know every part and fix it locally.",
+        stats: [["3", "Servo coils, one per phase"], ["Own board", "Per phase"], ["Local", "Repair and parts"]],
+      },
       faqs: [
         { q: "What can a 75 kVA run?", a: "About 38–45 kW of running load on 3-phase: an offset printing press, injection moulding machines, or a factory line with several large motors. Send your machine list on WhatsApp and we confirm the size." },
         { q: "Is it imported? Who fixes it?", a: "Voltec imports the raw material from China, customised for Pakistan's grid, and assembles the SJW range in its own factory in Pakistan. Any issue is fixed locally by Voltec's own engineers, with a 1-year warranty, and you do not wait months for an import." },

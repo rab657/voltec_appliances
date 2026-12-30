@@ -158,6 +158,8 @@ export interface ProductPageContent {
   extra?: { title: string; cards: { title: string; text: string }[] };
   /** Live test block next to the first video. */
   live?: { title: string; text: string; stats?: [string, string][] };
+  /** A second video block next to the second video (e.g. the inside walk-around). */
+  live2?: { title: string; text: string; stats?: [string, string][] };
   /** Label for the secondary hero button (jumps to the live test, or asks on WhatsApp). */
   liveCta?: string;
   /** Product questions (also FAQPage JSON-LD). Generic delivery/payment ones are added after. */

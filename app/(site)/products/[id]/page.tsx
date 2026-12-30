@@ -124,6 +124,7 @@ export default async function ProductDetailPage({
       ]
     : media;
   const firstVideo = heroMedia.find((x) => x.type === "video");
+  const secondVideo = heroMedia.filter((x) => x.type === "video")[1];
 
   // Spec tiles: the product's own, else short values from the spec table (+ the
   // 1-year warranty every stabilizer carries).
@@ -280,6 +281,16 @@ export default async function ProductDetailPage({
               text={pg.live ? lc(pg.live.text) : t("p2.liveD")}
               stats={pg.live?.stats?.map(([v, l]) => [lc(v), lc(l)] as [string, string])}
               video={firstVideo}
+            />
+          )}
+
+          {pg.live2 && secondVideo && (
+            <LiveSection
+              eyebrow={t("p2.eLive")}
+              title={lc(pg.live2.title)}
+              text={lc(pg.live2.text)}
+              stats={pg.live2.stats?.map(([v, l]) => [lc(v), lc(l)] as [string, string])}
+              video={secondVideo}
             />
           )}
 
