@@ -26,7 +26,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 type Tint = "servo" | "ind" | "cell" | "avr" | "part";
 const PRODUCT_LINES: { key: string; href: string; img: string; tint: Tint }[] = [
   { key: "servo", href: "/products?range=svc", img: "/assets/home/r-servo.jpg", tint: "servo" },
-  { key: "ind", href: "/products?range=industrial", img: "/assets/home/r-sjw.jpg", tint: "ind" },
+  { key: "ind", href: "/products?range=industrial", img: "/assets/home/r-sjw75.jpg", tint: "ind" },
   { key: "cells", href: "/products?cat=cells", img: "/assets/home/r-cell.jpg", tint: "cell" },
   { key: "avr", href: "/products?range=avr", img: "/assets/home/r-avr.png", tint: "avr" },
   { key: "parts", href: "/products?cat=parts", img: "/assets/home/r-relay.png", tint: "part" },

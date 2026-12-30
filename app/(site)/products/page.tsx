@@ -34,7 +34,7 @@ interface Line {
 
 const LINES: Line[] = [
   { key: "servo", slug: "svc", href: "/products?range=svc", families: ["svc"], tint: "servo", name: "mn.servo.t", line: "rg.servo.p", img: "/assets/home/r-servo.jpg" },
-  { key: "ind", slug: "industrial", href: "/products?range=industrial", families: ["industrial"], tint: "ind", name: "mn.ind.t", line: "rg.ind.p", img: "/assets/home/r-sjw.jpg" },
+  { key: "ind", slug: "industrial", href: "/products?range=industrial", families: ["industrial"], tint: "ind", name: "mn.ind.t", line: "rg.ind.p", img: "/assets/home/r-sjw75.jpg" },
   { key: "cells", slug: "cells", href: "/products?cat=cells", families: ["cells"], tint: "cell", name: "mn.cells.t", line: "rg.cells.p", img: "/assets/home/r-cell.jpg" },
   { key: "avr", slug: "avr", href: "/products?range=avr", families: ["avr"], tint: "avr", name: "mn.avr.t", line: "mn.avr.d", img: "/assets/home/r-avr.png" },
   { key: "parts", slug: "parts", href: "/products?cat=parts", families: ["relay", "led"], tint: "part", name: "mn.parts.t", line: "mn.parts.d", img: "/assets/home/r-relay.png" },

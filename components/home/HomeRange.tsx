@@ -20,7 +20,7 @@ export default function HomeRange() {
       tint: "servo", p: t("rg.servo.p"), chips: [t("mn.servo.s"), t("rg.single"), t("rg.warranty")],
     },
     {
-      key: "ind", href: "/products?range=industrial", img: "/assets/home/r-sjw.jpg", alt: "Voltec SJW three-phase stabilizer",
+      key: "ind", href: "/products?range=industrial", img: "/assets/home/r-sjw75.jpg", alt: "Voltec SJW-75KVA three-phase servo stabilizer",
       tint: "ind", p: t("rg.ind.p"), chips: [t("rg.three"), t("rg.sjw"), t("rg.instock60")],
     },
     {
