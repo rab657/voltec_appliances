@@ -36,6 +36,7 @@ const ROWS: Row[] = [
   { use: "Very weak line: works from 60V", model: "Servo (SVC) 30 kVA ultra low voltage", handles: "60–250V in, 220V ±3% out, single-phase", href: "/products/vt-svc-30k-60v", price: "Rs 250,000" },
   { use: "Factory or any three-phase load", model: "SJW 3-phase 50 kVA", handles: "150–260V per phase in, 220V ±2.5% out", href: "/products/vt-ind-50k", price: "Rs 340,000" },
   { use: "Laser or CNC machines, a factory line on three-phase", model: "SJW 3-phase 60 kVA", handles: "220–470V in, 380V ±3% out, buck & boost, double transformer", href: "/products/vt-ind-60k", price: "Rs 450,000" },
+  { use: "Printing press, moulding machines, a factory line of 38–45 kW", model: "SJW 3-phase 75 kVA", handles: "380–400V ±3% out, each phase corrected, phase-failure cut-off", href: "/products/vt-ind-75k", price: "Rs 515,000" },
 ];
 
 const QUOTED = "5, 7 and 20 kVA servo, three-phase 100, 200 and 500 kVA, and the A-25 and A-50 for a fridge or small AC";

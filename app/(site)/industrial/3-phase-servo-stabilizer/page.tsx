@@ -5,6 +5,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import { absUrl, SITE } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
 import { HUB_PATH, INDUSTRIAL_SIZES, rs, sizePath } from "@/lib/industrial-sizes";
+import { MACHINE_PAGES } from "@/lib/industrial-machines";
 import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
 
 // "Industrial / factory / 3-phase servo voltage stabilizer" — the hub for factory searches.
@@ -18,7 +19,7 @@ const UPDATED = "30 December 2026";
 const UPDATED_ISO = "2026-12-30";
 const TITLE = "3 Phase Servo Voltage Stabilizer for Factories in Pakistan: Sizes & Price";
 const DESCRIPTION =
-  "Industrial 3-phase servo stabilizers for factories, CNC, laser, injection moulding, printing and textile: 30 to 200 kVA and custom. Assembled in Voltec's own factory, fixed locally, 1-year warranty. 50 kVA Rs 340,000 · 60 kVA Rs 450,000.";
+  "Industrial 3-phase servo stabilizers for factories, CNC, laser, injection moulding, printing and textile: 30 to 200 kVA and custom. Assembled in Voltec's own factory, fixed locally, 1-year warranty. 50 kVA Rs 340,000 · 60 kVA Rs 450,000 · 75 kVA Rs 515,000.";
 
 const MACHINES: { t: string; d: string }[] = [
   { t: "CNC and laser machines", d: "Laser cutters, laser welders and CNC routers stop mid-job on a voltage dip, and drives burn on a spike. 60 kVA runs a laser line today." },
@@ -34,7 +35,7 @@ const FACTS: [string, string][] = [
   ["Sizes", "30, 40, 50, 60, 65, 75, 100, 150 and 200 kVA; bigger or custom input range built to order"],
   ["Output", "380–400V 3-phase ±3%"],
   ["Protection", "Over and under voltage, phase failure, delay before reconnect, digital volt and amp meters"],
-  ["Price", `SJW-50KVA ${rs(340000)} · SJW-60KVA ${rs(450000)} · other sizes on WhatsApp the same day`],
+  ["Price", `SJW-50KVA ${rs(340000)} · SJW-60KVA ${rs(450000)} · SJW-75KVA ${rs(515000)} · other sizes on WhatsApp the same day`],
   ["Made", "Raw material imported from China, customised for Pakistan's grid, assembled in Voltec's own factory"],
   ["Service", "Fixed locally by Voltec's own engineers · 1-year warranty · delivered anywhere in Pakistan"],
   ["Seller", "Voltec Appliances, since 1995 · WhatsApp 0321 1644447"],
@@ -51,11 +52,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the price of a 3-phase stabilizer in Pakistan?",
-    a: `Voltec SJW-50KVA is ${rs(340000)} and SJW-60KVA is ${rs(450000)} (December 2026), with a 1-year warranty. For 30, 40, 65, 75, 100, 150 or 200 kVA, send the size and your city on WhatsApp for a same-day price.`,
+    a: `Voltec SJW-50KVA is ${rs(340000)}, SJW-60KVA is ${rs(450000)} and SJW-75KVA is ${rs(515000)} (December 2026), with a 1-year warranty. For 30, 40, 65, 100, 150 or 200 kVA, send the size and your city on WhatsApp for a same-day price.`,
   },
   {
     q: "Do you have 65 kVA and 75 kVA stabilizers?",
-    a: "Yes. Voltec supplies 65 kVA and 75 kVA 3-phase servo stabilizers. A Voltec 75 kVA runs an offset printing press at full load (grid 365V in, 393V out). Because Voltec assembles in its own factory, in-between sizes like 65 and 75 kVA are not a problem.",
+    a: "Yes. Voltec supplies 65 kVA and 75 kVA 3-phase servo stabilizers. A Voltec 75 kVA (SJW-75KVA, Rs 515,000) runs an offset printing press at full load (grid 365V in, 393V out). Because Voltec assembles in its own factory, in-between sizes like 65 and 75 kVA are not a problem.",
   },
   {
     q: "Servo or static stabilizer for a factory?",
@@ -145,7 +146,10 @@ export default async function ThreePhaseHubPage() {
                 <b>60 kVA</b>: {rs(450000)}
               </span>
               <span>
-                <b>65, 75, 100 kVA+</b>: price on WhatsApp, same day
+                <b>75 kVA</b>: {rs(515000)}
+              </span>
+              <span>
+                <b>65, 100 kVA+</b>: price on WhatsApp, same day
               </span>
             </div>
             <div className="med-cta">
@@ -198,6 +202,16 @@ export default async function ThreePhaseHubPage() {
               </div>
             ))}
           </div>
+          <p className="med-body" style={{ marginTop: 18 }}>
+            Guides by machine:{" "}
+            {MACHINE_PAGES.map((m, i) => (
+              <span key={m.slug}>
+                {i > 0 && " · "}
+                <Link href={`/industrial/${m.slug}`}>{m.h1.replace(/^(Voltage|3-phase) stabilizer for /i, "")}</Link>
+              </span>
+            ))}{" "}
+            · <Link href="/industrial/3-phase-stabilizer-price-pakistan">3-phase stabilizer prices</Link>
+          </p>
         </div>
       </section>
 
@@ -229,7 +243,7 @@ export default async function ThreePhaseHubPage() {
               showroom ({SITE.addressDisplay}), or ask for a live video on WhatsApp.
             </p>
             <p className="med-body" style={{ marginTop: 14 }}>
-              <Link href="/products/vt-ind-60k">SJW-60KVA details</Link> · <Link href="/products/vt-ind-50k">SJW-50KVA details</Link>
+              <Link href="/products/vt-ind-50k">SJW-50KVA</Link> · <Link href="/products/vt-ind-60k">SJW-60KVA</Link> · <Link href="/products/vt-ind-75k">SJW-75KVA</Link>
             </p>
           </div>
         </div>

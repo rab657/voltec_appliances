@@ -7,13 +7,15 @@ import { absUrl, SITE } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
 import { HUB_PATH, INDUSTRIAL_SIZES, rs, sizeBySlug, sizePath } from "@/lib/industrial-sizes";
 import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
+import MachineView from "@/components/industrial/MachineView";
+import { MACHINE_PAGES, machineBySlug } from "@/lib/industrial-machines";
 
 // One page per 3-phase size ("65 kva stabilizer", "75 kva stabilizer price in pakistan", …).
 // Data + owner facts: lib/industrial-sizes.ts. Research 2026-12-30: no Pakistani seller had a
 // 65 or 75 kVA page, so these sizes answer a search nobody else answers.
 
 export function generateStaticParams() {
-  return INDUSTRIAL_SIZES.map((x) => ({ slug: x.slug }));
+  return [...INDUSTRIAL_SIZES.map((x) => ({ slug: x.slug })), ...MACHINE_PAGES.map((m) => ({ slug: m.slug }))];
 }
 
 export const dynamicParams = false;
@@ -23,6 +25,16 @@ const titleOf = (kva: number, price?: number) =>
 
 export async function generateMetadata({ params }: PageProps<"/industrial/[slug]">): Promise<Metadata> {
   const { slug } = await params;
+  const m = machineBySlug(slug);
+  if (m) {
+    const path = `/industrial/${m.slug}`;
+    return {
+      title: m.title,
+      description: `${m.lede.slice(0, 150)} Sizes and prices, assembled in Voltec's own factory, 1-year warranty.`,
+      alternates: { canonical: path },
+      openGraph: { type: "website", title: m.title, url: absUrl(path), images: [{ url: absUrl("/assets/cards/sjw75-studio.webp") }] },
+    };
+  }
   const x = sizeBySlug(slug);
   if (!x) return {};
   const title = titleOf(x.kva, x.price);
@@ -33,15 +45,17 @@ export async function generateMetadata({ params }: PageProps<"/industrial/[slug]
     title,
     description,
     alternates: { canonical: sizePath(x) },
-    openGraph: { type: "website", title, description, url: absUrl(sizePath(x)), images: [{ url: absUrl("/assets/cards/sjw60-studio.webp") }] },
+    openGraph: { type: "website", title, description, url: absUrl(sizePath(x)), images: [{ url: absUrl(x.image ?? "/assets/cards/sjw60-studio.webp") }] },
   };
 }
 
 export default async function IndustrialSizePage({ params }: PageProps<"/industrial/[slug]">) {
   const { slug } = await params;
+  const t = await getT();
+  const m = machineBySlug(slug);
+  if (m) return <MachineView m={m} homeLabel={t("nav.home")} />;
   const x = sizeBySlug(slug);
   if (!x) notFound();
-  const t = await getT();
   const url = absUrl(sizePath(x));
   const i = INDUSTRIAL_SIZES.indexOf(x);
   const smaller = INDUSTRIAL_SIZES[i - 1];
@@ -99,7 +113,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
           "@type": "Product",
           name: `Voltec ${x.model} ${x.kva} kVA 3-phase servo voltage stabilizer`,
           brand: { "@type": "Brand", name: "Voltec" },
-          image: absUrl("/assets/cards/sjw60-studio.webp"),
+          image: absUrl(x.image ?? "/assets/cards/sjw60-studio.webp"),
           description: `${x.kva} kVA 3-phase servo voltage stabilizer for about ${x.kwFrom}–${x.kwUpTo} kW. Assembled in Voltec's own factory in Pakistan, 1-year warranty.`,
           url,
           ...(x.price
@@ -165,8 +179,8 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
           </div>
           <figure className="hyb-hero-fig is-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/cards/sjw60-studio.webp" alt={`Voltec SJW-series 3-phase servo stabilizer, the range the ${x.kva} kVA belongs to`} width={1000} height={1000} />
-            <figcaption>Voltec SJW-series 3-phase servo stabilizer{x.kva !== 60 ? " (60 kVA shown)" : ""}</figcaption>
+            <img src={x.image ?? "/assets/cards/sjw60-studio.webp"} alt={x.image ? `Voltec ${x.model} ${x.kva} kVA 3-phase servo voltage stabilizer` : `Voltec SJW-series 3-phase servo stabilizer, the range the ${x.kva} kVA belongs to`} width={804} height={1400} />
+            <figcaption>{x.image ? `Voltec ${x.model}` : "Voltec SJW-series 3-phase servo stabilizer (60 kVA shown)"}</figcaption>
           </figure>
         </div>
       </section>

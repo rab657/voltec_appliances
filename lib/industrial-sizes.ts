@@ -10,7 +10,7 @@
 //   Pakistani grid, assembled in Voltec's own factory (large 3-phase units too). Any issue is
 //   fixed locally by Voltec's own team. 1-year warranty. Voltec imports itself, so it can import
 //   to a custom requirement. No months of waiting. Never "assembled/made in Lahore".
-// - Public prices: SJW 50 kVA Rs 340,000 · SJW 60 kVA Rs 450,000. Every other size: WhatsApp.
+// - Public prices: SJW 50 kVA Rs 340,000 · SJW 60 kVA Rs 450,000 · SJW 75 kVA Rs 515,000 (2026-12-30). Every other size: WhatsApp.
 // - Proof on record: SJW-60KVA on a laser-machine line (220–470V in, 380V ±3% out);
 //   SJW-75KVA at an offset printing press (365V in → 393V out, full press load, 15 Dec 2026).
 // - Output ±3% (never ±1%). No "pure/100% copper". No false superlatives.
@@ -32,6 +32,8 @@ export type IndustrialSize = {
   output?: string;
   uses: string[];
   proof?: string;
+  /** Studio photo of this exact unit; pages fall back to the SJW-60 photo. */
+  image?: string;
 };
 
 const s = (kva: number, kwFrom: number, kwUpTo: number, rest: Partial<IndustrialSize>): IndustrialSize => ({
@@ -56,12 +58,14 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
     productId: "vt-ind-50k",
     input: "260–450V 3-phase (150–260V per phase)",
     output: "385V ±3% (220V ±2.5% per phase)",
+    image: "/assets/cards/sjw50-studio.webp",
     uses: ["Factories and workshops", "Cold storage compressors", "Plazas, clinics and diagnostic centres", "3-phase solar inverters of 25–30 kW"],
   }),
   s(60, 30, 36, {
     price: 450000,
     productId: "vt-ind-60k",
     input: "220–470V 3-phase",
+    image: "/assets/cards/sjw60-studio.webp",
     output: "380V ±3% (adjustable)",
     uses: ["Laser cutting and laser welding lines", "CNC machines", "Lithium battery assembly lines", "Injection moulding machines"],
     proof: "Running a laser-machine production line at a lithium battery factory.",
@@ -70,6 +74,9 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
     uses: ["Injection moulding and plastic moulding factories", "Fiber laser cutting machines", "Textile power looms", "Hospital wings with CT or X-ray"],
   }),
   s(75, 38, 45, {
+    price: 515000,
+    productId: "vt-ind-75k",
+    image: "/assets/cards/sjw75-studio.webp",
     uses: ["Offset printing presses", "Factories with several large motors", "Flour and rice mills (small)", "Hospitals: CT scan and X-ray rooms"],
     proof: "Installed at an offset printing press: grid at 365V in, 393V out to the press, full load (December 2026).",
   }),

@@ -144,6 +144,7 @@ const THREE_PHASE: { id: string; kva: number }[] = [
   { id: "vt-svc-20k", kva: 20 },
   { id: "vt-ind-50k", kva: 50 },
   { id: "vt-ind-60k", kva: 60 },
+  { id: "vt-ind-75k", kva: 75 },
 ];
 // Solar inverters (Raheel's rule): up to 6 kW → SVC-10KVA (INV), over 6 up to
 // 10 kW → SVC-15KVA (INV), over 10 kW → sized on WhatsApp. Same as ~1.5× the

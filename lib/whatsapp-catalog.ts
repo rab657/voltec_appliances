@@ -34,6 +34,7 @@ const WA_IMAGE: Record<string, string> = {
   "vt-svc-30k-60v": "tnd30-studio",
   "vt-ind-50k": "sjw50-studio",
   "vt-ind-60k": "sjw60-studio",
+  "vt-ind-75k": "sjw75-studio",
   // 100–500 kVA are made to the load; the only photo was a cabinet labelled SJW-20KVA.
   "vt-ind-100k": "",
   "vt-ind-200k": "",

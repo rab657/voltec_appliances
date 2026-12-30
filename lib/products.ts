@@ -1239,6 +1239,73 @@ export const PRODUCTS: Product[] = [
       askLine: "Send your machine list and city. We reply the same day.",
     },
   },
+  // SJW-75KVA (Raheel 2026-12-30: "75kva 3-phase = Rs.515,000… website too… fix the image so it matches
+  // our website images"). Proof: offset printing press, grid 365V in → 393V out at full load (15 Dec 2026).
+  // Studio photo = the real cabinet cut out of the Dec poster onto white. Input range not confirmed:
+  // say "tell us your readings", never invent one.
+  {
+    id: "vt-ind-75k",
+    short: "Printing presses, big machines",
+    name: "Voltec 3-Phase SJW Industrial Stabilizer — 75kVA",
+    category: "3-Phase Industrial Stabilizers",
+    categoryId: "industrial",
+    tech: "SVC",
+    badge: "3-Phase",
+    tagline: "3-phase servo stabilizer for printing presses, moulding machines and factories with large motors.",
+    useFor: "A printing press, injection moulding machine or factory line of about 38–45 kW on a 3-phase supply",
+    highlight: ["75kVA", "3-phase"],
+    price: 515000,
+    description:
+      "When the voltage drops, a printing press or a moulding line stops mid-job and the material is wasted. The Voltec SJW-75KVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so the machines keep running on steady power. It runs about 38–45 kW of machines. One runs an offset printing press at full load today: grid at 365V in, 393V out. Assembled in Voltec's own factory from raw material customised for Pakistan's grid, fixed locally by Voltec's own engineers, with a 1-year warranty.",
+    image: "assets/cards/sjw75-studio.webp",
+    images: ["assets/cards/sjw75-studio.webp"],
+    features: [
+      "75 kVA, 3-phase: runs about 38–45 kW of machines",
+      "Buck & boost: fixes both low and high voltage, each phase on its own",
+      "Over / under-voltage and phase-failure protection",
+      "Delay before the load reconnects",
+      "Digital input and output meters",
+      "1 year warranty, fixed locally by Voltec's own team",
+    ],
+    specs: [
+      ["Technology", "SVC — 3-phase servo (SJW), buck & boost"],
+      ["Capacity", "75kVA, 3-phase"],
+      ["Typical load", "About 38–45 kW running"],
+      ["Output (3-phase)", "380–400V ±3% (set on site)"],
+      ["Input range", "Wide 3-phase input — send your lowest and highest readings and we confirm"],
+      ["On site", "Offset printing press: 365V in → 393V out, full load"],
+      ["Protection", "Over/under voltage, phase failure, delay time"],
+      ["Warranty", "1 year"],
+    ],
+    page: {
+      h1: "SJW-75KVA",
+      subtitle: "3-Phase Servo Stabilizer for Printing Presses and Factories",
+      eyebrow: "3-phase servo stabilizer · industrial",
+      lede: "Runs about 38–45 kW of machines on steady power. One runs an offset printing press at full load today: 365V in, 393V out.",
+      tiles: [["75 kVA", "3-phase"], ["38–45 kW", "Typical load"], ["380–400V ±3%", "Output"], ["365V → 393V", "On a press, full load"], ["Phase failure", "Cut-off"], ["1 year", "Warranty"]],
+      featuresTitle: "Built for big machines",
+      featureCards: [
+        { title: "Each phase on its own", text: "One weak phase does not drag the others down." },
+        { title: "Buck & boost", text: "Raises low voltage and brings high voltage down." },
+        { title: "Phase-failure cut-off", text: "Switches off if a phase drops, before motors burn." },
+        { title: "Delay before reconnect", text: "Waits before the machines come back on." },
+        { title: "Assembled in our own factory", text: "Raw material customised for Pakistan's grid. No months of waiting." },
+        { title: "Fixed locally", text: "Voltec's own engineers, 1-year warranty." },
+      ],
+      problemsTitle: "What a voltage drop does to a press",
+      problems: [
+        { title: "The job stops", text: "A press runs as one machine. One dip and the whole job stops, the paper is wasted." },
+        { title: "Motors overheat", text: "Low voltage or a missing phase makes big motors pull more current and run hot." },
+        { title: "Boards burn", text: "A spike when power returns damages drives and control boards." },
+      ],
+      fix: "the SJW-75KVA holds the machines at a steady 3-phase voltage and cuts off before damage reaches them.",
+      faqs: [
+        { q: "What can a 75 kVA run?", a: "About 38–45 kW of running load on 3-phase: an offset printing press, injection moulding machines, or a factory line with several large motors. Send your machine list on WhatsApp and we confirm the size." },
+        { q: "Is it imported? Who fixes it?", a: "Voltec imports the raw material from China, customised for Pakistan's grid, and assembles the SJW range in its own factory in Pakistan. Any issue is fixed locally by Voltec's own engineers, with a 1-year warranty, and you do not wait months for an import." },
+      ],
+      askLine: "Send your machine list and city. We reply the same day.",
+    },
+  },
   {
     id: "vt-ind-100k",
     short: "Factories and mills",

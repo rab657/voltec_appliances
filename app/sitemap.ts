@@ -1,3 +1,4 @@
+import { MACHINE_PAGES } from "@/lib/industrial-machines";
 import { HUB_PATH, INDUSTRIAL_SIZES, sizePath } from "@/lib/industrial-sizes";
 import { MEDICAL_PAGES } from "@/lib/medical-pages";
 import type { MetadataRoute } from "next";
@@ -36,6 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absUrl("/industrial"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: absUrl(HUB_PATH), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     ...INDUSTRIAL_SIZES.map((x) => ({ url: absUrl(sizePath(x)), lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 })),
+    ...MACHINE_PAGES.map((m) => ({ url: absUrl(`/industrial/${m.slug}`), lastModified: now, changeFrequency: "monthly" as const, priority: 0.8 })),
+    { url: absUrl("/industrial/3-phase-stabilizer-price-pakistan"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: absUrl("/solar"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     // Owns "stabilizer for solar inverter", hybrid and on-grid (2026-12-02): sizes, the public 10 kVA price, net metering.
     { url: absUrl("/stabilizer-for-solar-inverter"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },

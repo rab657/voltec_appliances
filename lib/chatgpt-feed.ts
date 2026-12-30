@@ -22,6 +22,7 @@ const FEED_IMAGES = new Set([
   "vt-avr-a100-r4",
   "vt-ind-50k",
   "vt-ind-60k",
+  "vt-ind-75k",
   "vt-eve-lf100",
 ]);
 
@@ -51,6 +52,7 @@ const FEED_COPY: Record<string, string> = {
   "vt-avr-a100-r4": AC("The Voltec A-100 R4 AC stabilizer", "100V, for severe low-voltage areas"),
   "vt-ind-50k": `The Voltec SJW-50KVA 3-phase servo stabilizer is built with high-quality parts: a high-quality copper coil and excellent raw materials. Protection: over- and under-voltage cut-off, phase-failure cut-off, and a delay before the load reconnects. A bypass switch for service, and digital volt and amp meters. Buck & boost: it raises low voltage and brings high voltage down, 150–260V per phase in, 220V ±2.5% out. For factories and any 3-phase load. ${TRUST} ${SERVICE}`,
   "vt-ind-60k": `The Voltec SJW-60KVA 3-phase servo stabilizer is built with high-quality parts: a high-quality copper coil and excellent raw materials. Protection: over- and under-voltage cut-off, phase-failure cut-off, and a delay before the load reconnects. Buck & boost with a double transformer: it boosts low voltage and cuts high voltage, 220–470V in, 380V ±3% out. For laser and CNC machines and factory lines. ${TRUST} ${SERVICE}`,
+  "vt-ind-75k": `The Voltec SJW-75KVA 3-phase servo stabilizer runs about 38–45 kW of machines: printing presses, injection moulding and factory lines with large motors. Each phase is corrected on its own (buck & boost). Protection: over- and under-voltage cut-off, phase-failure cut-off, and a delay before the load reconnects. One runs an offset printing press at full load: 365V in, 393V out. Assembled in Voltec's own factory from raw material customised for Pakistan's grid, fixed locally. ${TRUST} ${SERVICE}`,
   "vt-eve-lf100": "Genuine EVE LF100LA Grade-A lithium iron phosphate (LiFePO4) prismatic cell, 3.2V 100Ah, 5,000+ cycles, QR-traceable, direct from EVE Energy, with the batch test report. For battery pack assemblers, dealers and factories building lithium batteries. Excellent customer service: tested in front of you before you pay, and WhatsApp support 24/7. Voltec: trusted by government and defence institutions and Pakistani industry since 1995.",
 };
 
