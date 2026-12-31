@@ -7,7 +7,7 @@
 //
 // Owner facts (do not change without Raheel):
 // - Origin (2026-12-30, "super critical"): raw material imported from China, customised for the
-//   Pakistani grid, assembled in Voltec's own factory (large 3-phase units too). Any issue is
+//   Pakistani grid, made in Voltec's own factory at imported quality ("manufacturer & importer", 2027-01-01; large 3-phase units too). Any issue is
 //   fixed locally by Voltec's own team. 1-year warranty. Voltec imports itself, so it can import
 //   to a custom requirement. No months of waiting. Never "assembled/made in Lahore".
 // - Public prices: SJW 50 kVA Rs 340,000 · SJW 60 kVA Rs 450,000 · SJW 75 kVA Rs 515,000 (2026-12-30). Every other size: WhatsApp.
@@ -111,8 +111,8 @@ export const rs = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
 /** The origin story, as short points (Raheel, 2026-12-30). Used on every industrial page. */
 export const ORIGIN_POINTS: { t: string; d: string }[] = [
   {
-    t: "Assembled in our own factory",
-    d: "We import the raw material from China, customised for Pakistan's grid, and assemble the stabilizer in our own factory in Pakistan. Large 3-phase units too. That work stays in the local economy.",
+    t: "Imported quality, made in our own factory",
+    d: "We are a manufacturer and importer. We import the raw material from China, customised for Pakistan's grid, and make the stabilizer in our own factory in Pakistan. Large 3-phase units too. That work stays in the local economy.",
   },
   {
     t: "Fixed locally, by our own team",
@@ -120,7 +120,7 @@ export const ORIGIN_POINTS: { t: string; d: string }[] = [
   },
   {
     t: "No months of waiting",
-    d: "Because we assemble here, you do not wait months for a container. Tell us your load and we give you a delivery date.",
+    d: "Because we make it here, you do not wait months for a container. Tell us your load and we give you a delivery date.",
   },
   {
     t: "Custom requirement? We import it",

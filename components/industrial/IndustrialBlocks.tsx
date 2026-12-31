@@ -5,7 +5,7 @@ import { INDUSTRIAL_SIZES, ORIGIN_POINTS, SIZING_STEPS, rs, sizePath, type Indus
 // Shared sections for the 3-phase factory pages (hub + one page per size).
 // Server components; class names reuse the solar landing page styles (hyb-*, med-*).
 
-export function OriginSection({ title = "Assembled here. Fixed here." }: { title?: string }) {
+export function OriginSection({ title = "Made here. Fixed here." }: { title?: string }) {
   return (
     <section className="section" style={{ background: "var(--paper-2)" }}>
       <div className="container">
@@ -13,9 +13,9 @@ export function OriginSection({ title = "Assembled here. Fixed here." }: { title
           <div className="med-eyebrow">Why Voltec</div>
           <h2 className="med-h2">{title}</h2>
           <p className="med-body">
-            An imported stabilizer is fine until it breaks. Then the question is: who will fix it? Voltec imports the raw
-            material, customised for Pakistan&apos;s grid, and assembles in its own factory. So the parts, the engineers
-            and the warranty are all here.
+            An imported stabilizer is fine until it breaks. Then the question is: who will fix it? Voltec makes
+            it in its own factory, at imported quality, from raw material customised for Pakistan&apos;s grid. So the
+            parts, the engineers and the warranty are all here.
           </p>
         </div>
         <div className="hyb-why">
@@ -139,11 +139,11 @@ export function FinalCta({ size }: { size?: IndustrialSize }) {
 export const COMMON_FAQS: { q: string; a: string }[] = [
   {
     q: "Is it imported? Who fixes it if something goes wrong?",
-    a: "Voltec imports the raw material from China, customised for Pakistan's grid, and assembles the stabilizer in its own factory in Pakistan. If a unit has a problem, Voltec's own engineers fix it here, with parts in stock. You are not waiting for a part or a technician from abroad.",
+    a: "Voltec makes the stabilizer in its own factory in Pakistan, at imported quality. The raw material comes from China, customised for Pakistan's grid. If a unit has a problem, Voltec's own engineers fix it here, with parts in stock. You are not waiting for a part or a technician from abroad.",
   },
   {
     q: "How long is the delivery time?",
-    a: "Because Voltec assembles locally, you do not wait months for an import. Send your load and city on WhatsApp and we give you a delivery date. Sizes in stock go out within days; larger or custom units take longer, and we tell you the date before you order.",
+    a: "Because Voltec makes it locally, you do not wait months for an import. Send your load and city on WhatsApp and we give you a delivery date. Sizes in stock go out within days; larger or custom units take longer, and we tell you the date before you order.",
   },
   {
     q: "Can you make a custom size or input range?",

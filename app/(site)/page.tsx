@@ -40,11 +40,11 @@ const HOME_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Do you deliver across Pakistan?",
-    a: "Yes. Voltec Appliances is a nationwide Pakistani brand, in power equipment since 1995: order from any product page on WhatsApp and we deliver to your city (Lahore by our own team, every other city by cargo). Head office and showroom: Lahore. Our servo (SVC) stabilizers, three-phase systems and EVE cells are imported; our AVR relay stabilizers are made in Pakistan. We also supply bulk and export orders to the UAE and China. Message us on WhatsApp at +92 321 1644447 for stock, pricing and freight.",
+    a: "Yes. Voltec Appliances is a nationwide Pakistani brand, in power equipment since 1995: order from any product page on WhatsApp and we deliver to your city (Lahore by our own team, every other city by cargo). Head office and showroom: Lahore. We are a manufacturer and importer: servo stabilizers from 10 kVA up, three-phase systems and AVR relay stabilizers are made in our own factory in Pakistan, and EVE cells are imported directly. We also supply bulk and export orders to the UAE and China. Message us on WhatsApp at +92 321 1644447 for stock, pricing and freight.",
   },
   {
     q: "Do you supply businesses, factories and bulk orders?",
-    a: "Yes. Alongside home stabilizers and cells, we import three-phase industrial voltage stabilizers (100–500 kVA and up), made to your spec, and supply EVE cells, PCB relays and LED modules in bulk for installers, manufacturers and exporters. Send us your load list or requirement and our engineers will quote it.",
+    a: "Yes. Alongside home stabilizers and cells, we make three-phase industrial voltage stabilizers (50 kVA and above) in our own factory, to your spec, and supply EVE cells, PCB relays and LED modules in bulk for installers, manufacturers and exporters. Send us your load list or requirement and our engineers will quote it.",
   },
 ];
 

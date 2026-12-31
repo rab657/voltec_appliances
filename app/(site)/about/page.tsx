@@ -5,7 +5,7 @@ import { getT } from "@/lib/i18n-server";
 export const metadata: Metadata = {
   title: "About — Steady power since 1995",
   description:
-    "From a one-room Lahore workshop in the 1980s to one of Pakistan's most trusted power-equipment names — imported servo (SVC), inverter (IGBT) and SCR stabilizers, genuine EVE lithium cells, three-phase industrial systems and Pakistan-made AVR relay stabilizers, serving Pakistan, the UAE and China.",
+    "From a one-room Lahore workshop in the 1980s to one of Pakistan's most trusted power-equipment names. Manufacturer and importer since 1995: servo and three-phase stabilizers made in our own factory, and genuine EVE lithium cells.",
   alternates: { canonical: "/about" },
 };
 

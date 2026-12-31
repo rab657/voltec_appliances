@@ -1111,7 +1111,7 @@ export const PRODUCTS: Product[] = [
     highlight: ["50kVA", "3-phase"],
     price: 340000,
     description:
-      "Voltage swings burn motors and stop machines, and the repair costs far more than protection. Assembled in Voltec's own factory from raw material customised for Pakistan's grid, this SJW 50kVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so your whole setup keeps running on stable power. It holds a steady output from 220V to 490V three-phase input, and cuts off on over- or under-voltage and on phase failure before damage reaches the load. Built for factories, workshops, cold storage, commercial buildings, clinics and plazas.",
+      "Voltage swings burn motors and stop machines, and the repair costs far more than protection. Made in Voltec's own factory from raw material customised for Pakistan's grid, this SJW 50kVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so your whole setup keeps running on stable power. It holds a steady output from 220V to 490V three-phase input, and cuts off on over- or under-voltage and on phase failure before damage reaches the load. Built for factories, workshops, cold storage, commercial buildings, clinics and plazas.",
     // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
     image: "assets/cards/sjw50-studio.webp",
     images: ["assets/cards/sjw50-studio.webp"],
@@ -1160,7 +1160,7 @@ export const PRODUCTS: Product[] = [
       },
       faqs: [
         { q: "50 kVA or 60 kVA?", a: "Send the list of your machines with their kW on WhatsApp and we will size it with you. For laser and CNC lines, see the SJW-60KVA." },
-        { q: "Is it imported? Who fixes it?", a: "Voltec imports the raw material from China, customised for Pakistan's grid, and assembles the SJW range in its own factory in Pakistan. Any issue is fixed locally by Voltec's own engineers, with a 1-year warranty, and you do not wait months for an import." },
+        { q: "Is it imported? Who fixes it?", a: "Voltec makes the SJW range in its own factory in Pakistan, at imported quality. The raw material comes from China, customised for Pakistan's grid. Any issue is fixed locally by Voltec's own engineers, with a 1-year warranty, and you do not wait months for an import." },
       ],
       askLine: "Send your machine list and city. We reply the same day.",
     },
@@ -1182,7 +1182,7 @@ export const PRODUCTS: Product[] = [
     // Public price (Raheel, 2026-12-04: "make this Rs.450,000"; was 425,000).
     price: 450000,
     description:
-      "Laser and CNC machines stop, or get damaged, when the voltage swings. Assembled in Voltec's own factory, this SJW 60kVA three-phase servo stabilizer uses buck & boost with a double transformer: it boosts low voltage and cuts high voltage, and holds the output at 380V ±3% from 220V to 490V input. It cuts off on over- or under-voltage and on phase failure, and waits a set delay before it reconnects the load. The video shows one running a laser-machine production line.",
+      "Laser and CNC machines stop, or get damaged, when the voltage swings. Made in Voltec's own factory at imported quality, this SJW 60kVA three-phase servo stabilizer uses buck & boost with a double transformer: it boosts low voltage and cuts high voltage, and holds the output at 380V ±3% from 220V to 490V input. It cuts off on over- or under-voltage and on phase failure, and waits a set delay before it reconnects the load. The video shows one running a laser-machine production line.",
     // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
     image: "assets/cards/sjw60-studio.webp",
     images: ["assets/cards/sjw60-studio.webp"],
@@ -1234,7 +1234,7 @@ export const PRODUCTS: Product[] = [
       liveCta: "Watch it on a laser line",
       faqs: [
         { q: "What can it run?", a: "A laser or CNC line, or a workshop on a 3-phase supply. Send the kW of your machines on WhatsApp and we will check the size." },
-        { q: "Is it imported? Who fixes it?", a: "Voltec imports the raw material from China, customised for Pakistan's grid, and assembles the SJW range in its own factory in Pakistan. Any issue is fixed locally by Voltec's own engineers, with a 1-year warranty, and you do not wait months for an import." },
+        { q: "Is it imported? Who fixes it?", a: "Voltec makes the SJW range in its own factory in Pakistan, at imported quality. The raw material comes from China, customised for Pakistan's grid. Any issue is fixed locally by Voltec's own engineers, with a 1-year warranty, and you do not wait months for an import." },
       ],
       askLine: "Send your machine list and city. We reply the same day.",
     },
@@ -1255,7 +1255,7 @@ export const PRODUCTS: Product[] = [
     highlight: ["75kVA", "3-phase"],
     price: 515000,
     description:
-      "When the voltage drops, a printing press or a moulding line stops mid-job and the material is wasted. The Voltec SJW-75KVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so the machines keep running on steady power. It runs about 38–45 kW of machines. One runs an offset printing press at full load today: grid at 365V in, 393V out. Assembled in Voltec's own factory from raw material customised for Pakistan's grid, fixed locally by Voltec's own engineers, with a 1-year warranty.",
+      "When the voltage drops, a printing press or a moulding line stops mid-job and the material is wasted. The Voltec SJW-75KVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so the machines keep running on steady power. It runs about 38–45 kW of machines. One runs an offset printing press at full load today: grid at 365V in, 393V out. Made in Voltec's own factory from raw material customised for Pakistan's grid, fixed locally by Voltec's own engineers, with a 1-year warranty.",
     image: "assets/cards/sjw75-studio.webp",
     images: ["assets/cards/sjw75-studio.webp"],
     // Raheel's own clips (2026-12-30: "we have the inside view + explanation video… usage"):
@@ -1292,7 +1292,7 @@ export const PRODUCTS: Product[] = [
         { title: "Buck & boost", text: "Raises low voltage and brings high voltage down." },
         { title: "Phase-failure cut-off", text: "Switches off if a phase drops, before motors burn." },
         { title: "Delay before reconnect", text: "Waits before the machines come back on." },
-        { title: "Assembled in our own factory", text: "Raw material customised for Pakistan's grid. No months of waiting." },
+        { title: "Made in our own factory", text: "Imported quality. Raw material customised for Pakistan's grid. No months of waiting." },
         { title: "Fixed locally", text: "Voltec's own engineers, 1-year warranty." },
       ],
       problemsTitle: "What a voltage drop does to a press",
@@ -1310,12 +1310,12 @@ export const PRODUCTS: Product[] = [
       liveCta: "Watch it on a printing press",
       live2: {
         title: "Inside the SJW-75KVA.",
-        text: "Open the door: one servo-driven coil for each phase, each with its own control board, so every phase is corrected on its own. Breakers and contactors on the panel, and a clear input and output terminal block for a clean install. Assembled in Voltec's own factory, so our engineers know every part and fix it locally.",
+        text: "Open the door: one servo-driven coil for each phase, each with its own control board, so every phase is corrected on its own. Breakers and contactors on the panel, and a clear input and output terminal block for a clean install. Made in Voltec's own factory, so our engineers know every part and fix it locally.",
         stats: [["3", "Servo coils, one per phase"], ["Own board", "Per phase"], ["Local", "Repair and parts"]],
       },
       faqs: [
         { q: "What can a 75 kVA run?", a: "About 38–45 kW of running load on 3-phase: an offset printing press, injection moulding machines, or a factory line with several large motors. Send your machine list on WhatsApp and we confirm the size." },
-        { q: "Is it imported? Who fixes it?", a: "Voltec imports the raw material from China, customised for Pakistan's grid, and assembles the SJW range in its own factory in Pakistan. Any issue is fixed locally by Voltec's own engineers, with a 1-year warranty, and you do not wait months for an import." },
+        { q: "Is it imported? Who fixes it?", a: "Voltec makes the SJW range in its own factory in Pakistan, at imported quality. The raw material comes from China, customised for Pakistan's grid. Any issue is fixed locally by Voltec's own engineers, with a 1-year warranty, and you do not wait months for an import." },
       ],
       askLine: "Send your machine list and city. We reply the same day.",
     },

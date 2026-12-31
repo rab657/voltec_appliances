@@ -14,7 +14,7 @@ import Showcase from "@/components/showcase/Showcase";
 import CellsHub from "@/components/showcase/CellsHub";
 import JsonLd from "@/components/JsonLd";
 import ViewItemTracker from "@/components/ViewItemTracker";
-import { SITE, absUrl, VOLTEC_ORG } from "@/lib/site";
+import { SITE, absUrl, VOLTEC_ORG, isVoltecMade } from "@/lib/site";
 import { productOffer } from "@/lib/product-offer";
 import { getMediaMap, resolveProducts } from "@/lib/product-media";
 
@@ -97,7 +97,7 @@ export default async function ShowcasePage({
                         sku: p.id.toUpperCase(),
                         brand: { "@type": "Brand", name: SITE.shortName },
                         image: absUrl(`/${p.image}`),
-                        ...(p.tech === "AVR" ? { manufacturer: VOLTEC_ORG } : {}),
+                        ...(isVoltecMade(p) ? { manufacturer: VOLTEC_ORG } : {}),
                         url: absUrl(`/products/${p.id}`),
                         additionalProperty: p.specs.map(([k, v]) => ({
                           "@type": "PropertyValue",

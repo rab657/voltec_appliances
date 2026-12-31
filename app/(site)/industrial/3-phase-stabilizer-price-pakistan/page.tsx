@@ -25,7 +25,7 @@ const DRIVERS: { t: string; d: string }[] = [
   { t: "Each phase corrected", d: "A proper 3-phase servo corrects every phase on its own, so one weak phase does not drag the others down. Cheaper designs may not." },
   { t: "Protection", d: "Phase-failure cut-off, over and under voltage cut-off and a delay before reconnect protect your motors. Check they are included." },
   { t: "Warranty and local repair", d: "The real cost of a stabilizer shows when it breaks. Ask who repairs it, where, and how fast. Voltec repairs locally with its own engineers." },
-  { t: "Delivery time", d: "An import can take months. Voltec assembles in its own factory, so you get a delivery date in days." },
+  { t: "Delivery time", d: "An import can take months. Voltec makes them in its own factory, so you get a delivery date in days." },
 ];
 
 export const metadata: Metadata = {
@@ -54,7 +54,7 @@ export default async function ThreePhasePricePage() {
     ...COMMON_FAQS.slice(0, 3),
     {
       q: "3 phase stabilizer ki qeemat Pakistan mein kitni hai?",
-      a: `Voltec ke rates: 50 kVA ${rs(340000)}, 60 kVA ${rs(450000)}, 75 kVA ${rs(515000)}. Baqi sizes ka rate WhatsApp par usi din. Apni factory mein assemble, koi masla ho to yahin theek, 1 saal warranty.`,
+      a: `Voltec ke rates: 50 kVA ${rs(340000)}, 60 kVA ${rs(450000)}, 75 kVA ${rs(515000)}. Baqi sizes ka rate WhatsApp par usi din. Imported quality, apni factory mein tayyar, koi masla ho to yahin theek, 1 saal warranty.`,
     },
   ];
 
@@ -90,7 +90,7 @@ export default async function ThreePhasePricePage() {
           <h1>3-phase stabilizer price in Pakistan</h1>
           <p className="page-lede">
             Voltec publishes its prices. <strong>50 kVA {rs(340000)} · 60 kVA {rs(450000)} · 75 kVA {rs(515000)}</strong>, each
-            with a 1-year warranty, assembled in our own factory and repaired locally. Every other size is priced on WhatsApp the
+            with a 1-year warranty, made in our own factory and repaired locally. Every other size is priced on WhatsApp the
             same day.
           </p>
         </div>

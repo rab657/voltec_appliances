@@ -19,7 +19,7 @@ const UPDATED = "30 December 2026";
 const UPDATED_ISO = "2026-12-30";
 const TITLE = "3 Phase Servo Voltage Stabilizer for Factories in Pakistan: Sizes & Price";
 const DESCRIPTION =
-  "Industrial 3-phase servo stabilizers for factories, CNC, laser, injection moulding, printing and textile: 30 to 200 kVA and custom. Assembled in Voltec's own factory, fixed locally, 1-year warranty. 50 kVA Rs 340,000 · 60 kVA Rs 450,000 · 75 kVA Rs 515,000.";
+  "Industrial 3-phase servo stabilizers for factories, CNC, laser, injection moulding, printing and textile: 30 to 200 kVA and custom. Made in Voltec's own factory, fixed locally, 1-year warranty. 50 kVA Rs 340,000 · 60 kVA Rs 450,000 · 75 kVA Rs 515,000.";
 
 const MACHINES: { t: string; d: string }[] = [
   { t: "CNC and laser machines", d: "Laser cutters, laser welders and CNC routers stop mid-job on a voltage dip, and drives burn on a spike. 60 kVA runs a laser line today." },
@@ -36,7 +36,7 @@ const FACTS: [string, string][] = [
   ["Output", "380–400V 3-phase ±3%"],
   ["Protection", "Over and under voltage, phase failure, delay before reconnect, digital volt and amp meters"],
   ["Price", `SJW-50KVA ${rs(340000)} · SJW-60KVA ${rs(450000)} · SJW-75KVA ${rs(515000)} · other sizes on WhatsApp the same day`],
-  ["Made", "Raw material imported from China, customised for Pakistan's grid, assembled in Voltec's own factory"],
+  ["Made", "In Voltec's own factory in Pakistan, from imported raw material customised for Pakistan's grid"],
   ["Service", "Fixed locally by Voltec's own engineers · 1-year warranty · delivered anywhere in Pakistan"],
   ["Seller", "Voltec Appliances, since 1995 · WhatsApp 0321 1644447"],
 ];
@@ -56,7 +56,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Do you have 65 kVA and 75 kVA stabilizers?",
-    a: "Yes. Voltec supplies 65 kVA and 75 kVA 3-phase servo stabilizers. A Voltec 75 kVA (SJW-75KVA, Rs 515,000) runs an offset printing press at full load (grid 365V in, 393V out). Because Voltec assembles in its own factory, in-between sizes like 65 and 75 kVA are not a problem.",
+    a: "Yes. Voltec supplies 65 kVA and 75 kVA 3-phase servo stabilizers. A Voltec 75 kVA (SJW-75KVA, Rs 515,000) runs an offset printing press at full load (grid 365V in, 393V out). Because Voltec makes them in its own factory, in-between sizes like 65 and 75 kVA are not a problem.",
   },
   {
     q: "Servo or static stabilizer for a factory?",
@@ -136,7 +136,7 @@ export default async function ThreePhaseHubPage() {
             <p className="page-lede" style={{ maxWidth: "58ch" }}>
               One voltage drop can stop your whole production line. A Voltec 3-phase servo stabilizer corrects{" "}
               <strong>each phase on its own</strong> and keeps your machines at a steady 380–400V. From 30 to 200 kVA, and
-              bigger to order. <strong>Assembled in our own factory, fixed locally, 1-year warranty.</strong>
+              bigger to order. <strong>Made in our own factory, fixed locally, 1-year warranty.</strong>
             </p>
             <div className="hyb-price-line">
               <span>

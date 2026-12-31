@@ -44,7 +44,7 @@ export default function MachineView({ m, homeLabel }: { m: MachinePage; homeLabe
             <div className="med-eyebrow">{m.eyebrow}</div>
             <h1>{m.h1}</h1>
             <p className="page-lede" style={{ maxWidth: "58ch" }}>
-              {m.lede} <strong>Assembled in our own factory, fixed locally, 1-year warranty.</strong>
+              {m.lede} <strong>Made in our own factory, fixed locally, 1-year warranty.</strong>
             </p>
             <div className="med-cta">
               <WhatsAppButton lead from={m.slug} productName={m.h1} message={m.wa}>

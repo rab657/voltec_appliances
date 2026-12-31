@@ -14,7 +14,7 @@ import { SpecsSection, FeaturesSection, ProblemSection, ExtraSection, LiveSectio
 import "@/styles/stabilizer.css";
 import "@/styles/pdp.css";
 import "@/styles/pdp2.css";
-import { SITE, absUrl, VOLTEC_ORG } from "@/lib/site";
+import { SITE, absUrl, VOLTEC_ORG, isVoltecMade } from "@/lib/site";
 import { productOffer } from "@/lib/product-offer";
 import { rescueProduct } from "@/lib/slug-rescue";
 import { getT, getContent } from "@/lib/i18n-server";
@@ -209,8 +209,8 @@ export default async function ProductDetailPage({
             // on the Offer); every other line is sold under the Voltec name.
             brand: { "@type": "Brand", name: /^EVE\b/.test(product.name) ? "EVE" : SITE.shortName },
             image: absUrl(`/${product.image}`),
-            // Voltec makes the AVR A-series; the other lines are imported (brand stays Voltec).
-            ...(product.tech === "AVR" ? { manufacturer: VOLTEC_ORG } : {}),
+            // Only the lines Voltec makes itself carry it as manufacturer (brand stays Voltec).
+            ...(isVoltecMade(product) ? { manufacturer: VOLTEC_ORG } : {}),
             additionalProperty: product.specs.map(([k, v]) => ({
               "@type": "PropertyValue",
               name: k,

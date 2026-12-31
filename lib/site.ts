@@ -5,7 +5,7 @@ export const SITE = {
   shortName: "Voltec",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://voltecappliances.com",
   description:
-    "Manufacturer & importer of voltage stabilizers and lithium cells. Servo motor (SVC) stabilizers, three-phase industrial systems and AVR relay stabilizers, plus genuine EVE LiFePO4 lithium cells as an authorised EVE distributor. SCR and IGBT stabilizers coming soon. A nationwide Pakistani brand since 1995: order on the website via WhatsApp, delivered anywhere in Pakistan. Head office and showroom in Lahore; bulk and export supply to the UAE and China.",
+    "Manufacturer & importer of voltage stabilizers and lithium cells. Servo motor stabilizers from 10 kVA up and three-phase industrial stabilizers made in our own factory in Pakistan at imported quality, AVR relay stabilizers, plus genuine EVE LiFePO4 lithium cells as an authorised EVE distributor. SCR and IGBT stabilizers coming soon. A nationwide Pakistani brand since 1995: order on the website via WhatsApp, delivered anywhere in Pakistan. Head office and showroom in Lahore; bulk and export supply to the UAE and China.",
   locale: "en-PK",
   // Primary line — Pakistan sales + WhatsApp. Every PK-facing CTA uses this.
   phone: "+92-321-1644447",
@@ -61,6 +61,11 @@ export const SITE = {
     iban: "PK17UNIL0109000203486113",
   },
 } as const;
+
+/** Lines Voltec makes in its own factory (Raheel, 2026-12-31): servo from 10 kVA up,
+ *  3-phase industrial, and the AVR relay A-series. Smaller servo units, cells and parts are not. */
+export const isVoltecMade = (p: { id: string; tech?: string }) =>
+  p.tech === "AVR" || /^vt-(ind-\d+k|svc-(10|15|20|30)k)/.test(p.id);
 
 export const VOLTEC_ORG = {
   "@type": "Organization",

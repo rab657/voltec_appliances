@@ -652,9 +652,9 @@ export interface FamilyMeta {
   /** Optional positioning tag, e.g. "Latest generation". */
   tag?: string;
   /** Optional override for the origin chip's i18n key. Defaults to
-   *  "cfg.imported" — servo (SVC), IGBT, SCR, 3-phase and the cells are all imported
-   *  (user, 2026-09-18). Only the AVR relay A-series is Voltec-made and carries
-   *  "cfg.madepk" ("Made in Pakistan"). Never a "Built in Lahore" chip on an imported line. */
+   *  "cfg.imported" (cells, IGBT, SCR, parts). 3-phase = "cfg.mfg" and servo = "cfg.mfg10"
+   *  (made in our own factory from 10 kVA up; user, 2026-12-31). The AVR relay A-series
+   *  carries "cfg.madepk" ("Made in Pakistan"). Never a "Built in Lahore" chip. */
   originTagKey?: string;
   /** Search-result title for /showcase/<slug>, WITHOUT the brand suffix (the
    *  layout template appends "| Voltec Appliances"). Set this per range: the old
@@ -706,27 +706,28 @@ export const FAMILIES: FamilyMeta[] = [
     key: "industrial",
     seoTitle: "3-Phase Industrial Voltage Stabilizers — 100 to 500 kVA",
     seoDescription:
-      "Imported SJW-series three-phase stabilizers from 100 kVA to 500 kVA and beyond, made to your load. Tender documentation, engineer-led sizing, install and service.",
+      "SJW-series three-phase stabilizers, made in our own factory to your load. Imported quality, fixed locally. Tender documentation, engineer-led sizing, install and service.",
     name: "3-Phase Industrial Systems",
     category: "3-Phase Industrial",
     categoryId: "industrial",
     blurb: "Three-phase SJW-series systems, built to order — heavy servo stabilizers, line conditioners and buck-boost from 100kVA to 500kVA and up. Made to fit your plant.",
     image: "assets/industrial-sjw.png",
     tag: "Custom-built",
+    originTagKey: "cfg.mfg",
   },
   {
     slug: "svc",
     key: "stab-svc",
     seoTitle: "Servo Stabilizer SVC Series: Specs, Models & Features (1–30 kVA)",
     seoDescription:
-      "Imported servo motor (SVC) stabilizers from 1 kVA to 30 kVA for homes, shops and solar inverters. High-quality copper coil, wide input range, 1-year warranty.",
+      "Servo motor (SVC) stabilizers, 1 to 30 kVA, for homes, shops and solar inverters. 10 kVA and up made in our own factory at imported quality. 1-year warranty.",
     name: "Servo Motor Stabilizers (SVC)",
     category: "Voltage Stabilizers",
     categoryId: "stabilizers",
     blurb: "SVC servo motor control. Smooth, stepless correction sized to keep home appliances, ACs and electronics safe.",
     image: "assets/svc-stabilizer.png",
     tag: "Best seller",
-    originTagKey: "cfg.imported",
+    originTagKey: "cfg.mfg10",
   },
   {
     slug: "scr",

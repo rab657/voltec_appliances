@@ -18,8 +18,8 @@ const PILLARS: { id: string; title: string; body: string; points: string[] }[] =
   {
     id: "stabilizers",
     title: "Voltage stabilizers — every technology",
-    body: "Servo (SVC) for whole buildings and heavy 3-phase for plants — raw material imported and customised for Pakistan's grid, assembled in our own factory — plus our own AVR relay stabilizers for single machines. Solid-state SCR and IGBT units are coming soon — pre-orders are open.",
-    points: ["Servo (SVC) — 10–500 kVA, assembled in our own factory", "SCR / IGBT solid-state — coming soon, pre-order open", "AVR relay — single appliances & machines", "High-quality copper coil, 1-year warranty"],
+    body: "Servo (SVC) for whole buildings and heavy 3-phase for plants — imported quality, made in our own factory for Pakistan's grid — plus our own AVR relay stabilizers for single machines. Solid-state SCR and IGBT units are coming soon — pre-orders are open.",
+    points: ["Servo (SVC) — 10–500 kVA, made in our own factory", "SCR / IGBT solid-state — coming soon, pre-order open", "AVR relay — single appliances & machines", "High-quality copper coil, 1-year warranty"],
   },
   {
     id: "energy-storage",
@@ -30,7 +30,7 @@ const PILLARS: { id: string; title: string; body: string; points: string[] }[] =
   {
     id: "industrial",
     title: "3-phase industrial systems",
-    body: "SJW-series three-phase servo stabilizers from 30 kVA to 200 kVA, and bigger to order — assembled in our own factory, fixed locally by our own engineers, 1-year warranty. No months of waiting for an import.",
+    body: "SJW-series three-phase servo stabilizers from 30 kVA to 200 kVA, and bigger to order — made in our own factory, fixed locally by our own engineers, 1-year warranty. No months of waiting for an import.",
     points: ["30 · 40 · 50 · 60 · 65 · 75 · 100 · 150 · 200 kVA", "380–400 V ±3% output, each phase corrected", "Custom input range or size: we import to order", "Install, bypass & service contracts"],
   },
 ];
@@ -51,11 +51,11 @@ const TENDER: { title: string; desc: string }[] = [
 const FAQS: { q: string; a: string }[] = [
   {
     q: "Do you supply for government or corporate tenders?",
-    a: "Yes. Voltec is a nationwide importer and manufacturer, in business since 1995, supplying industrial, corporate and institutional buyers across Pakistan. We prepare complete tender documentation — specifications, datasheets and compliance papers — and quote against your BOQ, for stabilizers and for lithium batteries, cells and energy storage. Message us your requirement and we respond with specs and pricing.",
+    a: "Yes. Voltec is a nationwide manufacturer and importer, in business since 1995, supplying industrial, corporate and institutional buyers across Pakistan. We prepare complete tender documentation — specifications, datasheets and compliance papers — and quote against your BOQ, for stabilizers and for lithium batteries, cells and energy storage. Message us your requirement and we respond with specs and pricing.",
   },
   {
     q: "What size three-phase stabilizer does my factory or project need?",
-    a: "Add the running kW of your machines and multiply by about 1.6–2 for kVA (power factor plus motor start-up). Voltec SJW-series three-phase servo stabilizers come in 30 to 200 kVA, assembled in our own factory, and bigger or custom sizes are built to order. See sizes and prices at voltecappliances.com/industrial/3-phase-servo-stabilizer, or send your load list on WhatsApp and our engineers will size and quote it.",
+    a: "Add the running kW of your machines and multiply by about 1.6–2 for kVA (power factor plus motor start-up). Voltec SJW-series three-phase servo stabilizers come in 30 to 200 kVA, made in our own factory, and bigger or custom sizes are built to order. See sizes and prices at voltecappliances.com/industrial/3-phase-servo-stabilizer, or send your load list on WhatsApp and our engineers will size and quote it.",
   },
   {
     q: "Are your lithium cells genuine EVE, and can you supply in bulk?",
@@ -70,7 +70,7 @@ const FAQS: { q: string; a: string }[] = [
 export const metadata: Metadata = {
   title: "Voltage Stabilizers, Lithium Cells & Industrial Power — Bulk & Tenders | Voltec",
   description:
-    "Importer & manufacturer since 1995 — voltage stabilizers (servo, 3-phase 50–500 kVA+), genuine EVE Grade-A LiFePO4 lithium batteries and cells for solar energy storage. Bulk, dealer, corporate & government tender supply across Pakistan. Full documentation, install & service.",
+    "Manufacturer & importer since 1995 — voltage stabilizers (servo, 3-phase 50–500 kVA+), genuine EVE Grade-A LiFePO4 lithium batteries and cells for solar energy storage. Bulk, dealer, corporate & government tender supply across Pakistan. Full documentation, install & service.",
   alternates: { canonical: "/industrial" },
   openGraph: {
     type: "website",
@@ -111,9 +111,9 @@ export default async function IndustrialPage() {
               <div className="med-eyebrow">For industry, corporates, dealers &amp; tenders</div>
               <h1>Stabilizers, lithium cells &amp; industrial power — at scale</h1>
               <p className="page-lede">
-                A nationwide <strong>manufacturer &amp; importer since 1995</strong>. We import the raw material,
-                customised for Pakistan&apos;s grid, and assemble servo and heavy 3-phase stabilizers in our
-                own factory — so any issue is fixed locally — and directly import genuine <strong>Grade-A EVE lithium cells</strong> and energy-storage
+                A nationwide <strong>manufacturer &amp; importer since 1995</strong>. We make servo
+                and heavy 3-phase stabilizers in our own factory, at imported quality, for Pakistan&apos;s grid —
+                so any issue is fixed locally — and directly import genuine <strong>Grade-A EVE lithium cells</strong> and energy-storage
                 systems. We supply industry, corporates, dealers and government tenders nationwide,
                 with full documentation, installation and service.
               </p>
@@ -137,7 +137,7 @@ export default async function IndustrialPage() {
       <section className="section hairline-top hairline-bot">
         <div className="container">
           <div className="med-stats">
-            <div className="med-stat"><strong>1995</strong><span>Importer &amp; maker since</span></div>
+            <div className="med-stat"><strong>1995</strong><span>Manufacturer &amp; importer since</span></div>
             <div className="med-stat"><strong>100–500kVA+</strong><span>Stabilizers built to order</span></div>
             <div className="med-stat"><strong>Grade-A</strong><span>Genuine EVE LiFePO4</span></div>
             <div className="med-stat"><strong>24/7</strong><span>Industrial duty</span></div>
@@ -151,7 +151,7 @@ export default async function IndustrialPage() {
           <div className="med-narrow" style={{ marginBottom: 28 }}>
             <h2 className="med-h2">What we supply at scale</h2>
             <p className="med-body">
-              One partner for power quality and storage — assembled in our own factory or imported, stocked, delivered and serviced across Pakistan,
+              One partner for power quality and storage — made in our own factory or imported, stocked, delivered and serviced across Pakistan,
               quoted against your load, BOQ or tender.
             </p>
           </div>
@@ -180,7 +180,7 @@ export default async function IndustrialPage() {
           <div className="med-narrow" style={{ marginBottom: 28 }}>
             <h2 className="med-h2">3-phase stabilizers — sized to your load</h2>
             <p className="med-body">
-              Assembled in our own factory against your connected load, with headroom for motor start-up. Not sure
+              Made in our own factory against your connected load, with headroom for motor start-up. Not sure
               of the size? Send us your load list or single-line diagram and our engineers size it — free.
             </p>
           </div>

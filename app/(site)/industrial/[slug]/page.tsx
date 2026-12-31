@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/industrial/[slug]
     const path = `/industrial/${m.slug}`;
     return {
       title: m.title,
-      description: `${m.lede.slice(0, 150)} Sizes and prices, assembled in Voltec's own factory, 1-year warranty.`,
+      description: `${m.lede.slice(0, 150)} Sizes and prices, made in Voltec's own factory, 1-year warranty.`,
       alternates: { canonical: path },
       openGraph: { type: "website", title: m.title, url: absUrl(path), images: [{ url: absUrl("/assets/cards/sjw75-studio.webp") }] },
     };
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/industrial/[slug]
   const title = titleOf(x.kva, x.price);
   const description = `${x.kva} kVA 3-phase servo voltage stabilizer for ${x.uses.slice(0, 2).join(" and ").toLowerCase()}: runs about ${x.kwFrom}–${x.kwUpTo} kW. ${
     x.price ? `${rs(x.price)}. ` : "Price on WhatsApp the same day. "
-  }Assembled in Voltec's own factory, fixed locally, 1-year warranty.`;
+  }Made in Voltec's own factory, fixed locally, 1-year warranty.`;
   return {
     title,
     description,
@@ -70,7 +70,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
     ["Output", x.output ?? "380–400V 3-phase ±3%"],
     ["Protection", "Over and under voltage, phase failure, delay before reconnect, digital volt and amp meters"],
     ["Price", x.price ? `${rs(x.price)} (December 2026)` : "On WhatsApp, the same day"],
-    ["Made", "Raw material imported from China, customised for Pakistan's grid, assembled in Voltec's own factory"],
+    ["Made", "In Voltec's own factory in Pakistan, from imported raw material customised for Pakistan's grid"],
     ["Service", "Fixed locally by Voltec's own engineers · 1-year warranty · delivered anywhere in Pakistan"],
   ];
 
@@ -92,7 +92,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
     ...COMMON_FAQS,
     {
       q: `${x.kva} kVA stabilizer kitne kW chala sakta hai?`,
-      a: `Taqreeban ${x.kwFrom} se ${x.kwUpTo} kW tak ka chalta load, 3-phase. Rate ${x.price ? rs(x.price) : "WhatsApp par usi din"}. Apni factory mein assemble hota hai, koi masla ho to yahin theek hota hai, 1 saal warranty.`,
+      a: `Taqreeban ${x.kwFrom} se ${x.kwUpTo} kW tak ka chalta load, 3-phase. Rate ${x.price ? rs(x.price) : "WhatsApp par usi din"}. Imported quality, apni factory mein tayyar hota hai, koi masla ho to yahin theek hota hai, 1 saal warranty.`,
     },
   ];
 
@@ -114,7 +114,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
           name: `Voltec ${x.model} ${x.kva} kVA 3-phase servo voltage stabilizer`,
           brand: { "@type": "Brand", name: "Voltec" },
           image: absUrl(x.image ?? "/assets/cards/sjw60-studio.webp"),
-          description: `${x.kva} kVA 3-phase servo voltage stabilizer for about ${x.kwFrom}–${x.kwUpTo} kW. Assembled in Voltec's own factory in Pakistan, 1-year warranty.`,
+          description: `${x.kva} kVA 3-phase servo voltage stabilizer for about ${x.kwFrom}–${x.kwUpTo} kW. Made in Voltec's own factory in Pakistan, 1-year warranty.`,
           url,
           ...(x.price
             ? {
@@ -154,7 +154,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
             <p className="page-lede" style={{ maxWidth: "58ch" }}>
               For about <strong>{x.kwFrom}–{x.kwUpTo} kW</strong> of machines on a 3-phase line. It corrects each phase on its
               own and keeps the output at {x.output ?? "380–400V ±3%"}, so a voltage drop does not stop your production.{" "}
-              <strong>Assembled in our own factory, fixed locally, 1-year warranty.</strong>
+              <strong>Made in our own factory, fixed locally, 1-year warranty.</strong>
             </p>
             <div className="hyb-price-line">
               <span>
