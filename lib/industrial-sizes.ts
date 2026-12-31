@@ -11,8 +11,9 @@
 //   fixed locally by Voltec's own team. 1-year warranty. Voltec imports itself, so it can import
 //   to a custom requirement. No months of waiting. Never "assembled/made in Lahore".
 // - Public prices: SJW 50 kVA Rs 340,000 · SJW 60 kVA Rs 450,000 · SJW 75 kVA Rs 515,000 (2026-12-30). Every other size: WhatsApp.
-// - Proof on record: SJW-60KVA on a laser-machine line (220–470V in, 380V ±3% out);
+// - Proof on record: SJW-60KVA on a laser-machine line (380V ±3% out);
 //   SJW-75KVA at an offset printing press (365V in → 393V out, full press load, 15 Dec 2026).
+// - Input range 50/60/75/100/150 kVA: 220–490V 3-phase, customizable (2026-12-31). Other sizes: set to the site.
 // - Output ±3% (never ±1%). No "pure/100% copper". No false superlatives.
 // - Sizing rule = the WhatsApp AI's 3-phase table: kVA ≈ 1.6–2 × running kW
 //   (power factor ~0.8 + motor start-up headroom). Typical loads below follow it.
@@ -48,6 +49,8 @@ const s = (kva: number, kwFrom: number, kwUpTo: number, rest: Partial<Industrial
   ...rest,
 });
 
+const SJW9_INPUT = "220–490V 3-phase (customizable)";
+
 export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(30, 12, 18, {
     uses: ["Small workshops and machine shops", "A single CNC router or lathe line", "Small cold rooms and bakeries", "3-phase solar inverters of 12–18 kW"],
@@ -58,7 +61,7 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(50, 24, 30, {
     price: 340000,
     productId: "vt-ind-50k",
-    input: "260–450V 3-phase (150–260V per phase)",
+    input: SJW9_INPUT,
     output: "385V ±3% (220V ±2.5% per phase)",
     image: "/assets/cards/sjw50-studio.webp",
     uses: ["Factories and workshops", "Cold storage compressors", "Plazas, clinics and diagnostic centres", "3-phase solar inverters of 25–30 kW"],
@@ -66,7 +69,7 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(60, 30, 36, {
     price: 450000,
     productId: "vt-ind-60k",
-    input: "220–470V 3-phase",
+    input: SJW9_INPUT,
     image: "/assets/cards/sjw60-studio.webp",
     video: "/assets/industrial/sjw60k-laser.mp4",
     output: "380V ±3% (adjustable)",
@@ -79,15 +82,18 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(75, 38, 45, {
     price: 515000,
     productId: "vt-ind-75k",
+    input: SJW9_INPUT,
     image: "/assets/cards/sjw75-studio.webp",
     video: "/assets/industrial/sjw75-press.mp4",
     uses: ["Offset printing presses", "Factories with several large motors", "Flour and rice mills (small)", "Hospitals: CT scan and X-ray rooms"],
     proof: "Installed at an offset printing press: grid at 365V in, 393V out to the press, full load (December 2026).",
   }),
   s(100, 50, 60, {
+    input: SJW9_INPUT,
     uses: ["Mid-size factories and mills", "Textile and food processing units", "Cold storage plants", "Commercial buildings"],
   }),
   s(150, 75, 90, {
+    input: SJW9_INPUT,
     uses: ["Large factories and processing plants", "Textile mills", "Hospitals", "Large cold stores"],
   }),
   s(200, 100, 120, {

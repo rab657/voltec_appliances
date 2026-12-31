@@ -121,7 +121,7 @@ export default function SizingReviewPage() {
                 <tr><td>Below 100V, single-phase</td><td>Only the 30 kVA servo, 60–250V in, ±3% out</td><td className="check">☐</td></tr>
                 <tr><td>One AC only</td><td>A-100 R2 (150V) · R3 (120V) · R4 (100V)</td><td className="check">☐</td></tr>
                 <tr><td>One fridge only</td><td>A-25: 150V / 120V / 100V / 70V version</td><td className="check">☐</td></tr>
-                <tr><td>Three-phase</td><td>150–260V per phase in, 220V ±2.5% out</td><td className="check">☐</td></tr>
+                <tr><td>Three-phase</td><td>220–490V three-phase in, 380–400V ±3% out</td><td className="check">☐</td></tr>
               </tbody>
             </table>
           </div>

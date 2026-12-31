@@ -311,8 +311,9 @@ export function sizeStabilizer(partial: Partial<SizingInput>): SizingResult {
   // Input range by the lowest voltage the customer sees.
   let inputRange: string;
   if (input.phase === "three") {
-    inputRange = "150–260V per phase (260–450V three-phase in), 220V ±2.5% out";
-    if (v > 0 && v < 150) notes.push("Your voltage is below what a standard three-phase unit accepts per phase. Send your readings on WhatsApp — a wider range is made to order.");
+    inputRange = "220–490V three-phase in (customizable), 380–400V ±3% out";
+    // 220V between phases = about 127V phase to neutral.
+    if (v > 0 && v < 127) notes.push("Your voltage is below what a standard three-phase unit accepts per phase. Send your readings on WhatsApp — a wider range is made to order.");
   } else if (recommended?.id === "vt-svc-30k-60v") {
     inputRange = "60–250V in, 220V ±3% out";
   } else if (recommended?.id.startsWith("vt-avr-a100")) {

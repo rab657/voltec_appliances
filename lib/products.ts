@@ -1096,7 +1096,8 @@ export const PRODUCTS: Product[] = [
 
   // ===== INDUSTRIAL STABILIZERS =====
   // Specs are Raheel's own (FB post 2026-10-20). Note this unit's 3-phase output is
-  // 385V ±3% — the 100/200/500kVA entries below say 400V ±1%; unconfirmed which is right.
+  // 385V ±3% — the 100/200/500kVA entries below say 400V ±3%; unconfirmed which is right.
+  // Input range of the 50/60/75/100/150 kVA (SJW9 series) = 220–490V 3-phase, customizable (Raheel, 2026-12-31).
   {
     id: "vt-ind-50k",
     short: "Factories and cold storage",
@@ -1110,13 +1111,13 @@ export const PRODUCTS: Product[] = [
     highlight: ["50kVA", "3-phase"],
     price: 340000,
     description:
-      "Voltage swings burn motors and stop machines, and the repair costs far more than protection. Assembled in Voltec's own factory from raw material customised for Pakistan's grid, this SJW 50kVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so your whole setup keeps running on stable power. It holds 220V per phase from 150V to 260V input, and cuts off on over- or under-voltage and on phase failure before damage reaches the load. Built for factories, workshops, cold storage, commercial buildings, clinics and plazas.",
+      "Voltage swings burn motors and stop machines, and the repair costs far more than protection. Assembled in Voltec's own factory from raw material customised for Pakistan's grid, this SJW 50kVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, so your whole setup keeps running on stable power. It holds a steady output from 220V to 490V three-phase input, and cuts off on over- or under-voltage and on phase failure before damage reaches the load. Built for factories, workshops, cold storage, commercial buildings, clinics and plazas.",
     // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
     image: "assets/cards/sjw50-studio.webp",
     images: ["assets/cards/sjw50-studio.webp"],
     features: [
-      "Per phase: 150V – 260V input → 220V ±2.5% output",
-      "Three phase: 260V – 450V input → 385V ±3% output",
+      "Three phase: 220V – 490V input → 385V ±3% output",
+      "Per phase: 220V ±2.5% output",
       "Buck & boost — fixes both low and high voltage",
       "Over / under-voltage and phase-failure protection",
       "Delay time system before the load reconnects",
@@ -1126,9 +1127,8 @@ export const PRODUCTS: Product[] = [
     specs: [
       ["Technology", "SVC — 3-phase servo (SJW)"],
       ["Capacity", "50kVA, 3-phase"],
-      ["Input (per phase)", "150V – 260V AC"],
       ["Output (per phase)", "220V ±2.5%"],
-      ["Input (3-phase)", "260V – 450V AC"],
+      ["Input range", "220V – 490V AC, 3-phase (customizable)"],
       ["Output (3-phase)", "385V ±3%"],
       ["Frequency", "50–60 Hz"],
       ["Protection", "Over/under voltage, phase failure, delay time"],
@@ -1140,7 +1140,7 @@ export const PRODUCTS: Product[] = [
       subtitle: "3-Phase Servo Stabilizer for Factories",
       eyebrow: "3-phase servo stabilizer · industrial",
       lede: "Corrects each phase on its own. Boosts low voltage, cuts high voltage, and keeps machines, motors and cold rooms running.",
-      tiles: [["50 kVA", "3-phase"], ["150–260V", "Input per phase"], ["220V ±2.5%", "Output per phase"], ["260–450V", "Input 3-phase"], ["385V ±3%", "Output 3-phase"], ["1 year", "Warranty on coils"]],
+      tiles: [["50 kVA", "3-phase"], ["220–490V", "Input 3-phase"], ["385V ±3%", "Output 3-phase"], ["220V ±2.5%", "Output per phase"], ["Buck & boost", "Low and high voltage"], ["1 year", "Warranty on coils"]],
       featuresTitle: "Built for 3-phase loads",
       featureCards: [
         { title: "Each phase on its own", text: "One weak phase does not drag the others down." },
@@ -1182,13 +1182,13 @@ export const PRODUCTS: Product[] = [
     // Public price (Raheel, 2026-12-04: "make this Rs.450,000"; was 425,000).
     price: 450000,
     description:
-      "Laser and CNC machines stop, or get damaged, when the voltage swings. Assembled in Voltec's own factory, this SJW 60kVA three-phase servo stabilizer uses buck & boost with a double transformer: it boosts low voltage and cuts high voltage, and holds the output at 380V ±3% from 220V to 470V input. It cuts off on over- or under-voltage and on phase failure, and waits a set delay before it reconnects the load. The video shows one running a laser-machine production line.",
+      "Laser and CNC machines stop, or get damaged, when the voltage swings. Assembled in Voltec's own factory, this SJW 60kVA three-phase servo stabilizer uses buck & boost with a double transformer: it boosts low voltage and cuts high voltage, and holds the output at 380V ±3% from 220V to 490V input. It cuts off on over- or under-voltage and on phase failure, and waits a set delay before it reconnects the load. The video shows one running a laser-machine production line.",
     // Studio photo (AI-cleaned from the real unit, 2026-12-03; Raheel: "use proper images").
     image: "assets/cards/sjw60-studio.webp",
     images: ["assets/cards/sjw60-studio.webp"],
     videos: ["assets/industrial/sjw60k-laser.mp4"],
     features: [
-      "Three phase: 220V – 470V input → 380V ±3% output (adjustable)",
+      "Three phase: 220V – 490V input → 380V ±3% output (adjustable)",
       "Buck & boost with a double transformer — fixes both low and high voltage",
       "Over / under-voltage and phase-failure protection",
       "Built-in delay time before the load reconnects",
@@ -1198,7 +1198,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       ["Technology", "SVC — 3-phase servo (SJW), buck & boost"],
       ["Capacity", "60kVA, 3-phase"],
-      ["Input range", "220V – 470V AC, 3-phase"],
+      ["Input range", "220V – 490V AC, 3-phase (customizable)"],
       ["Output (3-phase)", "380V ±3% (adjustable)"],
       ["Frequency", "50–60 Hz"],
       ["Protection", "Over/under voltage, phase failure, delay time"],
@@ -1209,11 +1209,11 @@ export const PRODUCTS: Product[] = [
       h1: "SJW-60KVA",
       subtitle: "3-Phase Servo Stabilizer for Laser and CNC Machines",
       eyebrow: "3-phase servo stabilizer · industrial",
-      lede: "Holds 380V ±3% from 220V to 470V input, so laser and CNC lines keep running when the voltage swings.",
-      tiles: [["60 kVA", "3-phase"], ["220–470V", "Input"], ["380V ±3%", "Output"], ["Double transformer", "Buck & boost"], ["50–60 Hz", "Frequency"], ["1 year", "Warranty"]],
+      lede: "Holds 380V ±3% from 220V to 490V input, so laser and CNC lines keep running when the voltage swings.",
+      tiles: [["60 kVA", "3-phase"], ["220–490V", "Input"], ["380V ±3%", "Output"], ["Double transformer", "Buck & boost"], ["50–60 Hz", "Frequency"], ["1 year", "Warranty"]],
       featuresTitle: "Built for machine lines",
       featureCards: [
-        { title: "Wide input: 220V to 470V", text: "Keeps correcting when the line falls low or climbs high." },
+        { title: "Wide input: 220V to 490V", text: "Keeps correcting when the line falls low or climbs high." },
         { title: "Double transformer", text: "Buck & boost: raises low voltage and brings high voltage down." },
         { title: "Phase-failure cut-off", text: "Switches off if a phase drops, before motors burn." },
         { title: "Delay before reconnect", text: "Waits before the machines come back on." },
@@ -1241,8 +1241,7 @@ export const PRODUCTS: Product[] = [
   },
   // SJW-75KVA (Raheel 2026-12-30: "75kva 3-phase = Rs.515,000… website too… fix the image so it matches
   // our website images"). Proof: offset printing press, grid 365V in → 393V out at full load (15 Dec 2026).
-  // Studio photo = the real cabinet cut out of the Dec poster onto white. Input range not confirmed:
-  // say "tell us your readings", never invent one.
+  // Studio photo = the real cabinet cut out of the Dec poster onto white.
   {
     id: "vt-ind-75k",
     short: "Printing presses, big machines",
@@ -1264,6 +1263,7 @@ export const PRODUCTS: Product[] = [
     videos: ["assets/industrial/sjw75-press.mp4", "assets/industrial/sjw75-inside.mp4"],
     features: [
       "75 kVA, 3-phase: runs about 38–45 kW of machines",
+      "Three phase: 220V – 490V input, customizable",
       "Buck & boost: fixes both low and high voltage, each phase on its own",
       "Over / under-voltage and phase-failure protection",
       "Delay before the load reconnects",
@@ -1275,7 +1275,7 @@ export const PRODUCTS: Product[] = [
       ["Capacity", "75kVA, 3-phase"],
       ["Typical load", "About 38–45 kW running"],
       ["Output (3-phase)", "380–400V ±3% (set on site)"],
-      ["Input range", "Wide 3-phase input — send your lowest and highest readings and we confirm"],
+      ["Input range", "220V – 490V AC, 3-phase (customizable)"],
       ["On site", "Offset printing press: 365V in → 393V out, full load"],
       ["Protection", "Over/under voltage, phase failure, delay time"],
       ["Warranty", "1 year"],
@@ -1285,7 +1285,7 @@ export const PRODUCTS: Product[] = [
       subtitle: "3-Phase Servo Stabilizer for Printing Presses and Factories",
       eyebrow: "3-phase servo stabilizer · industrial",
       lede: "Runs about 38–45 kW of machines on steady power. One runs an offset printing press at full load today: 365V in, 393V out.",
-      tiles: [["75 kVA", "3-phase"], ["38–45 kW", "Typical load"], ["380–400V ±3%", "Output"], ["365V → 393V", "On a press, full load"], ["Phase failure", "Cut-off"], ["1 year", "Warranty"]],
+      tiles: [["75 kVA", "3-phase"], ["38–45 kW", "Typical load"], ["380–400V ±3%", "Output"], ["365V → 393V", "On a press, full load"], ["220–490V", "Input"], ["1 year", "Warranty"]],
       featuresTitle: "Built for big machines",
       featureCards: [
         { title: "Each phase on its own", text: "One weak phase does not drag the others down." },
@@ -1336,7 +1336,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       ["Technology", "SVC — 3-phase servo"],
       ["Capacity", "100kVA, 3-phase"],
-      ["Input range", "300V – 460V (L-L)"],
+      ["Input range", "220V – 490V (L-L), customizable"],
       ["Output", "400V ±3%"],
       ["Correction speed", "35V / second"],
       ["Efficiency", "> 97%"],
