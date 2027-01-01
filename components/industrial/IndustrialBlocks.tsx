@@ -1,6 +1,6 @@
 import Link from "next/link";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import { INDUSTRIAL_SIZES, ORIGIN_POINTS, SIZING_STEPS, ampsOf, rs, sizePath, type IndustrialSize } from "@/lib/industrial-sizes";
+import { COIL_POINTS, INDUSTRIAL_SIZES, ORIGIN_POINTS, SIZING_STEPS, ampsOf, rs, sizePath, type IndustrialSize } from "@/lib/industrial-sizes";
 
 // Shared sections for the 3-phase factory pages (hub + one page per size).
 // Server components; class names reuse the solar landing page styles (hyb-*, med-*).
@@ -19,6 +19,42 @@ export function OriginSection({ title = "Imported quality. Solid local support."
         </div>
         <div className="hyb-why">
           {ORIGIN_POINTS.map((w) => (
+            <div key={w.t}>
+              <h3>{w.t}</h3>
+              <p>{w.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** What is inside the SJW9 (50–100 kVA): 9 coils, 3 per phase. */
+export function NineCoils() {
+  return (
+    <section className="section hairline-top" id="9-coils">
+      <div className="container">
+        <div className="coils-head">
+          <div>
+            <div className="med-eyebrow">SJW9 Series · 50 to 100 kVA</div>
+            <h2 className="med-h2">9 coils inside. 3 on every phase.</h2>
+            <p className="med-body">
+              Each phase has <strong>two compensator coils</strong> that lift or cut the voltage, and <strong>one regulator coil</strong> that
+              fine-tunes it. That is 6 compensator and 3 regulator coils in one cabinet. We call it <strong>double boost</strong>.
+            </p>
+            <p className="med-body">
+              Comparing sellers? Ask each one: <strong>how many coils are inside, and how many on each phase?</strong>
+            </p>
+          </div>
+          <figure className="hyb-hero-fig is-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/industrial/sjw9-9-coils.webp" alt="Inside a Voltec SJW9 3-phase stabilizer: 9 coils, two compensator coils and one regulator coil on each of the three phases" width={724} height={1300} loading="lazy" decoding="async" />
+            <figcaption>Inside the SJW9: one shelf per phase, 3 coils on each</figcaption>
+          </figure>
+        </div>
+        <div className="hyb-why" style={{ marginTop: 22 }}>
+          {COIL_POINTS.map((w) => (
             <div key={w.t}>
               <h3>{w.t}</h3>
               <p>{w.d}</p>
@@ -100,11 +136,11 @@ export function FaqBlock({ faqs, title }: { faqs: { q: string; a: string }[]; ti
           <div className="faq-list">
             {faqs.map((f, i) => (
               <details key={i} className="faq-item" open={i === 0}>
-                <summary>
+                <summary dir="auto">
                   {f.q}
                   <span className="faq-plus"></span>
                 </summary>
-                <div className="faq-a">{f.a}</div>
+                <div className="faq-a" dir="auto">{f.a}</div>
               </details>
             ))}
           </div>
@@ -155,8 +191,8 @@ export const COMMON_FAQS: { q: string; a: string }[] = [
     a: "1 year, backed by Voltec's own service team. Voltec has supplied Pakistani industry, government and defence institutions since 1995.",
   },
   {
-    q: "Do you deliver outside Lahore?",
-    a: "Yes, anywhere in Pakistan. The head office and showroom are in Lahore; other cities by cargo. Pay by bank transfer.",
+    q: "Do you deliver to Karachi, Faisalabad and other cities?",
+    a: "Yes, anywhere in Pakistan, including Karachi, Faisalabad, Gujranwala, Sialkot, Multan, Rawalpindi, Islamabad and Peshawar. The head office and showroom are in Lahore; other cities are supplied by cargo. Pay by bank transfer.",
   },
   {
     q: "What does a servo stabilizer protect against?",

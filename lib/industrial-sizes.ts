@@ -71,7 +71,7 @@ export const SJW9_FACTS: [string, string][] = [
 
 export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(30, 12, 18, {
-    price: 295000, // Raheel 2027-01-01: 3-phase 30 kVA (the 60V single-phase 30 kVA is a different unit)
+    price: 280000, // Raheel 2027-01-01 (was 295,000 for a day): 3-phase 30 kVA (the 60V single-phase 30 kVA is a different unit)
     uses: ["Small workshops and machine shops", "A single CNC router or lathe line", "Small cold rooms and bakeries", "3-phase solar inverters of 12–18 kW"],
   }),
   s(40, 18, 24, {
@@ -106,7 +106,7 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
     proof: "Installed at an offset printing press: grid at 365V in, 393V out to the press, full load (December 2026).",
   }),
   s(100, 50, 60, {
-    price: 950000, // Raheel 2027-01-01
+    price: 850000, // Raheel 2027-01-01: "850,000, that's it, max"
     ...SJW9,
     uses: ["Mid-size factories and mills", "Textile and food processing units", "Cold storage plants", "Commercial buildings"],
   }),
@@ -116,10 +116,26 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   }),
 ];
 
+/** The SJW9's difference (Raheel, 2027-01-01: "mention our 9 coils… this is a clear differentiator"). 50–100 kVA only. */
+export const COIL_POINTS: { t: string; d: string }[] = [
+  {
+    t: "Stronger on low voltage",
+    d: "Two compensator coils share the boosting on every phase. That is how it can take a line as low as 220V and still give your machines 380–400V.",
+  },
+  {
+    t: "High voltage too",
+    d: "The same coils bring high voltage down, up to 490V input. Boost at night, cut at midday, with no switch to change.",
+  },
+  {
+    t: "Every phase on its own",
+    d: "Three coils and one control board for each phase. One weak phase gets corrected without disturbing the other two.",
+  },
+];
+
 /** Rated current per phase at 380V, as on the SJW9 spec sheet: 50 kVA 76A, 60 91A, 75 114A, 100 152A. */
 export const ampsOf = (kva: number) => Math.round(kva / (Math.sqrt(3) * 0.38));
 
-/** Sizes with a public price, and the same list as text: "30 kVA Rs 295,000 · 50 kVA …". */
+/** Sizes with a public price, and the same list as text: "30 kVA Rs 280,000 · 50 kVA …". */
 export const PRICED_SIZES = INDUSTRIAL_SIZES.filter((x) => x.price);
 export const UNPRICED_KVA = INDUSTRIAL_SIZES.filter((x) => !x.price).map((x) => x.kva).join(", ");
 export const priceLine = (sep = " · ") => PRICED_SIZES.map((x) => `${x.kva} kVA ${rs(x.price!)}`).join(sep);

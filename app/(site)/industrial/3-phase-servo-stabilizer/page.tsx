@@ -6,7 +6,7 @@ import { absUrl, SITE } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
 import { HUB_PATH, INDUSTRIAL_SIZES, PRICED_SIZES, PRICES_AS_OF, UNPRICED_KVA, priceLine, rs, sizePath } from "@/lib/industrial-sizes";
 import { MACHINE_PAGES } from "@/lib/industrial-machines";
-import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
+import { COMMON_FAQS, FaqBlock, FinalCta, NineCoils, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
 
 // "Industrial / factory / 3-phase servo voltage stabilizer" — the hub for factory searches.
 // WHY (2026-12-30, Raheel): "when someone searches voltage stabilizer for industry, factory, 3 phase
@@ -19,7 +19,7 @@ const UPDATED = "1 January 2027";
 const UPDATED_ISO = "2027-01-01";
 const TITLE = "3 Phase Servo Voltage Stabilizer for Factories | Voltec";
 const DESCRIPTION =
-  "3-phase servo stabilizers for factories, CNC, laser and presses: 30 to 200 kVA, from Rs 295,000. Own factory, solid local support, 1-year warranty.";
+  "3-phase servo stabilizers for factories, CNC, laser and presses: 30 to 200 kVA, from Rs 280,000. SJW9 Series has 9 coils. Own factory, 1-year warranty.";
 
 const MACHINES: { t: string; d: string }[] = [
   { t: "CNC and laser machines", d: "Laser cutters, laser welders and CNC routers stop mid-job on a voltage dip, and drives burn on a spike. 60 kVA runs a laser line today." },
@@ -63,10 +63,25 @@ const FAQS: { q: string; a: string }[] = [
     q: "Servo or static stabilizer for a factory?",
     a: "A servo stabilizer is the standard choice for factories: it handles heavy motor loads and start-up current, corrects smoothly and is easy to service. Ask on WhatsApp if your load is mostly electronics and you want to discuss other options.",
   },
+  {
+    q: "Why does the SJW9 have 9 coils?",
+    a: "Each of the three phases has two compensator coils and one regulator coil: 6 + 3 = 9. Two coils share the boosting on every phase (double boost), so the SJW9 takes 220–490V in and holds 380–400V out.",
+  },
   ...COMMON_FAQS,
   {
     q: "Factory ke liye kitne kVA ka 3-phase stabilizer chahiye?",
     a: "Saari machines ke kW jama karein, phir 1.6 se 2 se zarb dein. 30 kW ke liye taqreeban 50 kVA, 45 kW ke liye 75 kVA, 60 kW ke liye 100 kVA. Machines ki list WhatsApp par bhejein, hum usi din size aur rate bata dete hain.",
+  },
+];
+
+const ROMAN_FAQS: { q: string; a: string }[] = [
+  {
+    q: "9 coils ka kya faida hai?",
+    a: "Har phase par 3 coils hain: 2 compensator aur 1 regulator. Do coils mil kar voltage uthati hain, is liye 220V tak gira hua voltage bhi 380–400V ban jata hai. Kisi bhi stabilizer ko lene se pehle poochein: andar kitni coils hain?",
+  },
+  {
+    q: "Factory ke liye 3-phase stabilizer kis company ka lena chahiye, aur price kya hai?",
+    a: `Jis ki input range aap ke sab se kam aur sab se zyada voltage ko cover kare, har phase alag theek kare, aur phase jaane par load band kar de. Voltec ke rates: ${priceLine(", ")}. 1 saal warranty, Karachi, Faisalabad aur poore Pakistan mein delivery.`,
   },
 ];
 
@@ -88,7 +103,7 @@ export default async function ThreePhaseHubPage() {
         data={{
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+          mainEntity: [...FAQS, ...ROMAN_FAQS].map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
         }}
       />
       <JsonLd
@@ -165,6 +180,8 @@ export default async function ThreePhaseHubPage() {
           </figure>
         </div>
       </section>
+
+      <NineCoils />
 
       <section className="section hairline-top" id="sizes">
         <div className="container">
@@ -246,7 +263,7 @@ export default async function ThreePhaseHubPage() {
         </div>
       </section>
 
-      <FaqBlock faqs={FAQS} title={<>Factory stabilizer <em>questions</em>.</>} />
+      <FaqBlock faqs={[...FAQS, ...ROMAN_FAQS]} title={<>Factory stabilizer <em>questions</em>.</>} />
       <FinalCta />
     </main>
   );

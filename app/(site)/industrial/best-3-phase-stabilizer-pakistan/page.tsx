@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMMON_FAQS, FaqBlock, FinalCta } from "@/components/industrial/IndustrialBlocks";
+import { COMMON_FAQS, FaqBlock, FinalCta, NineCoils } from "@/components/industrial/IndustrialBlocks";
 import JsonLd from "@/components/JsonLd";
 import { HUB_PATH, INDUSTRIAL_SIZES, PRICES_AS_OF, ampsOf, priceLine, rs, sizePath } from "@/lib/industrial-sizes";
 import { absUrl, SITE } from "@/lib/site";
@@ -17,10 +17,11 @@ const UPDATED_ISO = "2027-01-01";
 const H1 = "Best 3-phase stabilizer in Pakistan: how to choose";
 const TITLE = "Best 3 Phase Stabilizer in Pakistan: 2027 Guide | Voltec";
 const DESCRIPTION =
-  "How to pick a 3-phase stabilizer in Pakistan: size by kW or amps, prices from Rs 295,000, and 7 checks to make with any seller before you pay.";
+  "How to pick a 3-phase stabilizer in Pakistan: size by kW or amps, prices from Rs 280,000, and 8 checks to make with any seller before you pay.";
 
 const CHECKS: [string, string, string][] = [
   ["Input range", "It must cover your lowest and your highest voltage. Measure both, in the evening and at midday.", "SJW9 Series: 220–490V, 3-phase"],
+  ["Coils inside", "How many coils are there, and how many on each phase? More coils share the work when voltage is very low.", "9 coils: 3 on every phase (SJW9, 50–100 kVA)"],
   ["Each phase on its own", "If one phase is weak, only that phase should be corrected. Ask if there is one control per phase.", "One control board per phase"],
   ["Phase-failure cut-off", "If one phase goes, a 3-phase motor can burn. The stabilizer must cut the load.", "Included, with a restart delay"],
   ["Honest kVA", "Ask what running load in kW it is sold for, in writing. kVA is not kW.", "kW shown for every size above"],
@@ -43,7 +44,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What size stabilizer do I need for a 150 amp 3-phase load?",
-    a: `A 100 kVA stabilizer: it is rated for about 152 amps per phase at 380V. That is its full rating, so if big motors start while the rest is running, ask for the next size up. The Voltec 100 kVA is ${rs(950000)}. For 114 amps take 75 kVA, for 91 amps 60 kVA, and for 76 amps 50 kVA.`,
+    a: `A 100 kVA stabilizer: it is rated for about 152 amps per phase at 380V. That is its full rating, so if big motors start while the rest is running, ask for the next size up. The Voltec 100 kVA is ${rs(850000)}. For 114 amps take 75 kVA, for 91 amps 60 kVA, and for 76 amps 50 kVA.`,
   },
   {
     q: "How do I work out the size from kW?",
@@ -59,9 +60,14 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "150 amp 3 phase load ke liye kaunsa stabilizer chahiye?",
-    a: `100 kVA. Is ki rating har phase par taqreeban 152 amp hai. Agar bari motors aik saath start hoti hain to aik size bara lein. Voltec 100 kVA ka rate ${rs(950000)} hai, 1 saal warranty ke saath. Machines ki list WhatsApp karein, hum size confirm kar dete hain.`,
+    a: `100 kVA. Is ki rating har phase par taqreeban 152 amp hai. Agar bari motors aik saath start hoti hain to aik size bara lein. Voltec 100 kVA ka rate ${rs(850000)} hai, 1 saal warranty ke saath. Machines ki list WhatsApp karein, hum size confirm kar dete hain.`,
+  },
+  {
+    q: "فیکٹری کے لیے کون سا تھری فیز سٹیبلائزر اچھا ہے؟",
+    a: `وہ جو آپ کے سب سے کم اور سب سے زیادہ وولٹیج کو سنبھالے، ہر فیز کو الگ ٹھیک کرے، اور فیز جانے پر لوڈ بند کر دے۔ وولٹیک SJW9 میں 9 کوائلز ہیں، ہر فیز پر 3۔ 50 kVA کی قیمت ${rs(340000)} اور 100 kVA کی قیمت ${rs(850000)} ہے، 1 سال وارنٹی کے ساتھ۔`,
   },
   ...COMMON_FAQS.slice(0, 3),
+  COMMON_FAQS[4],
 ];
 
 export const metadata: Metadata = {
@@ -122,7 +128,7 @@ export default async function BestThreePhasePage() {
           <p className="page-lede">
             For a factory in Pakistan, choose a <strong>3-phase servo stabilizer</strong> that covers your lowest and highest voltage,
             corrects each phase on its own, and cuts off if a phase fails. Most factories need <strong>50 to 100 kVA</strong>. Voltec&apos;s prices
-            run from <strong>{rs(295000)} for 30 kVA to {rs(950000)} for 100 kVA</strong>.
+            run from <strong>{rs(280000)} for 30 kVA to {rs(850000)} for 100 kVA</strong>.
           </p>
           <p className="med-body hyb-small">
             We make and sell stabilizers ourselves, so use the checks below on every seller, us included.
@@ -167,7 +173,7 @@ export default async function BestThreePhasePage() {
 
       <section className="section" style={{ background: "var(--paper-2)" }}>
         <div className="container">
-          <h2 className="med-h2" style={{ marginBottom: 18 }}>7 checks before you pay any seller</h2>
+          <h2 className="med-h2" style={{ marginBottom: 18 }}>8 checks before you pay any seller</h2>
           <div style={{ overflowX: "auto" }}>
             <table className="ind-table">
               <thead>
@@ -192,6 +198,8 @@ export default async function BestThreePhasePage() {
           </div>
         </div>
       </section>
+
+      <NineCoils />
 
       <section className="section hairline-top">
         <div className="container med-narrow">

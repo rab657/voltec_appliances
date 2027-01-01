@@ -43,6 +43,10 @@ const FAQS: { q: string; a: string }[] = [
     a: "Yes. All three models are 10,000W, specially designed for 1 and 1.5 ton ACs — inverter or normal. R3 and R4 handle both inverter and normal ACs.",
   },
   {
+    q: "1.5 ton AC ke liye konsa stabilizer acha hai, aur price kya hai?",
+    a: "Voltec A-100 (10,000W). Raat ko voltage 150V se upar rehta hai to R2, Rs 24,000. 120V tak girta hai to R3, Rs 29,000. 100V tak girta hai to R4, Rs 32,000. 1 saal warranty, poore Pakistan mein delivery.",
+  },
+  {
     q: "Does it really lower my electricity bill?",
     a: "It draws about 10% less current thanks to the high-quality copper coil and energy-saver design. Over a hot summer of nightly AC use, that adds up on your bill.",
   },

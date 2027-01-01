@@ -17,10 +17,11 @@ const PATH = "/industrial/3-phase-stabilizer-price-pakistan";
 const UPDATED = "1 January 2027";
 const TITLE = "3 Phase Stabilizer Price in Pakistan (2027) | Voltec";
 const DESCRIPTION =
-  "3-phase stabilizer prices in Pakistan: 30 kVA Rs 295,000, 50 kVA Rs 340,000, 60 kVA Rs 450,000, 75 kVA Rs 515,000, 100 kVA Rs 950,000. How to compare.";
+  "3-phase stabilizer prices in Pakistan: 30 kVA Rs 280,000, 50 kVA Rs 340,000, 60 kVA Rs 450,000, 75 kVA Rs 515,000, 100 kVA Rs 850,000. How to compare.";
 
 const DRIVERS: { t: string; d: string }[] = [
   { t: "Size (kVA)", d: "The biggest factor. More kVA means bigger transformers and servo drives. Size it right: too small trips, too big wastes money." },
+  { t: "Coils inside", d: "Ask how many coils, and how many on each phase. Voltec's SJW9 Series (50–100 kVA) has 9: two compensator and one regulator coil per phase, so it can lift a very low line." },
   { t: "Input range", d: "A unit that keeps correcting from a very low to a very high voltage needs bigger windings. Buy the range your line actually needs: tell us your lowest and highest readings." },
   { t: "Each phase corrected", d: "A proper 3-phase servo corrects every phase on its own, so one weak phase does not drag the others down. Cheaper designs may not." },
   { t: "Protection", d: "Phase-failure cut-off, over and under voltage cut-off and a delay before reconnect protect your motors. Check they are included." },
@@ -49,7 +50,7 @@ export default async function ThreePhasePricePage() {
     },
     {
       q: "How much does a 100 kVA 3-phase stabilizer cost?",
-      a: `The Voltec SJW9 Series 100 kVA is ${rs(950000)} (${PRICES_AS_OF}), with a 1-year warranty and delivery anywhere in Pakistan. It runs about 50–60 kW of machines.`,
+      a: `The Voltec SJW9 Series 100 kVA is ${rs(850000)} (${PRICES_AS_OF}), with a 1-year warranty and delivery anywhere in Pakistan. It runs about 50–60 kW of machines and has 9 coils inside, 3 on every phase.`,
     },
     ...COMMON_FAQS.slice(0, 3),
     {
@@ -139,7 +140,7 @@ export default async function ThreePhasePricePage() {
         <div className="container">
           <div className="med-narrow" style={{ marginBottom: 24 }}>
             <h2 className="med-h2">What changes the price</h2>
-            <p className="med-body">Two stabilizers with the same kVA can be very different inside. Compare these six things.</p>
+            <p className="med-body">Two stabilizers with the same kVA can be very different inside. Compare these seven things.</p>
           </div>
           <div className="hyb-why">
             {DRIVERS.map((d) => (

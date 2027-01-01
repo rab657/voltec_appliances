@@ -6,7 +6,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import { absUrl, SITE } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
 import { HUB_PATH, INDUSTRIAL_SIZES, PRICES_AS_OF, ampsOf, rs, sizeBySlug, sizePath, SJW9_FACTS } from "@/lib/industrial-sizes";
-import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
+import { COMMON_FAQS, FaqBlock, FinalCta, NineCoils, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
 import MachineView from "@/components/industrial/MachineView";
 import { MACHINE_PAGES, machineBySlug } from "@/lib/industrial-machines";
 
@@ -189,6 +189,8 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
           </figure>
         </div>
       </section>
+
+      {x.series && <NineCoils />}
 
       <section className="section hairline-top">
         <div className="container">

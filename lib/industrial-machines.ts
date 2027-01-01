@@ -43,6 +43,7 @@ export const MACHINE_PAGES: MachinePage[] = [
     ],
     faqs: [
       { q: "What size stabilizer for a fiber laser cutting machine?", a: "Add the laser source, chiller and motors in kW (on the nameplate) and multiply by about 1.6–2. A 6 kW laser cutter with its chiller usually needs 15–20 kVA 3-phase; a 12 kW line about 30 kVA. A Voltec SJW-60KVA runs a laser-machine production line at a lithium battery factory today." },
+      { q: "CNC aur laser machine ke liye konsa stabilizer acha hai?", a: "Servo stabilizer. Chhoti 220V machine ke liye single-phase 10 ya 15 kVA, aur 3-phase CNC ya laser ke liye 3-phase servo: 12–18 kW par 30 kVA (Rs 280,000), 30–36 kW par 60 kVA (Rs 450,000). SJW9 Series mein 9 coils hain, har phase par 3. Lahore, Faisalabad, Karachi aur poore Pakistan mein delivery." },
       { q: "Single-phase or 3-phase stabilizer for a CNC?", a: "Match the machine's supply. Small CNC routers on 220V take a single-phase servo stabilizer (10 or 15 kVA). Most industrial CNC and laser machines are 3-phase and need a 3-phase servo stabilizer." },
     ],
     wa: "Hi Voltec! CNC / laser machine ke liye stabilizer chahiye. Machine: ___ kW, single / 3-phase. City: ___",
