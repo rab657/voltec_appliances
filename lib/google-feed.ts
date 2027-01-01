@@ -6,6 +6,8 @@ import { absUrl } from "@/lib/site";
 // list on google"). Kept apart from lib/chatgpt-feed.ts on purpose: OpenAI support (case open since December)
 // asked us to leave the ChatGPT feed as it is while they look at its domain check.
 //
+// (2027-01-01 evening: the hub accepted the feed again, 13 products.)
+//
 // Titles: what a buyer types comes first (size, type, use), because Google shows about the first 70 characters.
 // Highlights: only facts from the product's own page. 9 coils = SJW9 50–100 kVA only.
 
@@ -45,9 +47,11 @@ const EXTRA: Record<string, Extra> = {
   "vt-avr-a100-r2": { title: "Voltec A-100 R2 Stabilizer for 1.5 Ton AC, 10,000W, Works from 150V", mpn: "A-100 R2", type: "Voltage Stabilizers > AC Stabilizers", highlights: A100("150V") },
   "vt-avr-a100-r3": { title: "Voltec A-100 R3 Stabilizer for 1.5 Ton AC, 10,000W, Works from 120V", mpn: "A-100 R3", type: "Voltage Stabilizers > AC Stabilizers", highlights: A100("120V") },
   "vt-avr-a100-r4": { title: "Voltec A-100 R4 Low Voltage Stabilizer for 1.5 Ton AC, Works from 100V", mpn: "A-100 R4", type: "Voltage Stabilizers > AC Stabilizers", highlights: A100("100V") },
+  "vt-ind-30k": { title: "Voltec 30 kVA 3 Phase Servo Voltage Stabilizer, 6 Coils, for Workshops", mpn: "SJW-30KVA", type: THREE, highlights: ["6 coils inside: 2 on every phase", "Runs about 12 to 18 kW of machines: workshops, CNC routers, lathes", "Each phase corrected on its own, raises low voltage and cuts high voltage", "Slimmer cabinet on wheels", "1-year warranty and solid local support from Voltec's own team"] },
   "vt-ind-50k": { title: "Voltec 50 kVA 3 Phase Servo Voltage Stabilizer, SJW9, 9 Coils, 220–490V", mpn: "SJW-50KVA", type: THREE, highlights: SJW9("24 to 30 kW") , more: COILS },
   "vt-ind-60k": { title: "Voltec 60 kVA 3 Phase Servo Voltage Stabilizer, SJW9, 9 Coils, CNC & Laser", mpn: "SJW-60KVA", type: THREE, highlights: SJW9("30 to 36 kW"), more: COILS },
   "vt-ind-75k": { title: "Voltec 75 kVA 3 Phase Servo Voltage Stabilizer, SJW9, 9 Coils, Factory", mpn: "SJW-75KVA", type: THREE, highlights: SJW9("38 to 45 kW"), more: COILS },
+  "vt-ind-100k": { title: "Voltec 100 kVA 3 Phase Servo Voltage Stabilizer, SJW9, 9 Coils, Factory", mpn: "SJW-100KVA", type: THREE, highlights: SJW9("50 to 60 kW"), more: COILS },
   "vt-eve-lf100": { title: "EVE LF100LA 3.2V 100Ah LiFePO4 Lithium Cell, Grade A, Original", mpn: "LF100LA", type: "Lithium Cells > LiFePO4", highlights: ["Original EVE LF100LA, 3.2V 100Ah, Grade A", "QR code on every cell, checked on EVE's own site", "Price is for one cell"] },
 };
 
@@ -63,7 +67,7 @@ export async function googleRows() {
     return {
       ...r,
       title: x?.title ?? r.title,
-      description: reword(`${x && x.type === THREE ? "9 coils inside, 3 on every phase, so it can lift a very low line. " : ""}${r.description}`),
+      description: reword(`${x?.more === COILS && !r.description.includes("9 coils") ? "9 coils inside, 3 on every phase, so it can lift a very low line. " : ""}${r.description}`),
       link: absUrl(`/products/${r.item_id}`),
       mpn: x?.mpn,
       product_type: x?.type,

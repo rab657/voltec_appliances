@@ -71,6 +71,8 @@ export const SJW9_FACTS: [string, string][] = [
 
 export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(30, 12, 18, {
+    productId: "vt-ind-30k",
+    image: "/assets/cards/sjw30-studio.webp",
     price: 280000, // Raheel 2027-01-01 (was 295,000 for a day): 3-phase 30 kVA (the 60V single-phase 30 kVA is a different unit)
     uses: ["Small workshops and machine shops", "A single CNC router or lathe line", "Small cold rooms and bakeries", "3-phase solar inverters of 12–18 kW"],
   }),
@@ -107,7 +109,9 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   }),
   s(100, 50, 60, {
     price: 850000, // Raheel 2027-01-01: "850,000, that's it, max"
+    productId: "vt-ind-100k",
     ...SJW9,
+    image: "/assets/cards/sjw100-studio.webp",
     uses: ["Mid-size factories and mills", "Textile and food processing units", "Cold storage plants", "Commercial buildings"],
   }),
   // 150 kVA hidden for now (Raheel, 2027-01-01: "hide and deprioritize 150kva… showcase 50-100kva max"); /industrial/150-kva-stabilizer redirects to the hub.

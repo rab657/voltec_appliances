@@ -257,7 +257,7 @@ export default async function ThreePhaseHubPage() {
               showroom ({SITE.addressDisplay}), or ask for a live video on WhatsApp.
             </p>
             <p className="med-body" style={{ marginTop: 14 }}>
-              <Link href="/products/vt-ind-50k">SJW-50KVA</Link> · <Link href="/products/vt-ind-60k">SJW-60KVA</Link> · <Link href="/products/vt-ind-75k">SJW-75KVA</Link>
+              <Link href="/products/vt-ind-30k">SJW-30KVA</Link> · <Link href="/products/vt-ind-50k">SJW-50KVA</Link> · <Link href="/products/vt-ind-60k">SJW-60KVA</Link> · <Link href="/products/vt-ind-75k">SJW-75KVA</Link> · <Link href="/products/vt-ind-100k">SJW-100KVA</Link>
             </p>
           </div>
         </div>

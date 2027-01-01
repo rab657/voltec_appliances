@@ -14,7 +14,7 @@ const SITE_URL = "https://voltecappliances.com";
 const WA_PHOTOS = new Set([
   "svc-stabilizer", "svc10-hero", "svc60-hero", "avr-a25", "avr-a50",
   "r2_voltec", "r3_voltec", "r4_voltec", "sjw50k-1", "sjw60k-1", "industrial-sjw", "svc15-solar",
-  "svc15-inv-studio", "tnd30-studio", "svc30-studio", "sjw50-studio", "sjw60-studio", "svc20-front",
+  "svc15-inv-studio", "tnd30-studio", "svc30-studio", "sjw50-studio", "sjw60-studio", "sjw30-studio", "sjw100-studio", "svc20-front",
 ]);
 
 // The WhatsApp photo for a product when it differs from the website image.
@@ -35,8 +35,9 @@ const WA_IMAGE: Record<string, string> = {
   "vt-ind-50k": "sjw50-studio",
   "vt-ind-60k": "sjw60-studio",
   "vt-ind-75k": "sjw75-studio",
-  // 100–500 kVA are made to the load; the only photo was a cabinet labelled SJW-20KVA.
-  "vt-ind-100k": "",
+  // 200–500 kVA are made to the load; the only photo was a cabinet labelled SJW-20KVA.
+  "vt-ind-30k": "sjw30-studio",
+  "vt-ind-100k": "sjw100-studio",
   "vt-ind-200k": "",
   "vt-ind-500k": "",
 };

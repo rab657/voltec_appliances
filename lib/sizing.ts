@@ -131,8 +131,8 @@ export type SizingResult = {
   whatsappUrl: string;
 };
 
-// The models the site shows today, smallest first (3/5/7/30 kVA and SJW
-// 100–500 kVA are hidden in the admin overrides, so they are never recommended;
+// The models the site shows today, smallest first (3/5/7/30 kVA single-phase and SJW
+// 200–500 kVA are hidden in the admin overrides, so they are never recommended;
 // Raheel 2026-12-02: "1–2 ACs → 10 kVA", sizing = the WhatsApp AI rule).
 const SINGLE_PHASE: { id: string; kva: number }[] = [
   { id: "vt-svc-1k", kva: 1 },
@@ -142,9 +142,11 @@ const SINGLE_PHASE: { id: string; kva: number }[] = [
 ];
 const THREE_PHASE: { id: string; kva: number }[] = [
   { id: "vt-svc-20k", kva: 20 },
+  { id: "vt-ind-30k", kva: 30 },
   { id: "vt-ind-50k", kva: 50 },
   { id: "vt-ind-60k", kva: 60 },
   { id: "vt-ind-75k", kva: 75 },
+  { id: "vt-ind-100k", kva: 100 },
 ];
 // Solar inverters (Raheel's rule): up to 6 kW → SVC-10KVA (INV), over 6 up to
 // 10 kW → SVC-15KVA (INV), over 10 kW → sized on WhatsApp. Same as ~1.5× the

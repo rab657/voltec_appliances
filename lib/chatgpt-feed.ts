@@ -20,9 +20,11 @@ const FEED_IMAGES = new Set([
   "vt-avr-a100-r2",
   "vt-avr-a100-r3",
   "vt-avr-a100-r4",
+  "vt-ind-30k",
   "vt-ind-50k",
   "vt-ind-60k",
   "vt-ind-75k",
+  "vt-ind-100k",
   "vt-eve-lf100",
 ]);
 
@@ -50,9 +52,11 @@ const FEED_COPY: Record<string, string> = {
   "vt-avr-a100-r2": AC("The Voltec A-100 R2 AC stabilizer", "150V"),
   "vt-avr-a100-r3": AC("The Voltec A-100 R3 AC stabilizer", "120V"),
   "vt-avr-a100-r4": AC("The Voltec A-100 R4 AC stabilizer", "100V, for severe low-voltage areas"),
+  "vt-ind-30k": `The Voltec SJW-30KVA 3-phase servo stabilizer runs about 12–18 kW of machines: workshops, machine shops, small cold rooms and 3-phase solar inverters of 12–18 kW. 6 coils inside, 2 on every phase; each phase is corrected on its own (buck & boost). Slimmer cabinet than the SJW9 models. Made in Voltec's own factory at imported quality, with solid local support. This is the 3-phase 30 kVA, not the single-phase TND-30 KVA that works from 60V. ${TRUST} ${SERVICE}`,
   "vt-ind-50k": `The Voltec SJW9 Series 50 kVA (SJW-50KVA) 3-phase servo stabilizer is built with high-quality parts: a high-quality copper coil and excellent raw materials. Protection: over- and under-voltage cut-off, phase-failure cut-off, and a delay before the load reconnects. A bypass switch for service, and digital volt and amp meters. Buck & boost: it raises low voltage and brings high voltage down, 220–490V 3-phase in, 380–400V ±3% out. For factories and any 3-phase load. ${TRUST} ${SERVICE}`,
   "vt-ind-60k": `The Voltec SJW9 Series 60 kVA (SJW-60KVA) 3-phase servo stabilizer is built with high-quality parts: a high-quality copper coil and excellent raw materials. Protection: over- and under-voltage cut-off, phase-failure cut-off, and a delay before the load reconnects. Buck & boost with a double transformer: it boosts low voltage and cuts high voltage, 220–490V in, 380–400V ±3% out. For laser and CNC machines and factory lines. ${TRUST} ${SERVICE}`,
   "vt-ind-75k": `The Voltec SJW9 Series 75 kVA (SJW-75KVA) 3-phase servo stabilizer runs about 38–45 kW of machines: printing presses, injection moulding and factory lines with large motors. Each phase is corrected on its own (buck & boost), 220–490V 3-phase in. Protection: over- and under-voltage cut-off, phase-failure cut-off, and a delay before the load reconnects. One runs an offset printing press at full load: 365V in, 393V out. Made in Voltec's own factory from raw material customised for Pakistan's grid, with solid local support. ${TRUST} ${SERVICE}`,
+  "vt-ind-100k": `The Voltec SJW9 Series 100 kVA (SJW-100KVA) 3-phase servo stabilizer runs about 50–60 kW of machines: factories, mills, cold storage and commercial buildings. 9 coils inside, 3 on every phase, each phase corrected on its own (buck & boost): 220–490V 3-phase in, 380–400V ±3% out. Protection: over- and under-voltage cut-off, phase-failure cut-off, and a delay before the load reconnects. Made in Voltec's own factory at imported quality, with solid local support. ${TRUST} ${SERVICE}`,
   "vt-eve-lf100": "Genuine EVE LF100LA Grade-A lithium iron phosphate (LiFePO4) prismatic cell, 3.2V 100Ah, 5,000+ cycles, QR-traceable, direct from EVE Energy, with the batch test report. For battery pack assemblers, dealers and factories building lithium batteries. Excellent customer service: tested in front of you before you pay, and WhatsApp support 24/7. Voltec: trusted by government and defence institutions and Pakistani industry since 1995.",
 };
 

@@ -1104,6 +1104,63 @@ export const PRODUCTS: Product[] = [
   },
 
   // ===== INDUSTRIAL STABILIZERS =====
+  // SJW-30KVA 3-phase (Raheel 2027-01-01: Rs 280,000; "3-phase 30kva is 6 coils so thinner version"). NOT the
+  // single-phase 60V TND-30. Input range not confirmed → "set to your line". Image = the SJW cabinet photo, slimmer, relabelled.
+  {
+    id: "vt-ind-30k",
+    short: "Workshops and machine shops",
+    name: "Voltec SJW 3-Phase Servo Stabilizer — 30kVA",
+    category: "3-Phase Industrial Stabilizers",
+    categoryId: "industrial",
+    tech: "SVC",
+    badge: "3-Phase",
+    tagline: "3-phase servo stabilizer for workshops, machine shops and small factories.",
+    useFor: "A workshop or small machine line of about 12–18 kW on a 3-phase supply",
+    highlight: ["30kVA", "3-phase"],
+    price: 280000,
+    description:
+      "For a workshop or a small machine line on a 3-phase supply. The Voltec SJW-30KVA three-phase servo stabilizer has 6 coils, 2 on every phase, and corrects each phase on its own, boosting low voltage and cutting high voltage. It runs about 12–18 kW of machines. It comes in a slimmer cabinet than the larger SJW9 models. Made in Voltec's own factory at imported quality, with solid local support and a 1-year warranty. This is the 3-phase model; for a very weak single-phase line, see the TND-30 KVA that works from 60V.",
+    image: "assets/cards/sjw30-studio.webp",
+    images: ["assets/cards/sjw30-studio.webp"],
+    features: [
+      "30 kVA, 3-phase: runs about 12–18 kW of machines",
+      "6 coils: 2 on every phase",
+      "Buck & boost: fixes both low and high voltage, each phase on its own",
+      "Slimmer cabinet on wheels",
+      "1 year warranty, solid local support",
+    ],
+    specs: [
+      ["Technology", "SVC — 3-phase servo, buck & boost"],
+      ["Capacity", "30kVA, 3-phase"],
+      ["Typical load", "About 12–18 kW running"],
+      ["Rated current", "About 46A per phase"],
+      ["Coils", "6: 2 on every phase"],
+      ["Input range", "Set to your line: send us your lowest and highest voltage"],
+      ["Warranty", "1 year"],
+    ],
+    page: {
+      h1: "SJW-30KVA",
+      subtitle: "3-Phase Servo Stabilizer for Workshops and Small Factories",
+      eyebrow: "3-phase servo stabilizer",
+      lede: "Runs about 12–18 kW of machines on steady 3-phase power. 6 coils, 2 on every phase, in a slimmer cabinet.",
+      tiles: [["30 kVA", "3-phase"], ["12–18 kW", "Typical load"], ["6 coils", "2 on every phase"], ["46A", "Per phase, rated"], ["Slim", "Cabinet on wheels"], ["1 year", "Warranty"]],
+      featuresTitle: "Built for workshops",
+      featureCards: [
+        { title: "Each phase on its own", text: "One weak phase does not drag the others down." },
+        { title: "6 coils", text: "2 on every phase, to raise low voltage and bring high voltage down." },
+        { title: "Slimmer cabinet", text: "Takes less floor space than the larger SJW9 models." },
+        { title: "Made in our own factory", text: "Imported quality. Raw material customised for Pakistan's grid." },
+        { title: "Solid local support", text: "Voltec's own team, 1-year warranty." },
+      ],
+      faqs: [
+        { q: "What can a 30 kVA 3-phase run?", a: "About 12–18 kW of running load: a small machine shop, a CNC router or lathe line, a small cold room or bakery, or a 3-phase solar inverter of 12–18 kW. Send your machine list on WhatsApp and we confirm the size." },
+        { q: "Is this the 30 kVA that works from 60V?", a: "No. That is the TND-30 KVA, a single-phase model for very weak lines. This SJW-30KVA is for a 3-phase supply." },
+        { q: "Should I take 30 kVA or 50 kVA?", a: "Take the 50 kVA if your machines run above 18 kW, if big motors start together, or if your voltage falls very low. The 50 kVA has 9 coils, 3 on every phase." },
+        { q: "Is it made in Pakistan or imported?", a: "Voltec makes its 3-phase servo stabilizers in its own factory in Pakistan, at imported quality. The raw material comes from China, customised for Pakistan's grid. You get solid local support from Voltec's own team, and a 1-year warranty." },
+      ],
+      askLine: "Send your machine list and city. We reply the same day.",
+    },
+  },
   // SJW9 Series = 50/60/75/100 kVA. Specs = Raheel's spec sheet (2026-12-31,
   // creatives/brochures/sjw-3phase): input 220–490V customizable, output 380–400V ±3% adjustable.
   {
@@ -1341,14 +1398,28 @@ export const PRODUCTS: Product[] = [
     tech: "SVC",
     badge: "3-Phase",
     tagline: "3-phase servo stabilizer for factories, mills, and commercial buildings.",
+    useFor: "A factory, mill or commercial building of about 50–60 kW on a 3-phase supply",
     highlight: ["100kVA", "3-phase"],
+    price: 850000, // Raheel 2027-01-01
     description:
       "One voltage drop can stop a whole factory. This SJW9 Series 100kVA three-phase servo stabilizer corrects each phase on its own, boosting low voltage and cutting high voltage, and holds a steady 380–400V ±3% from 220V to 490V input. It runs about 50–60 kW of machines. It cuts off on over- or under-voltage and on phase failure, and waits a set delay before it reconnects the load. Made in Voltec's own factory at imported quality, with solid local support and a 1-year warranty.",
-    image: "assets/industrial-sjw.png",
+    // The SJW cabinet photo with its own label (Raheel 2027-01-01: "create an image for 100kva, similar to 75kva").
+    image: "assets/cards/sjw100-studio.webp",
+    images: ["assets/cards/sjw100-studio.webp"],
+    features: [
+      "100 kVA, 3-phase: runs about 50–60 kW of machines",
+      "Three phase: 220V – 490V input, customizable",
+      "9 coils: 6 compensator + 3 regulator, double boost",
+      "Buck & boost: fixes both low and high voltage, each phase on its own",
+      "Over / under-voltage and phase-failure protection",
+      "Delay before the load reconnects",
+      "1 year warranty, solid local support",
+    ],
     specs: [
       ["Technology", "SVC — 3-phase servo, buck & boost"],
       ["Capacity", "100kVA, 3-phase"],
       ["Typical load", "About 50–60 kW running"],
+      ["Rated current", "152A per phase"],
       ["Input range", "220V – 490V AC, 3-phase (customizable)"],
       ["Output (3-phase)", "380–400V ±3% (adjustable)"],
       ["Frequency", "50–60 Hz"],
@@ -1356,6 +1427,27 @@ export const PRODUCTS: Product[] = [
       ["Protection", "Over/under voltage, phase failure, delay time"],
       ["Warranty", "1 year"],
     ],
+    page: {
+      h1: "SJW-100KVA",
+      subtitle: "3-Phase Servo Stabilizer for Factories and Mills",
+      eyebrow: "SJW9 Series · 3-phase servo stabilizer",
+      lede: "Runs about 50–60 kW of machines on steady power: 220–490V in, 380–400V ±3% out, with 9 coils inside.",
+      tiles: [["100 kVA", "3-phase"], ["50–60 kW", "Typical load"], ["380–400V ±3%", "Output"], ["220–490V", "Input"], ["9 coils", "3 on every phase"], ["1 year", "Warranty"]],
+      featuresTitle: "Built for the whole factory",
+      featureCards: [
+        { title: "Each phase on its own", text: "One weak phase does not drag the others down." },
+        { title: "9 coils, double boost", text: "6 compensator + 3 regulator coils raise low voltage and bring high voltage down." },
+        { title: "Phase-failure cut-off", text: "Switches off if a phase drops, before motors burn." },
+        { title: "Delay before reconnect", text: "Waits before the machines come back on." },
+        { title: "Made in our own factory", text: "Imported quality. Raw material customised for Pakistan's grid." },
+        { title: "Solid local support", text: "Voltec's own team, 1-year warranty." },
+      ],
+      faqs: [
+        { q: "What can a 100 kVA run?", a: "About 50–60 kW of running load on 3-phase: a mid-size factory, a textile or food processing unit, a cold storage plant or a commercial building. Its rated current is 152A per phase. If big motors start together, send us the list and we check the size with you." },
+        { q: "Is it made in Pakistan or imported?", a: "Voltec makes its 3-phase servo stabilizers in its own factory in Pakistan, at imported quality. The raw material comes from China, customised for Pakistan's grid. You get solid local support from Voltec's own team, and a 1-year warranty." },
+      ],
+      askLine: "Send your machine list and city. We reply the same day.",
+    },
   },
   {
     id: "vt-ind-200k",
