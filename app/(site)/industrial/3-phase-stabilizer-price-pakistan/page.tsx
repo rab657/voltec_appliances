@@ -105,7 +105,7 @@ export default async function ThreePhasePricePage() {
                 <tr>
                   <th>Size</th>
                   <th>Runs about</th>
-                  <th>Price (Dec 2026)</th>
+                  <th>Price ({PRICES_AS_OF})</th>
                   <th></th>
                 </tr>
               </thead>
@@ -156,6 +156,9 @@ export default async function ThreePhasePricePage() {
 
       <section className="section hairline-top">
         <div className="container med-narrow">
+          <p className="med-body" style={{ marginBottom: 24 }}>
+            Comparing sellers? Read <Link href="/industrial/best-3-phase-stabilizer-pakistan">how to choose a 3-phase stabilizer</Link>.
+          </p>
           <h2 className="med-h2">By machine</h2>
           <ul className="ind-uses">
             {MACHINE_PAGES.map((m) => (

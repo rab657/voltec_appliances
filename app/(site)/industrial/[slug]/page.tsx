@@ -5,7 +5,7 @@ import JsonLd from "@/components/JsonLd";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { absUrl, SITE } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
-import { HUB_PATH, INDUSTRIAL_SIZES, PRICES_AS_OF, rs, sizeBySlug, sizePath, SJW9_FACTS } from "@/lib/industrial-sizes";
+import { HUB_PATH, INDUSTRIAL_SIZES, PRICES_AS_OF, ampsOf, rs, sizeBySlug, sizePath, SJW9_FACTS } from "@/lib/industrial-sizes";
 import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
 import MachineView from "@/components/industrial/MachineView";
 import { MACHINE_PAGES, machineBySlug } from "@/lib/industrial-machines";
@@ -64,6 +64,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
   const facts: [string, string][] = [
     ["Model", `Voltec ${x.series ? `${x.series}, ` : ""}${x.model}, 3-phase servo motor voltage stabilizer, buck & boost`],
     ["Runs", `About ${x.kwFrom}–${x.kwUpTo} kW of running load (${Math.round(x.kwFrom / 0.75)}–${Math.round(x.kwUpTo / 0.75)} HP)`],
+    ["Current", `Up to ${ampsOf(x.kva)} amps per phase at 380V (full rating)`],
     ["Input", x.input ?? "Wide 3-phase input; set to your lowest and highest voltage (tell us your readings)"],
     ["Output", x.output ?? "380–400V 3-phase ±3%"],
     ...(x.series ? SJW9_FACTS : []),
@@ -87,6 +88,10 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
     {
       q: `Is ${x.kva} kVA the right size for me?`,
       a: `Add the running kW of your machines and multiply by about 1.6–2. If you get close to ${x.kva}, this is your size. ${smaller ? `Below about ${smaller.kwUpTo} kW, the ${smaller.kva} kVA is enough. ` : ""}Send your machine list on WhatsApp and Voltec confirms it.`,
+    },
+    {
+      q: `How many amps can a ${x.kva} kVA 3-phase stabilizer handle?`,
+      a: `About ${ampsOf(x.kva)} amps per phase at 380V. That is the full rating; leave room for motors starting.${bigger ? ` If your load is higher, take the ${bigger.kva} kVA (about ${ampsOf(bigger.kva)} amps).` : ""}`,
     },
     ...COMMON_FAQS,
     {

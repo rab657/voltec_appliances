@@ -116,6 +116,9 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   }),
 ];
 
+/** Rated current per phase at 380V, as on the SJW9 spec sheet: 50 kVA 76A, 60 91A, 75 114A, 100 152A. */
+export const ampsOf = (kva: number) => Math.round(kva / (Math.sqrt(3) * 0.38));
+
 /** Sizes with a public price, and the same list as text: "30 kVA Rs 295,000 · 50 kVA …". */
 export const PRICED_SIZES = INDUSTRIAL_SIZES.filter((x) => x.price);
 export const UNPRICED_KVA = INDUSTRIAL_SIZES.filter((x) => !x.price).map((x) => x.kva).join(", ");

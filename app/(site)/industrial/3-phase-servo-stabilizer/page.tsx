@@ -207,7 +207,7 @@ export default async function ThreePhaseHubPage() {
                 <Link href={`/industrial/${m.slug}`}>{m.h1.replace(/^(Voltage|3-phase) stabilizer for /i, "")}</Link>
               </span>
             ))}{" "}
-            · <Link href="/industrial/3-phase-stabilizer-price-pakistan">3-phase stabilizer prices</Link>
+            · <Link href="/industrial/best-3-phase-stabilizer-pakistan">how to choose</Link> · <Link href="/industrial/3-phase-stabilizer-price-pakistan">3-phase stabilizer prices</Link>
           </p>
         </div>
       </section>

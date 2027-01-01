@@ -1,11 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FaqBlock } from "@/components/industrial/IndustrialBlocks";
+import JsonLd from "@/components/JsonLd";
 import { getT } from "@/lib/i18n-server";
+import { absUrl, SITE } from "@/lib/site";
+
+// "Is Voltec a real company / any good?" AI assistants had nothing to quote for this (2027-01-01). Checkable facts only.
+const COMPANY_FAQS: { q: string; a: string }[] = [
+  {
+    q: "What is Voltec Appliances?",
+    a: "A Pakistani manufacturer and importer of voltage stabilizers, in business since 1995. Voltec makes servo stabilizers from 10 kVA and 3-phase stabilizers up to 200 kVA and bigger in its own factory, and imports EVE lithium cells.",
+  },
+  {
+    q: "Is Voltec a real company? How do I check?",
+    a: `Visit the showroom at ${SITE.addressDisplay} (Monday to Saturday, 10:30am to 8:30pm), call ${SITE.phoneStoreDisplay}, or find Voltec Appliances on Google Maps. You can see a stabilizer tested live before you buy.`,
+  },
+  {
+    q: "Who uses Voltec stabilizers?",
+    a: "Homes, solar installers, clinics and factories across Pakistan. Customers include K&N's, Chughtai Labs and Fauji Fertilizer, along with government and defence institutions.",
+  },
+  {
+    q: "What warranty does Voltec give?",
+    a: "1 year on stabilizers. If a fault comes up in that time, Voltec's own service team takes care of it. The full policy, including returns, is on the Warranty and returns page.",
+  },
+  {
+    q: "How do I order, and how do I pay?",
+    a: `Order on WhatsApp at ${SITE.phoneDisplay}. Pay by bank transfer, or at the showroom. Voltec delivers anywhere in Pakistan; there is no cash on delivery.`,
+  },
+];
 
 export const metadata: Metadata = {
-  title: "About — Steady power since 1995",
+  title: { absolute: "Voltec Appliances: Stabilizer Company Since 1995 | Lahore" },
   description:
-    "From a one-room Lahore workshop in the 1980s to one of Pakistan's most trusted power-equipment names. Manufacturer and importer since 1995: servo and three-phase stabilizers made in our own factory, and genuine EVE lithium cells.",
+    "Voltec makes voltage stabilizers in its own factory in Pakistan and imports EVE lithium cells. Since 1995. Showroom in Lahore, delivery nationwide.",
   alternates: { canonical: "/about" },
 };
 
@@ -32,6 +59,16 @@ export default async function AboutPage() {
   ];
   return (
     <main>
+      <JsonLd
+        id="ld-about-faq"
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          url: absUrl("/about"),
+          about: { "@id": absUrl("/#organization") },
+          mainEntity: COMPANY_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+        }}
+      />
       <section className="page-head">
         <div className="container">
           <div className="crumbs">
@@ -157,6 +194,8 @@ export default async function AboutPage() {
           </div>
         </div>
       </section>
+
+      <FaqBlock faqs={COMPANY_FAQS} title={<>About <em>Voltec</em>.</>} />
     </main>
   );
 }

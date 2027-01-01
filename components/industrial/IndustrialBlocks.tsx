@@ -1,6 +1,6 @@
 import Link from "next/link";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import { INDUSTRIAL_SIZES, ORIGIN_POINTS, SIZING_STEPS, rs, sizePath, type IndustrialSize } from "@/lib/industrial-sizes";
+import { INDUSTRIAL_SIZES, ORIGIN_POINTS, SIZING_STEPS, ampsOf, rs, sizePath, type IndustrialSize } from "@/lib/industrial-sizes";
 
 // Shared sections for the 3-phase factory pages (hub + one page per size).
 // Server components; class names reuse the solar landing page styles (hyb-*, med-*).
@@ -53,6 +53,7 @@ export function SizingSection({ highlight }: { highlight?: number }) {
               <tr>
                 <th>Stabilizer</th>
                 <th>Typical running load</th>
+                <th>Amps per phase</th>
                 <th>Price</th>
               </tr>
             </thead>
@@ -65,6 +66,7 @@ export function SizingSection({ highlight }: { highlight?: number }) {
                   <td>
                     {x.kwFrom}–{x.kwUpTo} kW (about {Math.round(x.kwFrom / 0.75)}–{Math.round(x.kwUpTo / 0.75)} HP)
                   </td>
+                  <td>{ampsOf(x.kva)}A</td>
                   <td>{x.price ? rs(x.price) : "On WhatsApp, same day"}</td>
                 </tr>
               ))}
