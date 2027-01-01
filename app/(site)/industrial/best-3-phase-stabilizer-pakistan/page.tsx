@@ -138,9 +138,9 @@ export default async function BestThreePhasePage() {
               <thead>
                 <tr>
                   <th>Stabilizer</th>
+                  <th>Price</th>
                   <th>Running load</th>
                   <th>Amps</th>
-                  <th>Price</th>
                 </tr>
               </thead>
               <tbody>
@@ -149,11 +149,11 @@ export default async function BestThreePhasePage() {
                     <td>
                       <Link href={sizePath(x)}>{x.kva} kVA</Link>
                     </td>
+                    <td>{x.price ? rs(x.price) : "On WhatsApp"}</td>
                     <td>
                       {x.kwFrom}–{x.kwUpTo} kW
                     </td>
                     <td>{ampsOf(x.kva)}A</td>
-                    <td>{x.price ? rs(x.price) : "On WhatsApp"}</td>
                   </tr>
                 ))}
               </tbody>
