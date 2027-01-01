@@ -34,7 +34,7 @@ const ROWS: Row[] = [
   { use: "Loads up to 6 kW: a solar inverter up to 6 kW, CNC or laser machine", model: "Servo (SVC) 10 kVA", handles: "220V ±3%, input from 140V (Rs 90,000) or from 100V (Rs 95,000)", href: "/products/vt-svc-10k", price: "Rs 90,000", note: "from 140V" },
   { use: "Loads of 6–10 kW: a 6–10 kW solar inverter, CNC or laser machine", model: "Servo (SVC) 15 kVA", handles: "220V ±3%, input from 140V (Rs 95,000) or from 100V (Rs 120,000)", href: "/products/vt-svc-15k", price: "Rs 95,000", note: "from 140V" },
   { use: "Very weak line: works from 60V", model: "Servo (SVC) 30 kVA ultra low voltage", handles: "60–250V in, 220V ±3% out, single-phase", href: "/products/vt-svc-30k-60v", price: "Rs 250,000" },
-  { use: "Factory or any three-phase load", model: "SJW 3-phase 50 kVA", handles: "220–490V 3-phase in, 385V ±3% out", href: "/products/vt-ind-50k", price: "Rs 340,000" },
+  { use: "Factory or any three-phase load", model: "SJW9 Series 3-phase 50 kVA", handles: "220–490V 3-phase in, 380–400V ±3% out", href: "/products/vt-ind-50k", price: "Rs 340,000" },
   { use: "Laser or CNC machines, a factory line on three-phase", model: "SJW 3-phase 60 kVA", handles: "220–490V in, 380V ±3% out, buck & boost, double transformer", href: "/products/vt-ind-60k", price: "Rs 450,000" },
   { use: "Printing press, moulding machines, a factory line of 38–45 kW", model: "SJW 3-phase 75 kVA", handles: "220–490V in, 380–400V ±3% out, each phase corrected, phase-failure cut-off", href: "/products/vt-ind-75k", price: "Rs 515,000" },
 ];

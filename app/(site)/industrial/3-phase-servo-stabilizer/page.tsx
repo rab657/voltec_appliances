@@ -12,14 +12,14 @@ import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@
 // WHY (2026-12-30, Raheel): "when someone searches voltage stabilizer for industry, factory, 3 phase
 // servo motor, 65kva, 75kva, 100kva = we should come up" + "be better than powerage/titan".
 // Research the same day: rivals show up only through resellers (conflicting prices), no one in
-// Pakistan has a 65 or 75 kVA page, no sizing method, no local repair / lead-time message.
+// Pakistan has a 65 or 75 kVA page, no sizing method, no local support / lead-time message.
 // Owner facts live in lib/industrial-sizes.ts.
 
-const UPDATED = "30 December 2026";
-const UPDATED_ISO = "2026-12-30";
+const UPDATED = "1 January 2027";
+const UPDATED_ISO = "2027-01-01";
 const TITLE = "3 Phase Servo Voltage Stabilizer for Factories in Pakistan: Sizes & Price";
 const DESCRIPTION =
-  "Industrial 3-phase servo stabilizers for factories, CNC, laser, injection moulding, printing and textile: 30 to 200 kVA and custom. Made in Voltec's own factory, fixed locally, 1-year warranty. 50 kVA Rs 340,000 · 60 kVA Rs 450,000 · 75 kVA Rs 515,000.";
+  "Industrial 3-phase servo stabilizers for factories, CNC, laser, injection moulding, printing and textile: 30 to 200 kVA and custom. Made in Voltec's own factory, solid local support, 1-year warranty. 50 kVA Rs 340,000 · 60 kVA Rs 450,000 · 75 kVA Rs 515,000.";
 
 const MACHINES: { t: string; d: string }[] = [
   { t: "CNC and laser machines", d: "Laser cutters, laser welders and CNC routers stop mid-job on a voltage dip, and drives burn on a spike. 60 kVA runs a laser line today." },
@@ -31,20 +31,21 @@ const MACHINES: { t: string; d: string }[] = [
 ];
 
 const FACTS: [string, string][] = [
-  ["Type", "3-phase servo motor voltage stabilizer (SJW series), buck & boost, each phase corrected on its own"],
-  ["Sizes", "30, 40, 50, 60, 65, 75, 100, 150 and 200 kVA; bigger or custom input range built to order"],
+  ["Type", "3-phase servo motor voltage stabilizer, buck & boost, each phase corrected on its own"],
+  ["Sizes", "30, 40, 50, 60, 65, 75, 100 and 200 kVA; bigger or custom input range built to order"],
+  ["SJW9 Series", "50, 60, 75 and 100 kVA: 9 coils (6 compensator + 3 regulator), input 220–490V, customizable"],
   ["Output", "380–400V 3-phase ±3%"],
   ["Protection", "Over and under voltage, phase failure, delay before reconnect, digital volt and amp meters"],
   ["Price", `SJW-50KVA ${rs(340000)} · SJW-60KVA ${rs(450000)} · SJW-75KVA ${rs(515000)} · other sizes on WhatsApp the same day`],
   ["Made", "In Voltec's own factory in Pakistan, from imported raw material customised for Pakistan's grid"],
-  ["Service", "Fixed locally by Voltec's own engineers · 1-year warranty · delivered anywhere in Pakistan"],
+  ["Service", "Solid local support from Voltec's own team · 1-year warranty · delivered anywhere in Pakistan"],
   ["Seller", "Voltec Appliances, since 1995 · WhatsApp 0321 1644447"],
 ];
 
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What is a 3-phase servo voltage stabilizer?",
-    a: "A stabilizer for a 3-phase supply (400V) that keeps each phase at the right voltage. A servo motor moves a variable transformer on each phase, raising low voltage and bringing high voltage down, so machines get steady power. Voltec's SJW series gives 380–400V ±3% out.",
+    a: "A stabilizer for a 3-phase supply (400V) that keeps each phase at the right voltage. A servo motor moves a variable transformer on each phase, raising low voltage and bringing high voltage down, so machines get steady power. Voltec's SJW9 Series (50–100 kVA) takes 220–490V in and gives 380–400V ±3% out.",
   },
   {
     q: "What size stabilizer do I need for my factory?",
@@ -52,7 +53,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the price of a 3-phase stabilizer in Pakistan?",
-    a: `Voltec SJW-50KVA is ${rs(340000)}, SJW-60KVA is ${rs(450000)} and SJW-75KVA is ${rs(515000)} (December 2026), with a 1-year warranty. For 30, 40, 65, 100, 150 or 200 kVA, send the size and your city on WhatsApp for a same-day price.`,
+    a: `Voltec SJW-50KVA is ${rs(340000)}, SJW-60KVA is ${rs(450000)} and SJW-75KVA is ${rs(515000)} (December 2026), with a 1-year warranty. For 30, 40, 65, 100 or 200 kVA, send the size and your city on WhatsApp for a same-day price.`,
   },
   {
     q: "Do you have 65 kVA and 75 kVA stabilizers?",
@@ -60,7 +61,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Servo or static stabilizer for a factory?",
-    a: "A servo stabilizer is the standard choice for factories: it handles heavy motor loads and start-up current, corrects smoothly and is easy to service locally. Ask on WhatsApp if your load is mostly electronics and you want to discuss other options.",
+    a: "A servo stabilizer is the standard choice for factories: it handles heavy motor loads and start-up current, corrects smoothly and is easy to service. Ask on WhatsApp if your load is mostly electronics and you want to discuss other options.",
   },
   ...COMMON_FAQS,
   {
@@ -136,7 +137,7 @@ export default async function ThreePhaseHubPage() {
             <p className="page-lede" style={{ maxWidth: "58ch" }}>
               One voltage drop can stop your whole production line. A Voltec 3-phase servo stabilizer corrects{" "}
               <strong>each phase on its own</strong> and keeps your machines at a steady 380–400V. From 30 to 200 kVA, and
-              bigger to order. <strong>Made in our own factory, fixed locally, 1-year warranty.</strong>
+              bigger to order. <strong>Made in our own factory, solid local support, 1-year warranty.</strong>
             </p>
             <div className="hyb-price-line">
               <span>

@@ -60,8 +60,8 @@ const FACTS = {
 const CATALOG: CatalogItem[] = [
   { key: "vt-svc-10k", name: "SVC Servo Stabilizer — 10kVA", kva: 10, kind: "servo", phase: "single", facts: "Keeps two ACs and the rest of the house steady. · 10kVA, single-phase · Input: 100V – 280V AC", image: "https://voltecappliances.com/assets/wa/svc10-hero.jpg" },
   { key: "vt-svc-30k-60v", name: "SVC Servo Stabilizer — 30kVA Ultra Low Voltage (60V)", kva: 30, kind: "servo", phase: "single", facts: "Works from 60V input. · 30kVA, single-phase", image: "https://voltecappliances.com/assets/wa/svc60-hero.jpg", lowVoltage: true },
-  { key: "vt-ind-50k", name: "Voltec 3-Phase SJW Industrial Stabilizer — 50kVA", kva: 50, kind: "industrial", phase: "three", facts: "For factories and machines. · 50kVA, 3-phase", image: "https://voltecappliances.com/assets/wa/sjw50k-1.jpg" },
-  { key: "vt-ind-60k", name: "Voltec 3-Phase SJW Industrial Stabilizer — 60kVA", kva: 60, kind: "industrial", phase: "three", facts: "For factory lines and laser machines. · 60kVA, 3-phase", image: "https://voltecappliances.com/assets/wa/sjw60k-1.jpg", video: "https://voltecappliances.com/assets/industrial/sjw60k-laser.mp4" },
+  { key: "vt-ind-50k", name: "Voltec SJW9 Series 3-Phase Servo Stabilizer — 50kVA", kva: 50, kind: "industrial", phase: "three", facts: "For factories and machines. · 50kVA, 3-phase", image: "https://voltecappliances.com/assets/wa/sjw50k-1.jpg" },
+  { key: "vt-ind-60k", name: "Voltec SJW9 Series 3-Phase Servo Stabilizer — 60kVA", kva: 60, kind: "industrial", phase: "three", facts: "For factory lines and laser machines. · 60kVA, 3-phase", image: "https://voltecappliances.com/assets/wa/sjw60k-1.jpg", video: "https://voltecappliances.com/assets/industrial/sjw60k-laser.mp4" },
 ];
 
 // ── Fake database ───────────────────────────────────────────────────────────

@@ -30,7 +30,7 @@ const PILLARS: { id: string; title: string; body: string; points: string[] }[] =
   {
     id: "industrial",
     title: "3-phase industrial systems",
-    body: "SJW-series three-phase servo stabilizers from 30 kVA to 200 kVA, and bigger to order — made in our own factory, fixed locally by our own engineers, 1-year warranty. No months of waiting for an import.",
+    body: "Three-phase servo stabilizers from 30 kVA to 200 kVA, and bigger to order. The SJW9 Series covers 50 to 100 kVA with 9 coils and 220–490V input. Made in our own factory, with solid local support and a 1-year warranty.",
     points: ["30 · 40 · 50 · 60 · 65 · 75 · 100 · 200 kVA", "380–400 V ±3% output, each phase corrected", "Custom input range or size: we import to order", "Install, bypass & service contracts"],
   },
 ];
@@ -112,8 +112,8 @@ export default async function IndustrialPage() {
               <h1>Stabilizers, lithium cells &amp; industrial power — at scale</h1>
               <p className="page-lede">
                 A nationwide <strong>manufacturer &amp; importer since 1995</strong>. We make servo
-                and heavy 3-phase stabilizers in our own factory, at imported quality, for Pakistan&apos;s grid —
-                so any issue is fixed locally — and directly import genuine <strong>Grade-A EVE lithium cells</strong> and energy-storage
+                and heavy 3-phase stabilizers in our own factory, at imported quality, for Pakistan&apos;s grid,
+                with solid local support, and directly import genuine <strong>Grade-A EVE lithium cells</strong> and energy-storage
                 systems. We supply industry, corporates, dealers and government tenders nationwide,
                 with full documentation, installation and service.
               </p>

@@ -7,13 +7,16 @@
 //
 // Owner facts (do not change without Raheel):
 // - Origin (2026-12-30, "super critical"): raw material imported from China, customised for the
-//   Pakistani grid, made in Voltec's own factory at imported quality ("manufacturer & importer", 2027-01-01; large 3-phase units too). Any issue is
-//   fixed locally by Voltec's own team. 1-year warranty. Voltec imports itself, so it can import
-//   to a custom requirement. No months of waiting. Never "assembled/made in Lahore".
+//   Pakistani grid, made in Voltec's own factory at imported quality ("manufacturer & importer", 2027-01-01; large 3-phase units too). Say
+//   "solid local support", never "fixed/repaired locally", and never argue against imports
+//   (2027-01-01). 1-year warranty. Voltec imports itself, so it can import to a custom
+//   requirement. Never "assembled/made in Lahore".
 // - Public prices: SJW 50 kVA Rs 340,000 · SJW 60 kVA Rs 450,000 · SJW 75 kVA Rs 515,000 (2026-12-30). Every other size: WhatsApp.
 // - Proof on record: SJW-60KVA on a laser-machine line (380V ±3% out);
 //   SJW-75KVA at an offset printing press (365V in → 393V out, full press load, 15 Dec 2026).
-// - Input range 50/60/75/100/150 kVA: 220–490V 3-phase, customizable (2026-12-31). Other sizes: set to the site.
+// - SJW9 Series = 50/60/75/100 kVA (150 hidden for now): 6 compensator + 3 regulator coils, input 220–490V
+//   (customizable), output 380–400V ±3% adjustable, 30–60 V/s, ≥96%, IP21, −20 to +50 °C (spec sheet, 2026-12-31).
+//   Other sizes: set to the site.
 // - Output ±3% (never ±1%). No "pure/100% copper". No false superlatives.
 // - Sizing rule = the WhatsApp AI's 3-phase table: kVA ≈ 1.6–2 × running kW
 //   (power factor ~0.8 + motor start-up headroom). Typical loads below follow it.
@@ -29,6 +32,8 @@ export type IndustrialSize = {
   /** Product page when the model has one. */
   productId?: string;
   model: string;
+  /** Named range this size belongs to (50–100 kVA = SJW9 Series). */
+  series?: string;
   input?: string;
   output?: string;
   uses: string[];
@@ -49,7 +54,20 @@ const s = (kva: number, kwFrom: number, kwUpTo: number, rest: Partial<Industrial
   ...rest,
 });
 
-const SJW9_INPUT = "220–490V 3-phase (customizable)";
+const SJW9 = {
+  series: "SJW9 Series",
+  input: "220–490V 3-phase (customizable)",
+  output: "380–400V ±3% (adjustable)",
+} satisfies Partial<IndustrialSize>;
+
+/** Spec-sheet facts every SJW9 size shares (creatives/brochures/sjw-3phase). */
+export const SJW9_FACTS: [string, string][] = [
+  ["Coils", "9 coils: 6 compensator + 3 regulator (double boost)"],
+  ["Correction speed", "30–60V per second"],
+  ["Efficiency", "96% or higher"],
+  ["Working temperature", "−20°C to +50°C"],
+  ["Protection class", "IP21"],
+];
 
 export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(30, 12, 18, {
@@ -61,18 +79,16 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(50, 24, 30, {
     price: 340000,
     productId: "vt-ind-50k",
-    input: SJW9_INPUT,
-    output: "385V ±3% (220V ±2.5% per phase)",
+    ...SJW9,
     image: "/assets/cards/sjw50-studio.webp",
     uses: ["Factories and workshops", "Cold storage compressors", "Plazas, clinics and diagnostic centres", "3-phase solar inverters of 25–30 kW"],
   }),
   s(60, 30, 36, {
     price: 450000,
     productId: "vt-ind-60k",
-    input: SJW9_INPUT,
+    ...SJW9,
     image: "/assets/cards/sjw60-studio.webp",
     video: "/assets/industrial/sjw60k-laser.mp4",
-    output: "380V ±3% (adjustable)",
     uses: ["Laser cutting and laser welding lines", "CNC machines", "Lithium battery assembly lines", "Injection moulding machines"],
     proof: "Running a laser-machine production line at a lithium battery factory.",
   }),
@@ -82,14 +98,14 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(75, 38, 45, {
     price: 515000,
     productId: "vt-ind-75k",
-    input: SJW9_INPUT,
+    ...SJW9,
     image: "/assets/cards/sjw75-studio.webp",
     video: "/assets/industrial/sjw75-press.mp4",
     uses: ["Offset printing presses", "Factories with several large motors", "Flour and rice mills (small)", "Hospitals: CT scan and X-ray rooms"],
     proof: "Installed at an offset printing press: grid at 365V in, 393V out to the press, full load (December 2026).",
   }),
   s(100, 50, 60, {
-    input: SJW9_INPUT,
+    ...SJW9,
     uses: ["Mid-size factories and mills", "Textile and food processing units", "Cold storage plants", "Commercial buildings"],
   }),
   // 150 kVA hidden for now (Raheel, 2027-01-01: "hide and deprioritize 150kva… showcase 50-100kva max"); /industrial/150-kva-stabilizer redirects to the hub.
@@ -112,12 +128,12 @@ export const ORIGIN_POINTS: { t: string; d: string }[] = [
     d: "We are a manufacturer and importer. We import the raw material from China, customised for Pakistan's grid, and make the stabilizer in our own factory in Pakistan. Large 3-phase units too. That work stays in the local economy.",
   },
   {
-    t: "Fixed locally, by our own team",
-    d: "If a unit has a problem, our own engineers fix it here. You are not waiting for a part or a technician from abroad, and you are not stuck with an imported box nobody can open.",
+    t: "Solid local support",
+    d: "Our own team helps you choose the right size before you buy, and our own service team supports you after.",
   },
   {
-    t: "No months of waiting",
-    d: "Because we make it here, you do not wait months for a container. Tell us your load and we give you a delivery date.",
+    t: "Built for Pakistan's grid",
+    d: "We have worked with Pakistan's voltage since 1995. The SJW9 Series takes 220–490V in and keeps your machines at 380–400V.",
   },
   {
     t: "Custom requirement? We import it",

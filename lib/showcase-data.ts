@@ -360,7 +360,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
   // =============================================================== INDUSTRIAL
   industrial: {
     tagline: "Heavy three-phase servo stabilizers — built for factories that cannot lose a single shift.",
-    stats: [["±3", "%", "Output accuracy"], ["50", "°C", "Continuous rating"], ["&gt;97", "%", "Efficiency"], ["500", "kVA", "Up to capacity"]],
+    stats: [["±3", "%", "Output accuracy"], ["50", "°C", "Continuous rating"], ["≥96", "%", "Efficiency"], ["500", "kVA", "Up to capacity"]],
     hero: {
       eyebrow: "Plant-grade build", title: "Made for <em>three shifts a day</em>.",
       intro: "Each phase is corrected on its own, so an unbalanced WAPDA supply becomes clean, balanced 400 V. It uses heavy copper, big contactors and forced cooling that runs all day.",
@@ -396,7 +396,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
       eyebrow: "Key advantages", title: "Uptime, <em>built in</em>.",
       items: [
         { n: "01", title: "Balanced output", desc: "Each phase fixed to a clean 400 V ±3%.", img: "assets/industrial/vp-balanced.jpg" },
-        { n: "02", title: "Deep low-V correction", desc: "Holds output even when input drops to 260 V L-L.", img: "assets/industrial/vp-lowv.jpg" },
+        { n: "02", title: "Deep low-V correction", desc: "SJW9 Series holds output even when input drops to 220 V L-L.", img: "assets/industrial/vp-lowv.jpg" },
         { n: "03", title: "24/7 duty cycle", desc: "Runs all day at 50 °C, three shifts a day.", img: "assets/industrial/vp-duty.jpg" },
         { n: "04", title: "Oversized contactors", desc: "Heavy copper and contacts take surge and inrush.", img: "assets/industrial/vp-contactors.jpg" },
         { n: "05", title: "Service contract", desc: "Planned engineer visits keep the plant protected.", img: "assets/industrial/vp-service.jpg" },
@@ -405,7 +405,7 @@ export const SHOWCASE: Record<string, ShowcaseContent> = {
       protections: ["over-current", "over-volt", "under-volt", "over-temp", "short"],
     },
     faqs: [
-      { q: "What size three-phase stabilizer does my factory need?", a: "Size it to your total connected load in kVA, with headroom for motor start-up. Voltec supplies SJW-series three-phase stabilizers from 50 kVA up to 500 kVA and beyond, made to order. Send us your load list or a single-line diagram and our engineers will size it." },
+      { q: "What size three-phase stabilizer does my factory need?", a: "Size it to your total connected load in kVA, with headroom for motor start-up. The SJW9 Series covers 50 to 100 kVA. Bigger sizes, up to 500 kVA and beyond, are made to order. Send us your load list or a single-line diagram and our engineers will size it." },
       { q: "What type of three-phase stabilizer does Voltec supply?", a: "Heavy servo (SVC) stabilizers that correct each phase on its own — proven, cost-effective, and great with motor loads. Made to order from 50 kVA to 500 kVA and beyond. Send us your load and our engineers will size it." },
       { q: "Can it fix an unbalanced WAPDA supply?", a: "Yes. Each phase is corrected on its own, so a lopsided incoming supply becomes a clean, balanced 400 V on all three phases — which is what protects three-phase motors and drives." },
       { q: "Do you provide installation and service contracts?", a: "Yes. We supply, install and service industrial systems, with bypass cabinets and remote monitoring, and planned engineer visits to keep the plant protected. We have done plants like K&N's in Kasur." },
@@ -704,13 +704,13 @@ export const FAMILIES: FamilyMeta[] = [
   {
     slug: "industrial",
     key: "industrial",
-    seoTitle: "3-Phase Industrial Voltage Stabilizers — 100 to 500 kVA",
+    seoTitle: "3-Phase Industrial Voltage Stabilizers — 50 to 500 kVA",
     seoDescription:
-      "SJW-series three-phase stabilizers, made in our own factory to your load. Imported quality, fixed locally. Tender documentation, engineer-led sizing, install and service.",
+      "SJW9 Series three-phase servo stabilizers, 50 to 100 kVA, and bigger to order. Made in our own factory at imported quality, with solid local support. Tender documentation, engineer-led sizing, install and service.",
     name: "3-Phase Industrial Systems",
     category: "3-Phase Industrial",
     categoryId: "industrial",
-    blurb: "Three-phase SJW-series systems, built to order — heavy servo stabilizers, line conditioners and buck-boost from 100kVA to 500kVA and up. Made to fit your plant.",
+    blurb: "SJW9 Series three-phase servo stabilizers from 50 to 100kVA, and heavy systems up to 500kVA built to order. Made to fit your plant.",
     image: "assets/industrial-sjw.png",
     tag: "Custom-built",
     originTagKey: "cfg.mfg",

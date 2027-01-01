@@ -5,7 +5,7 @@ import JsonLd from "@/components/JsonLd";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { absUrl, SITE } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
-import { HUB_PATH, INDUSTRIAL_SIZES, rs, sizeBySlug, sizePath } from "@/lib/industrial-sizes";
+import { HUB_PATH, INDUSTRIAL_SIZES, rs, sizeBySlug, sizePath, SJW9_FACTS } from "@/lib/industrial-sizes";
 import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
 import MachineView from "@/components/industrial/MachineView";
 import { MACHINE_PAGES, machineBySlug } from "@/lib/industrial-machines";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/industrial/[slug]
   const title = titleOf(x.kva, x.price);
   const description = `${x.kva} kVA 3-phase servo voltage stabilizer for ${x.uses.slice(0, 2).join(" and ").toLowerCase()}: runs about ${x.kwFrom}–${x.kwUpTo} kW. ${
     x.price ? `${rs(x.price)}. ` : "Price on WhatsApp the same day. "
-  }Made in Voltec's own factory, fixed locally, 1-year warranty.`;
+  }Made in Voltec's own factory, solid local support, 1-year warranty.`;
   return {
     title,
     description,
@@ -64,14 +64,15 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
   const wa = `Hi Voltec! ${x.kva} kVA 3-phase stabilizer chahiye. Machines / load: ___ kW. City: ___`;
 
   const facts: [string, string][] = [
-    ["Model", `Voltec ${x.model}, 3-phase servo motor voltage stabilizer, buck & boost`],
+    ["Model", `Voltec ${x.series ? `${x.series}, ` : ""}${x.model}, 3-phase servo motor voltage stabilizer, buck & boost`],
     ["Runs", `About ${x.kwFrom}–${x.kwUpTo} kW of running load (${Math.round(x.kwFrom / 0.75)}–${Math.round(x.kwUpTo / 0.75)} HP)`],
     ["Input", x.input ?? "Wide 3-phase input; set to your lowest and highest voltage (tell us your readings)"],
     ["Output", x.output ?? "380–400V 3-phase ±3%"],
+    ...(x.series ? SJW9_FACTS : []),
     ["Protection", "Over and under voltage, phase failure, delay before reconnect, digital volt and amp meters"],
     ["Price", x.price ? `${rs(x.price)} (December 2026)` : "On WhatsApp, the same day"],
     ["Made", "In Voltec's own factory in Pakistan, from imported raw material customised for Pakistan's grid"],
-    ["Service", "Fixed locally by Voltec's own engineers · 1-year warranty · delivered anywhere in Pakistan"],
+    ["Service", "Solid local support from Voltec's own team · 1-year warranty · delivered anywhere in Pakistan"],
   ];
 
   const faqs: { q: string; a: string }[] = [
@@ -92,7 +93,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
     ...COMMON_FAQS,
     {
       q: `${x.kva} kVA stabilizer kitne kW chala sakta hai?`,
-      a: `Taqreeban ${x.kwFrom} se ${x.kwUpTo} kW tak ka chalta load, 3-phase. Rate ${x.price ? rs(x.price) : "WhatsApp par usi din"}. Imported quality, apni factory mein tayyar hota hai, koi masla ho to yahin theek hota hai, 1 saal warranty.`,
+      a: `Taqreeban ${x.kwFrom} se ${x.kwUpTo} kW tak ka chalta load, 3-phase. Rate ${x.price ? rs(x.price) : "WhatsApp par usi din"}. Imported quality, apni factory mein tayyar hota hai, mazboot local support, 1 saal warranty.`,
     },
   ];
 
@@ -149,12 +150,12 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
             <div className="crumbs">
               <Link href="/">{t("nav.home")}</Link> <span>/</span> <Link href={HUB_PATH}>3-phase stabilizers</Link> <span>/</span> <span>{x.kva} kVA</span>
             </div>
-            <div className="med-eyebrow">3-phase servo · For factories · Since 1995</div>
+            <div className="med-eyebrow">{x.series ?? "3-phase servo"} · For factories · Since 1995</div>
             <h1>{x.kva} kVA 3-phase servo voltage stabilizer</h1>
             <p className="page-lede" style={{ maxWidth: "58ch" }}>
               For about <strong>{x.kwFrom}–{x.kwUpTo} kW</strong> of machines on a 3-phase line. It corrects each phase on its
               own and keeps the output at {x.output ?? "380–400V ±3%"}, so a voltage drop does not stop your production.{" "}
-              <strong>Made in our own factory, fixed locally, 1-year warranty.</strong>
+              <strong>Made in our own factory, solid local support, 1-year warranty.</strong>
             </p>
             <div className="hyb-price-line">
               <span>
