@@ -31,7 +31,7 @@ const PILLARS: { id: string; title: string; body: string; points: string[] }[] =
     id: "industrial",
     title: "3-phase industrial systems",
     body: "SJW-series three-phase servo stabilizers from 30 kVA to 200 kVA, and bigger to order — made in our own factory, fixed locally by our own engineers, 1-year warranty. No months of waiting for an import.",
-    points: ["30 · 40 · 50 · 60 · 65 · 75 · 100 · 150 · 200 kVA", "380–400 V ±3% output, each phase corrected", "Custom input range or size: we import to order", "Install, bypass & service contracts"],
+    points: ["30 · 40 · 50 · 60 · 65 · 75 · 100 · 200 kVA", "380–400 V ±3% output, each phase corrected", "Custom input range or size: we import to order", "Install, bypass & service contracts"],
   },
 ];
 

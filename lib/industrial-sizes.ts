@@ -92,10 +92,7 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
     input: SJW9_INPUT,
     uses: ["Mid-size factories and mills", "Textile and food processing units", "Cold storage plants", "Commercial buildings"],
   }),
-  s(150, 75, 90, {
-    input: SJW9_INPUT,
-    uses: ["Large factories and processing plants", "Textile mills", "Hospitals", "Large cold stores"],
-  }),
+  // 150 kVA hidden for now (Raheel, 2027-01-01: "hide and deprioritize 150kva… showcase 50-100kva max"); /industrial/150-kva-stabilizer redirects to the hub.
   s(200, 100, 120, {
     uses: ["Heavy industrial lines", "Textile mills", "Large hospitals and institutions", "Industrial estates"],
   }),

@@ -157,7 +157,7 @@ export const MEDIA: MediaItem[] = [
   // as well = super important. message (short) + brochure"). Private storage, bucket whatsapp-media.
   {
     key: "sjw9-brochure",
-    when: "one PDF: the SJW9 Series brochure (3-phase servo stabilizers 50–150 kVA: specs, coils, protections, photos). Send with your FIRST reply to anyone asking about SJW9, a 3-phase / three phase stabilizer, 50–150 kVA, a factory, CNC, laser or printing-press machine, or who came from an SJW9 / factory ad. SJW9 is for factory owners and machine users, NOT for installers or dealers (never part of installer-pack). Send it once per chat.",
+    when: "one PDF: the SJW9 Series brochure (3-phase servo stabilizers 50–100 kVA: specs, coils, protections, photos). Send with your FIRST reply to anyone asking about SJW9, a 3-phase / three phase stabilizer, 50–100 kVA, a factory, CNC, laser or printing-press machine, or who came from an SJW9 / factory ad. SJW9 is for factory owners and machine users, NOT for installers or dealers (never part of installer-pack). Send it once per chat.",
     documents: [{ file: "docs/voltec-sjw9-brochure.pdf", filename: "Voltec SJW9 Series - 3 Phase Servo Stabilizer.pdf" }],
   },
   // Raheel's business card (2026-12-14: "this is my business card in case anyone asks").

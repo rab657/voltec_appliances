@@ -107,6 +107,8 @@ const nextConfig: NextConfig = {
     ].map((r) => ({ ...r, permanent: true }));
 
     return [
+      // 150 kVA hidden for now (Raheel, 2027-01-01: "hide and deprioritize 150kva… showcase 50-100kva max")
+      { source: "/industrial/150-kva-stabilizer", destination: "/industrial/3-phase-servo-stabilizer", permanent: false },
       ...shop,
       ...legacy,
       // Anything still left on the old store goes to the homepage. It deliberately

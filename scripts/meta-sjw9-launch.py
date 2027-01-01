@@ -28,31 +28,31 @@ TEXT = {
  "A": ("Machine kharaab ho gayi toh?",
        "Machine kharaab ho gayi toh? Repair ka kharcha alag, aur jitne din machine band, utne din production bhi band.\n"
        "Voltage problem production rok deti hai. Nuqsan se pehle hifazat: SJW9 aap ki machines chalti rakhta hai.\n\n"
-       "Naya SJW9 Series 3-phase servo stabilizer (50–150 kVA): grid 220V se 490V tak jaye, output 380–400V steady.\n\n"
+       "Naya SJW9 Series 3-phase servo stabilizer (50–100 kVA): grid 220V se 490V tak jaye, output 380–400V steady.\n\n"
        "✅ Poori CNC, laser ya production machine ki hifazat\n✅ Over-voltage cut-off, phase failure protection, restart delay\n"
        "✅ Apni factory mein assembly, mazboot local support\n✅ 1 saal warranty\n\n" + END +
        "Machine ka load WhatsApp karein, hum sahi size bata dein gay. Aaj hi lagayein."),
  "B": ("Aik din production band ho gayi toh?",
        "Aik din production band ho gayi toh? Mazdoori bhi deni hai, orders bhi late, aur machine ki repair alag.\n"
        "Voltage problem production rok deti hai. Nuqsan se pehle hifazat: SJW9 aap ki machines chalti rakhta hai.\n\n"
-       "Naya SJW9 Series 3-phase servo stabilizer (50–150 kVA): grid 220V se 490V tak jaye, output 380–400V steady.\n\n"
+       "Naya SJW9 Series 3-phase servo stabilizer (50–100 kVA): grid 220V se 490V tak jaye, output 380–400V steady.\n\n"
        "✅ Full load par bhi steady output\n✅ Over-voltage cut-off, phase failure protection, restart delay\n"
        "✅ Apni factory mein assembly, mazboot local support\n✅ 1 saal warranty\n\n" + END +
        "Machine ka load WhatsApp karein. Aaj hi lagayein."),
  "C": ("Lagane ke baad kuch hua toh?",
        "Stabilizer lagane ke baad kuch hua toh? Kis ko call karein gay?\n"
        "SJW9 apni factory mein tayyar hota hai, aur hamari apni team aap ke saath rehti hai: pehle sahi size ka mashwara, baad mein service.\n\n"
-       "Naya SJW9 Series 3-phase servo stabilizer (50–150 kVA): 9 coils, double boost, har phase ka apna control board.\n\n"
+       "Naya SJW9 Series 3-phase servo stabilizer (50–100 kVA): 9 coils, double boost, har phase ka apna control board.\n\n"
        "✅ Mazboot local support: hamari apni team\n✅ 1 saal warranty\n✅ Grid 220V se 490V tak jaye, output 380–400V steady\n\n" + END +
        "Machine ka load WhatsApp karein, hum sahi size bata dein gay."),
  "D": ("Poori factory band ho gayi toh?",
        "Poori factory band ho gayi toh? Aik voltage problem, aur saari machines ruk jaati hain: mazdoori bhi, orders bhi, repair bhi.\n"
-       "SJW9 100–150 kVA: poori factory ke liye aik stabilizer. Grid 220V se 490V tak jaye, output 380–400V steady.\n\n"
+       "SJW9 100 kVA tak: poori factory ke liye aik stabilizer. Grid 220V se 490V tak jaye, output 380–400V steady.\n\n"
        "✅ Har phase ka apna control, 9 coils, double boost\n✅ Over-voltage cut-off, phase failure protection, restart delay\n"
        "✅ Apni factory mein assembly, mazboot local support\n✅ 1 saal warranty\n\n" + END +
        "Factory ka total load WhatsApp karein, hum sahi size bata dein gay. Aaj hi lagayein."),
  "E": ("SJW9 Series · 3-phase servo stabilizer",
-       "Naya SJW9 Series: three phase servo motor stabilizer, 50–150 kVA.\n\n"
+       "Naya SJW9 Series: three phase servo motor stabilizer, 50–100 kVA.\n\n"
        "✅ 9 coils: 6 compensator + 3 regulator, double boost\n✅ Pakistan ki grid ke liye: input 220–490V, output 380–400V\n"
        "✅ Imported quality parts, apni factory mein assembly\n✅ 1 saal warranty, mazboot local support\n\n" + END +
        "Machine ka load WhatsApp karein, hum sahi size bata dein gay."),
@@ -65,12 +65,12 @@ ADS = [  # key, name, kind, file(s), angle
  ("v1", "Video · Printing press", "video", f"{OUT}/sjw9-video1-production.mp4", "B"),
  ("s2", "Static · Lagane ke baad", "image", f"{OUT}/sjw9-static-s2.png", "C"),
  ("v3", "Video · Inside", "video", f"{OUT}/sjw9-video3-inside.mp4", "C"),
- ("s4", "Static · Poori factory 100–150 kVA", "image", f"{OUT}/sjw9-static-s4.png", "D"),
+ ("s4", "Static · Poori factory 100 kVA", "image", f"{OUT}/sjw9-static-s4.png", "D"),
  ("s5", "Static · Basic SJW9 Series", "image", f"{OUT}/sjw9-static-s5.png", "E"),
 ]
 CARDS = ["Machine kharaab ho gayi toh?", "Aik jhatka, lakhon ka nuqsan", "Poori machine ki hifazat",
          "Khareedne se pehle andar dekhein", "Lagane ke baad kuch hua toh?", "Nuqsan se pehle hifazat"]
-GREETING = ("SJW9 Series 3-phase servo stabilizer, 50–150 kVA. CNC, laser aur production machines ki hifazat. "
+GREETING = ("SJW9 Series 3-phase servo stabilizer, 50–100 kVA. CNC, laser aur production machines ki hifazat. "
             "Aap ki machine ka load kitna hai (kW ya kVA)?")
 OPTS = ["Price chahiye", "Meri machine ke liye size", "Specs chahiye"]
 
