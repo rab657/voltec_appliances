@@ -153,6 +153,13 @@ export const MEDIA: MediaItem[] = [
     when: "one PDF: our product catalogue. For an installer, dealer or solar company who already got the price list (a line above says the price list was sent) and asks for the catalogue, e.g. taps \"Catalogue bhej dein\". If they have neither yet, use installer-pack instead.",
     documents: [{ file: "docs/voltec-catalogue.pdf", filename: "Voltec Servo Stabilizers - Catalogue.pdf" }],
   },
+  // SJW9 Series brochure (Raheel, 2027-01-01: "Include SJW9 series on whatsapp → do send the brochure to the customer
+  // as well = super important. message (short) + brochure"). Private storage, bucket whatsapp-media.
+  {
+    key: "sjw9-brochure",
+    when: "one PDF: the SJW9 Series brochure (3-phase servo stabilizers 50–150 kVA: specs, coils, protections, photos). Send with your FIRST reply to anyone asking about SJW9, a 3-phase / three phase stabilizer, 50–150 kVA, a factory, CNC, laser or printing-press machine, or who came from an SJW9 / factory ad. SJW9 is for factory owners and machine users, NOT for installers or dealers (never part of installer-pack). Send it once per chat.",
+    documents: [{ file: "docs/voltec-sjw9-brochure.pdf", filename: "Voltec SJW9 Series - 3 Phase Servo Stabilizer.pdf" }],
+  },
   // Raheel's business card (2026-12-14: "this is my business card in case anyone asks").
   {
     key: "business-card",
