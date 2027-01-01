@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/industrial/[slug]
     title,
     description,
     alternates: { canonical: sizePath(x) },
-    openGraph: { type: "website", title, description, url: absUrl(sizePath(x)), images: [{ url: absUrl(x.image ?? "/assets/cards/sjw60-studio.webp") }] },
+    openGraph: { type: "website", title, description, url: absUrl(sizePath(x)), images: [{ url: absUrl(x.image ?? "/assets/cards/sjw9-studio.webp") }] },
   };
 }
 
@@ -114,7 +114,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
           "@type": "Product",
           name: `Voltec ${x.model} ${x.kva} kVA 3-phase servo voltage stabilizer`,
           brand: { "@type": "Brand", name: "Voltec" },
-          image: absUrl(x.image ?? "/assets/cards/sjw60-studio.webp"),
+          image: absUrl(x.image ?? "/assets/cards/sjw9-studio.webp"),
           description: `${x.kva} kVA 3-phase servo voltage stabilizer for about ${x.kwFrom}–${x.kwUpTo} kW. Made in Voltec's own factory in Pakistan, 1-year warranty.`,
           url,
           ...(x.price
@@ -178,10 +178,10 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
               )}
             </div>
           </div>
-          <figure className="hyb-hero-fig is-photo">
+          <figure className="hyb-hero-fig">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={x.image ?? "/assets/cards/sjw60-studio.webp"} alt={x.image ? `Voltec ${x.model} ${x.kva} kVA 3-phase servo voltage stabilizer` : `Voltec SJW-series 3-phase servo stabilizer, the range the ${x.kva} kVA belongs to`} width={804} height={1400} />
-            <figcaption>{x.image ? `Voltec ${x.model}` : "Voltec SJW-series 3-phase servo stabilizer (60 kVA shown)"}</figcaption>
+            <img src={x.image ?? "/assets/cards/sjw9-studio.webp"} alt={x.image ? `Voltec ${x.model} ${x.kva} kVA 3-phase servo voltage stabilizer` : `Voltec SJW-series 3-phase servo stabilizer, the range the ${x.kva} kVA belongs to`} width={804} height={1400} />
+            <figcaption>{x.image ? `Voltec ${x.model}` : "Voltec SJW-series 3-phase servo stabilizer (75 kVA shown)"}</figcaption>
           </figure>
         </div>
       </section>

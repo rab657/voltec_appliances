@@ -74,7 +74,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: HUB_PATH },
-  openGraph: { type: "website", title: TITLE, description: DESCRIPTION, url: absUrl(HUB_PATH), images: [{ url: absUrl("/assets/cards/sjw60-studio.webp") }] },
+  openGraph: { type: "website", title: TITLE, description: DESCRIPTION, url: absUrl(HUB_PATH), images: [{ url: absUrl("/assets/cards/sjw9-studio.webp") }] },
 };
 
 export default async function ThreePhaseHubPage() {
@@ -162,10 +162,10 @@ export default async function ThreePhaseHubPage() {
               </a>
             </div>
           </div>
-          <figure className="hyb-hero-fig is-photo">
+          <figure className="hyb-hero-fig">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/cards/sjw60-studio.webp" alt="Voltec SJW-60KVA 3-phase servo voltage stabilizer for factories" width={1000} height={1000} />
-            <figcaption>Voltec SJW-60KVA, 3-phase servo stabilizer</figcaption>
+            <img src="/assets/cards/sjw9-studio.webp" alt="Voltec SJW9 Series 3-phase servo voltage stabilizer for factories (SJW-75KVA)" width={1200} height={1500} />
+            <figcaption>Voltec SJW9 Series, 75 kVA shown</figcaption>
           </figure>
         </div>
       </section>

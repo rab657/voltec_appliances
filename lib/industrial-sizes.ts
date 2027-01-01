@@ -99,7 +99,7 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
     price: 515000,
     productId: "vt-ind-75k",
     ...SJW9,
-    image: "/assets/cards/sjw75-studio.webp",
+    image: "/assets/cards/sjw9-studio.webp",
     video: "/assets/industrial/sjw75-press.mp4",
     uses: ["Offset printing presses", "Factories with several large motors", "Flour and rice mills (small)", "Hospitals: CT scan and X-ray rooms"],
     proof: "Installed at an offset printing press: grid at 365V in, 393V out to the press, full load (December 2026).",
