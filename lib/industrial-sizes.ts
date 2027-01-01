@@ -71,6 +71,7 @@ export const SJW9_FACTS: [string, string][] = [
 
 export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   s(30, 12, 18, {
+    price: 295000, // Raheel 2027-01-01: 3-phase 30 kVA (the 60V single-phase 30 kVA is a different unit)
     uses: ["Small workshops and machine shops", "A single CNC router or lathe line", "Small cold rooms and bakeries", "3-phase solar inverters of 12–18 kW"],
   }),
   s(40, 18, 24, {
@@ -105,6 +106,7 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
     proof: "Installed at an offset printing press: grid at 365V in, 393V out to the press, full load (December 2026).",
   }),
   s(100, 50, 60, {
+    price: 950000, // Raheel 2027-01-01
     ...SJW9,
     uses: ["Mid-size factories and mills", "Textile and food processing units", "Cold storage plants", "Commercial buildings"],
   }),
@@ -114,12 +116,21 @@ export const INDUSTRIAL_SIZES: IndustrialSize[] = [
   }),
 ];
 
+/** Sizes with a public price, and the same list as text: "30 kVA Rs 295,000 · 50 kVA …". */
+export const PRICED_SIZES = INDUSTRIAL_SIZES.filter((x) => x.price);
+export const UNPRICED_KVA = INDUSTRIAL_SIZES.filter((x) => !x.price).map((x) => x.kva).join(", ");
+export const priceLine = (sep = " · ") => PRICED_SIZES.map((x) => `${x.kva} kVA ${rs(x.price!)}`).join(sep);
+/** When the public prices were last confirmed. */
+export const PRICES_AS_OF = "January 2027";
+
 export const sizeBySlug = (slug: string) => INDUSTRIAL_SIZES.find((x) => x.slug === slug);
 
 export const HUB_PATH = "/industrial/3-phase-servo-stabilizer";
 export const sizePath = (x: IndustrialSize) => `/industrial/${x.slug}`;
 
-export const rs = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
+export function rs(n: number) {
+  return `Rs ${n.toLocaleString("en-PK")}`;
+}
 
 /** The origin story, as short points (Raheel, 2026-12-30). Used on every industrial page. */
 export const ORIGIN_POINTS: { t: string; d: string }[] = [

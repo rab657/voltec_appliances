@@ -68,13 +68,13 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Voltage Stabilizers, Lithium Cells & Industrial Power — Bulk & Tenders | Voltec",
+  title: { absolute: "Industrial Voltage Stabilizers & Tender Supply | Voltec" },
   description:
-    "Manufacturer & importer since 1995 — voltage stabilizers (servo, 3-phase 50–500 kVA+), genuine EVE Grade-A LiFePO4 lithium batteries and cells for solar energy storage. Bulk, dealer, corporate & government tender supply across Pakistan. Full documentation, install & service.",
+    "Industrial stabilizers from 30 kVA and EVE lithium cells for factories, dealers and government tenders across Pakistan. Manufacturer & importer since 1995.",
   alternates: { canonical: "/industrial" },
   openGraph: {
     type: "website",
-    title: "Voltage Stabilizers, Lithium Cells & Industrial Power — Bulk & Tenders | Voltec",
+    title: { absolute: "Industrial Voltage Stabilizers & Tender Supply | Voltec" },
     description:
       "Servo & 3-phase stabilizers plus EVE Grade-A lithium batteries, cells & energy storage. Corporate, dealer & government tender supply nationwide. Since 1995.",
     url: absUrl("/industrial"),

@@ -4,7 +4,7 @@ import JsonLd from "@/components/JsonLd";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { absUrl, SITE } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
-import { HUB_PATH, INDUSTRIAL_SIZES, rs, sizePath } from "@/lib/industrial-sizes";
+import { HUB_PATH, INDUSTRIAL_SIZES, PRICES_AS_OF, UNPRICED_KVA, priceLine, rs, sizePath } from "@/lib/industrial-sizes";
 import { MACHINE_PAGES } from "@/lib/industrial-machines";
 import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection } from "@/components/industrial/IndustrialBlocks";
 
@@ -15,9 +15,9 @@ import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection } from "@/components/ind
 
 const PATH = "/industrial/3-phase-stabilizer-price-pakistan";
 const UPDATED = "1 January 2027";
-const TITLE = "3 Phase Stabilizer Price in Pakistan (2027): Prices by kVA";
+const TITLE = "3 Phase Stabilizer Price in Pakistan (2027) | Voltec";
 const DESCRIPTION =
-  "3-phase servo voltage stabilizer prices in Pakistan by size: 50 kVA Rs 340,000, 60 kVA Rs 450,000, 75 kVA Rs 515,000. What changes the price, how to compare, and how to size for your factory.";
+  "3-phase stabilizer prices in Pakistan: 30 kVA Rs 295,000, 50 kVA Rs 340,000, 60 kVA Rs 450,000, 75 kVA Rs 515,000, 100 kVA Rs 950,000. How to compare.";
 
 const DRIVERS: { t: string; d: string }[] = [
   { t: "Size (kVA)", d: "The biggest factor. More kVA means bigger transformers and servo drives. Size it right: too small trips, too big wastes money." },
@@ -29,10 +29,10 @@ const DRIVERS: { t: string; d: string }[] = [
 ];
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-  openGraph: { type: "article", title: TITLE, description: DESCRIPTION, url: absUrl(PATH), images: [{ url: absUrl("/assets/cards/sjw75-studio.webp") }] },
+  openGraph: { type: "article", title: TITLE, description: DESCRIPTION, url: absUrl(PATH), images: [{ url: absUrl("/assets/cards/sjw9-studio.webp") }] },
 };
 
 export default async function ThreePhasePricePage() {
@@ -41,7 +41,7 @@ export default async function ThreePhasePricePage() {
   const faqs = [
     {
       q: "What is the price of a 3-phase stabilizer in Pakistan?",
-      a: `Voltec's published prices (December 2026): ${priced.map((x) => `${x.kva} kVA ${rs(x.price!)}`).join(", ")}, each with a 1-year warranty and delivery anywhere in Pakistan. Other sizes (30, 40, 65, 100, 200 kVA and custom) are priced on WhatsApp the same day.`,
+      a: `Voltec's published prices (${PRICES_AS_OF}): ${priced.map((x) => `${x.kva} kVA ${rs(x.price!)}`).join(", ")}, each with a 1-year warranty and delivery anywhere in Pakistan. Other sizes (${UNPRICED_KVA} kVA and custom) are priced on WhatsApp the same day.`,
     },
     {
       q: "Why do 3-phase stabilizer prices vary so much?",
@@ -49,12 +49,12 @@ export default async function ThreePhasePricePage() {
     },
     {
       q: "How much does a 100 kVA 3-phase stabilizer cost?",
-      a: "Send '100 kVA' and your city on WhatsApp (0321 1644447) and Voltec gives you the price and delivery date the same day. A 100 kVA runs about 50–60 kW of machines.",
+      a: `The Voltec SJW9 Series 100 kVA is ${rs(950000)} (${PRICES_AS_OF}), with a 1-year warranty and delivery anywhere in Pakistan. It runs about 50–60 kW of machines.`,
     },
     ...COMMON_FAQS.slice(0, 3),
     {
       q: "3 phase stabilizer ki qeemat Pakistan mein kitni hai?",
-      a: `Voltec ke rates: 50 kVA ${rs(340000)}, 60 kVA ${rs(450000)}, 75 kVA ${rs(515000)}. Baqi sizes ka rate WhatsApp par usi din. Imported quality, apni factory mein tayyar, mazboot local support, 1 saal warranty.`,
+      a: `Voltec ke rates: ${priceLine(", ")}. Baqi sizes ka rate WhatsApp par usi din. Imported quality, apni factory mein tayyar, mazboot local support, 1 saal warranty.`,
     },
   ];
 
@@ -89,7 +89,7 @@ export default async function ThreePhasePricePage() {
           <div className="med-eyebrow">Price guide · Updated {UPDATED}</div>
           <h1>3-phase stabilizer price in Pakistan</h1>
           <p className="page-lede">
-            Voltec publishes its prices. <strong>50 kVA {rs(340000)} · 60 kVA {rs(450000)} · 75 kVA {rs(515000)}</strong>, each
+            Voltec publishes its prices. <strong>{priceLine()}</strong>, each
             with a 1-year warranty, made in our own factory, with solid local support. Every other size is priced on WhatsApp the
             same day.
           </p>

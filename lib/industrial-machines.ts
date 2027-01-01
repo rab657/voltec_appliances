@@ -6,7 +6,11 @@
 
 export type MachinePage = {
   slug: string;
-  title: string; // <title>
+  title: string; // social card title
+  /** <title>, 60 characters or less, brand included. */
+  metaTitle: string;
+  /** Search description, 155 characters or less. */
+  metaDescription: string;
   h1: string;
   eyebrow: string;
   lede: string;
@@ -21,6 +25,8 @@ export const MACHINE_PAGES: MachinePage[] = [
   {
     slug: "stabilizer-for-cnc-laser-machines",
     title: "Stabilizer for CNC & Laser Machines in Pakistan: Sizes & Price",
+    metaTitle: "Stabilizer for CNC & Laser Machines in Pakistan | Voltec",
+    metaDescription: "Protect your CNC or laser machine from voltage dips and spikes. Single-phase and 3-phase servo stabilizers, sizes by kW, public prices, 1-year warranty.",
     h1: "Voltage stabilizer for CNC and laser machines",
     eyebrow: "CNC routers · laser cutting · laser welding",
     lede: "A CNC or laser machine stops mid-job when the voltage dips, and its drive or laser source can burn on a spike. A Voltec servo stabilizer keeps it on steady power, single-phase for one machine or 3-phase for a whole line.",
@@ -45,6 +51,8 @@ export const MACHINE_PAGES: MachinePage[] = [
   {
     slug: "stabilizer-for-injection-moulding-machine",
     title: "Stabilizer for Injection Moulding Machine in Pakistan: Size & Price",
+    metaTitle: "Stabilizer for Injection Moulding Machines | Voltec",
+    metaDescription: "Which stabilizer does an injection moulding machine need? Sizes by kW, 30 to 200 kVA 3-phase, prices in Pakistan, solid local support, 1-year warranty.",
     h1: "3-phase stabilizer for injection moulding and plastic factories",
     eyebrow: "Injection moulding · plastic moulding · blow moulding",
     lede: "Heaters and big hydraulic motors on one machine. A weak phase overheats the motor, a dip spoils the shot, and a surge burns the controller. A Voltec 3-phase servo stabilizer corrects each phase on its own.",
@@ -69,6 +77,8 @@ export const MACHINE_PAGES: MachinePage[] = [
   {
     slug: "stabilizer-for-printing-press",
     title: "Stabilizer for Printing Press in Pakistan: 75 kVA 3-Phase",
+    metaTitle: "Stabilizer for Printing Press in Pakistan | Voltec",
+    metaDescription: "A Voltec 75 kVA runs an offset printing press at full load: 365V in, 393V out. See the video, the size for your press and the price: Rs 515,000.",
     h1: "3-phase stabilizer for printing presses",
     eyebrow: "Offset · flexo · packaging presses",
     lede: "A press runs as one machine: if the voltage drops, the whole job stops and the paper is wasted. A Voltec SJW-75KVA runs an offset printing press at full load today, with the grid at 365V in and 393V out.",
@@ -91,6 +101,8 @@ export const MACHINE_PAGES: MachinePage[] = [
   {
     slug: "stabilizer-for-ct-scan-x-ray",
     title: "Stabilizer for CT Scan, X-Ray & MRI Rooms in Pakistan",
+    metaTitle: "Stabilizer for CT Scan, X-Ray & MRI Rooms | Voltec",
+    metaDescription: "Steady 3-phase power for CT, X-ray and MRI rooms. Servo stabilizers with phase-failure cut-off, sizes by kW, prices in Pakistan, 1-year warranty.",
     h1: "Voltage stabilizer for CT scan and X-ray machines",
     eyebrow: "Hospitals · diagnostic centres · imaging rooms",
     lede: "Imaging machines need steady 3-phase power. A dip can abort a scan and a spike can damage an expensive tube or board. A Voltec servo stabilizer keeps the room at a steady voltage, with phase-failure cut-off.",

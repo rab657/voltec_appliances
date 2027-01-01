@@ -5,7 +5,7 @@ import JsonLd from "@/components/JsonLd";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { absUrl, SITE } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
-import { HUB_PATH, INDUSTRIAL_SIZES, rs, sizeBySlug, sizePath, SJW9_FACTS } from "@/lib/industrial-sizes";
+import { HUB_PATH, INDUSTRIAL_SIZES, PRICES_AS_OF, rs, sizeBySlug, sizePath, SJW9_FACTS } from "@/lib/industrial-sizes";
 import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
 import MachineView from "@/components/industrial/MachineView";
 import { MACHINE_PAGES, machineBySlug } from "@/lib/industrial-machines";
@@ -20,8 +20,7 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-const titleOf = (kva: number, price?: number) =>
-  `${kva} kVA 3 Phase Servo Stabilizer${price ? ` — ${rs(price)}` : ""} | Price in Pakistan`;
+const titleOf = (kva: number) => `${kva} kVA 3 Phase Stabilizer Price in Pakistan | Voltec`;
 
 export async function generateMetadata({ params }: PageProps<"/industrial/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -29,20 +28,19 @@ export async function generateMetadata({ params }: PageProps<"/industrial/[slug]
   if (m) {
     const path = `/industrial/${m.slug}`;
     return {
-      title: m.title,
-      description: `${m.lede.slice(0, 150)} Sizes and prices, made in Voltec's own factory, 1-year warranty.`,
+      title: { absolute: m.metaTitle },
+      description: m.metaDescription,
       alternates: { canonical: path },
-      openGraph: { type: "website", title: m.title, url: absUrl(path), images: [{ url: absUrl("/assets/cards/sjw75-studio.webp") }] },
+      openGraph: { type: "website", title: m.title, url: absUrl(path), images: [{ url: absUrl("/assets/cards/sjw9-studio.webp") }] },
     };
   }
   const x = sizeBySlug(slug);
   if (!x) return {};
-  const title = titleOf(x.kva, x.price);
-  const description = `${x.kva} kVA 3-phase servo voltage stabilizer for ${x.uses.slice(0, 2).join(" and ").toLowerCase()}: runs about ${x.kwFrom}–${x.kwUpTo} kW. ${
-    x.price ? `${rs(x.price)}. ` : "Price on WhatsApp the same day. "
-  }Made in Voltec's own factory, solid local support, 1-year warranty.`;
+  const title = titleOf(x.kva);
+  // Google cuts descriptions at ~155 characters: price and load first.
+  const description = `${x.kva} kVA 3-phase servo stabilizer: ${x.price ? rs(x.price) : "same-day price on WhatsApp"}, for ${x.kwFrom}–${x.kwUpTo} kW of machines. Own factory, 1-year warranty, delivery across Pakistan.`;
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: sizePath(x) },
     openGraph: { type: "website", title, description, url: absUrl(sizePath(x)), images: [{ url: absUrl(x.image ?? "/assets/cards/sjw9-studio.webp") }] },
@@ -70,7 +68,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
     ["Output", x.output ?? "380–400V 3-phase ±3%"],
     ...(x.series ? SJW9_FACTS : []),
     ["Protection", "Over and under voltage, phase failure, delay before reconnect, digital volt and amp meters"],
-    ["Price", x.price ? `${rs(x.price)} (December 2026)` : "On WhatsApp, the same day"],
+    ["Price", x.price ? `${rs(x.price)} (${PRICES_AS_OF})` : "On WhatsApp, the same day"],
     ["Made", "In Voltec's own factory in Pakistan, from imported raw material customised for Pakistan's grid"],
     ["Service", "Solid local support from Voltec's own team · 1-year warranty · delivered anywhere in Pakistan"],
   ];
@@ -83,7 +81,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
     {
       q: `What is the price of a ${x.kva} kVA stabilizer in Pakistan?`,
       a: x.price
-        ? `The Voltec ${x.model} is ${rs(x.price)} (December 2026), with a 1-year warranty and delivery anywhere in Pakistan.`
+        ? `The Voltec ${x.model} is ${rs(x.price)} (${PRICES_AS_OF}), with a 1-year warranty and delivery anywhere in Pakistan.`
         : `Send "${x.kva} kVA" and your city on WhatsApp (0321 1644447) and Voltec gives you the price and delivery date the same day. Every unit has a 1-year warranty.`,
     },
     {
@@ -123,7 +121,8 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
                   "@type": "Offer",
                   price: x.price,
                   priceCurrency: "PKR",
-                  availability: "https://schema.org/InStock",
+                  // Only the sizes with their own product page are kept in stock; the rest are made to order.
+                  availability: x.productId ? "https://schema.org/InStock" : "https://schema.org/MadeToOrder",
                   url,
                   seller: { "@type": "Organization", name: SITE.name },
                 },
@@ -180,7 +179,7 @@ export default async function IndustrialSizePage({ params }: PageProps<"/industr
           </div>
           <figure className="hyb-hero-fig">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={x.image ?? "/assets/cards/sjw9-studio.webp"} alt={x.image ? `Voltec ${x.model} ${x.kva} kVA 3-phase servo voltage stabilizer` : `Voltec SJW-series 3-phase servo stabilizer, the range the ${x.kva} kVA belongs to`} width={804} height={1400} />
+            <img src={x.image ?? "/assets/cards/sjw9-studio.webp"} alt={x.image ? `Voltec ${x.model} ${x.kva} kVA 3-phase servo voltage stabilizer` : `Voltec SJW-series 3-phase servo stabilizer, the range the ${x.kva} kVA belongs to`} width={804} height={1400} fetchPriority="high" />
             <figcaption>{x.image ? `Voltec ${x.model}` : "Voltec SJW-series 3-phase servo stabilizer (75 kVA shown)"}</figcaption>
           </figure>
         </div>

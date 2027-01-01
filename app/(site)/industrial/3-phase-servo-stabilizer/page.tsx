@@ -4,7 +4,7 @@ import JsonLd from "@/components/JsonLd";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { absUrl, SITE } from "@/lib/site";
 import { getT } from "@/lib/i18n-server";
-import { HUB_PATH, INDUSTRIAL_SIZES, rs, sizePath } from "@/lib/industrial-sizes";
+import { HUB_PATH, INDUSTRIAL_SIZES, PRICED_SIZES, PRICES_AS_OF, UNPRICED_KVA, priceLine, rs, sizePath } from "@/lib/industrial-sizes";
 import { MACHINE_PAGES } from "@/lib/industrial-machines";
 import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@/components/industrial/IndustrialBlocks";
 
@@ -17,9 +17,9 @@ import { COMMON_FAQS, FaqBlock, FinalCta, OriginSection, SizingSection } from "@
 
 const UPDATED = "1 January 2027";
 const UPDATED_ISO = "2027-01-01";
-const TITLE = "3 Phase Servo Voltage Stabilizer for Factories in Pakistan: Sizes & Price";
+const TITLE = "3 Phase Servo Voltage Stabilizer for Factories | Voltec";
 const DESCRIPTION =
-  "Industrial 3-phase servo stabilizers for factories, CNC, laser, injection moulding, printing and textile: 30 to 200 kVA and custom. Made in Voltec's own factory, solid local support, 1-year warranty. 50 kVA Rs 340,000 · 60 kVA Rs 450,000 · 75 kVA Rs 515,000.";
+  "3-phase servo stabilizers for factories, CNC, laser and presses: 30 to 200 kVA, from Rs 295,000. Own factory, solid local support, 1-year warranty.";
 
 const MACHINES: { t: string; d: string }[] = [
   { t: "CNC and laser machines", d: "Laser cutters, laser welders and CNC routers stop mid-job on a voltage dip, and drives burn on a spike. 60 kVA runs a laser line today." },
@@ -36,7 +36,7 @@ const FACTS: [string, string][] = [
   ["SJW9 Series", "50, 60, 75 and 100 kVA: 9 coils (6 compensator + 3 regulator), input 220–490V, customizable"],
   ["Output", "380–400V 3-phase ±3%"],
   ["Protection", "Over and under voltage, phase failure, delay before reconnect, digital volt and amp meters"],
-  ["Price", `SJW-50KVA ${rs(340000)} · SJW-60KVA ${rs(450000)} · SJW-75KVA ${rs(515000)} · other sizes on WhatsApp the same day`],
+  ["Price", `${priceLine()} · other sizes on WhatsApp the same day`],
   ["Made", "In Voltec's own factory in Pakistan, from imported raw material customised for Pakistan's grid"],
   ["Service", "Solid local support from Voltec's own team · 1-year warranty · delivered anywhere in Pakistan"],
   ["Seller", "Voltec Appliances, since 1995 · WhatsApp 0321 1644447"],
@@ -53,7 +53,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What is the price of a 3-phase stabilizer in Pakistan?",
-    a: `Voltec SJW-50KVA is ${rs(340000)}, SJW-60KVA is ${rs(450000)} and SJW-75KVA is ${rs(515000)} (December 2026), with a 1-year warranty. For 30, 40, 65, 100 or 200 kVA, send the size and your city on WhatsApp for a same-day price.`,
+    a: `Voltec 3-phase servo stabilizer prices (${PRICES_AS_OF}): ${priceLine(", ")}, each with a 1-year warranty. For ${UNPRICED_KVA} kVA, send the size and your city on WhatsApp for a same-day price.`,
   },
   {
     q: "Do you have 65 kVA and 75 kVA stabilizers?",
@@ -71,7 +71,7 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: HUB_PATH },
   openGraph: { type: "website", title: TITLE, description: DESCRIPTION, url: absUrl(HUB_PATH), images: [{ url: absUrl("/assets/cards/sjw9-studio.webp") }] },
@@ -140,17 +140,13 @@ export default async function ThreePhaseHubPage() {
               bigger to order. <strong>Made in our own factory, solid local support, 1-year warranty.</strong>
             </p>
             <div className="hyb-price-line">
+              {PRICED_SIZES.map((x) => (
+                <span key={x.kva}>
+                  <b>{x.kva} kVA</b>: {rs(x.price!)}
+                </span>
+              ))}
               <span>
-                <b>50 kVA</b>: {rs(340000)}
-              </span>
-              <span>
-                <b>60 kVA</b>: {rs(450000)}
-              </span>
-              <span>
-                <b>75 kVA</b>: {rs(515000)}
-              </span>
-              <span>
-                <b>65, 100 kVA+</b>: price on WhatsApp, same day
+                <b>{UNPRICED_KVA} kVA</b>: price on WhatsApp, same day
               </span>
             </div>
             <div className="med-cta">
@@ -164,7 +160,7 @@ export default async function ThreePhaseHubPage() {
           </div>
           <figure className="hyb-hero-fig">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/cards/sjw9-studio.webp" alt="Voltec SJW9 Series 3-phase servo voltage stabilizer for factories (SJW-75KVA)" width={1200} height={1500} />
+            <img src="/assets/cards/sjw9-studio.webp" alt="Voltec SJW9 Series 3-phase servo voltage stabilizer for factories (SJW-75KVA)" width={1200} height={1500} fetchPriority="high" />
             <figcaption>Voltec SJW9 Series, 75 kVA shown</figcaption>
           </figure>
         </div>
