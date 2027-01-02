@@ -834,6 +834,8 @@ export function partnerLabel(customer: string | null | undefined): "Installer" |
  *  (Raheel, 2026-12-14: "make sure tagging is accurate… critical so we can filter accordingly
  *  in ops inbox"). From the ad they tapped (its headline), the lead card, or cell media sent. */
 export function cellsLabel(adHeadline: string | null | undefined, decision: Pick<Decision, "lead" | "image">): "Cells" | null {
+  // A ready-battery ad ("48V Lithium Battery", NEXcell) is the battery line, not cells (2027-01-02).
+  if ((decision.image ?? "").startsWith("nexcell") || /batter|nexcell/i.test(adHeadline ?? "")) return null;
   if (/\b(cells?|eve|lithium|lf ?100\w*)\b/i.test(adHeadline ?? "")) return "Cells";
   if (decision.lead?.interest === "Lithium cells") return "Cells";
   if ((decision.image ?? "").startsWith("eve-cells")) return "Cells";

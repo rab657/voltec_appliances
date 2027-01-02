@@ -1252,6 +1252,9 @@ test("Cells label: from the cells ad, the lead card or cell videos; never on a s
   assert.equal(cellsLabel(null, { lead: NO_LEAD, image: "eve-cells" }), "Cells");
   assert.equal(cellsLabel("Solar Inverter ke liye Servo Motor Stabilizer", { lead: { ...NO_LEAD, interest: "Servo stabilizer" }, image: "vt-svc-10k" }), null);
   assert.equal(cellsLabel("Every home needs steady voltage", { lead: NO_LEAD, image: "none" }), null);
+  // NEXcell battery ad / media = battery line, not cells (2027-01-02).
+  assert.equal(cellsLabel("Raat ko bhi sukoon: 48V Lithium Battery", { lead: { ...NO_LEAD, interest: "Lithium cells" }, image: "none" }), null);
+  assert.equal(cellsLabel(null, { lead: NO_LEAD, image: "nexcell-48v" }), null);
   // A cells-ad chat is tagged even when a newer message drops this turn's answer.
   const h = setup({ WHATSAPP_ASSISTANT: "on" }, () => decision("reply", "Kitnay cells chahiye?", "none", "none"));
   const labels: string[] = [];

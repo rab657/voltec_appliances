@@ -161,6 +161,22 @@ export const MEDIA: MediaItem[] = [
     when: "one PDF: the SJW9 Series brochure (3-phase servo stabilizers 50–100 kVA: specs, coils, protections, photos). Send with your FIRST reply to anyone asking about SJW9, a 3-phase / three phase stabilizer, 50–100 kVA, a factory, CNC, laser or printing-press machine, or who came from an SJW9 / factory ad. SJW9 is for factory owners and machine users, NOT for installers or dealers (never part of installer-pack). Send it once per chat.",
     documents: [{ file: "docs/voltec-sjw9-brochure.pdf", filename: "Voltec SJW9 Series - 3 Phase Servo Stabilizer.pdf" }],
   },
+  // NEXcell ready lithium batteries, distributed by Voltec (Raheel, 2027-01-02: "do you have the pictures +
+  // brochures to share with them?"). Real 48V photos (April 2026) + the brochures; the 12V brochure is the
+  // 3-year-warranty version (Raheel: "12V = 3 years warranty"). PDFs in private storage, bucket whatsapp-media.
+  {
+    key: "nexcell-48v",
+    when: "NEXcell 48V 5 kWh READY lithium battery: 3 real photos (front with LCD, ports and terminals, face) + the 48V brochure PDF. Send with your FIRST answer about the 48V / 5 kWh battery (incl. the 48V battery ad), once per chat. Never for cells buyers.",
+    image: wa("nexcell-48v-1.jpg"),
+    moreImages: [wa("nexcell-48v-2.jpg"), wa("nexcell-48v-3.jpg")],
+    documents: [{ file: "docs/nexcell-48v-brochure.pdf", filename: "NEXcell 48V 5kWh Lithium Battery - Voltec.pdf" }],
+  },
+  {
+    key: "nexcell-12v",
+    when: "NEXcell 12V 100Ah READY lithium battery: the brochure page + the 12V brochure PDF. Send with your FIRST answer about the 12V battery, once per chat. Never for cells buyers.",
+    image: wa("nexcell-12v-brochure.jpg"),
+    documents: [{ file: "docs/nexcell-12v-brochure.pdf", filename: "NEXcell 12V 100Ah Lithium Battery - Voltec.pdf" }],
+  },
   // Raheel's business card (2026-12-14: "this is my business card in case anyone asks").
   {
     key: "business-card",
