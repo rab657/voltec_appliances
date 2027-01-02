@@ -683,6 +683,21 @@ export function hasEchoes(body: WaWebhookBody): boolean {
 /** Texts the phone app sends by itself (Meta's automated answers set on the ads), lower case. */
 export const AUTO_ECHO_TEXTS = new Set(["ji zaroor, main abhi jawab deta hoon."]);
 
+/** Someone replied from the phone app in a chat switched to "AI on" in Ops. That setting skips the
+ *  12-hour quiet period, so the AI kept answering over Saleem's voice notes (Raheel, 2027-01-03).
+ *  Replying now takes the chat, as it does from Ops. Chats on "auto" keep the quiet period. */
+async function stepBack(db: NonNullable<ReturnType<typeof getSupabaseAdmin>>, waId: string): Promise<void> {
+  const { data, error } = await db
+    .from("whatsapp_chats")
+    .update({ handler: "human", updated_by: "phone", updated_at: new Date().toISOString() })
+    .eq("wa_id", waId)
+    .eq("handler", "ai")
+    .select("wa_id");
+  if (error) console.error(`[whatsapp] could not switch the AI off after a phone reply: ${error.message}`);
+  if (!data?.length) return;
+  await db.from("whatsapp_chat_events").insert({ wa_id: waId, kind: "handler", detail: { from: "ai", to: "human", via: "reply" }, by: "phone" });
+}
+
 export async function recordEchoes(body: WaWebhookBody): Promise<number> {
   const db = getSupabaseAdmin();
   if (!db) return 0;
@@ -703,10 +718,11 @@ export async function recordEchoes(body: WaWebhookBody): Promise<number> {
           // also comes back as an echo. It is not Raheel typing, so it is saved as "auto:" and doesn't
           // silence the assistant for 12 hours. Found 10 Dec 2026: 6 leads got only this line, then nothing.
           const automated = e.type === "text" && AUTO_ECHO_TEXTS.has((e.text?.body ?? "").trim().toLowerCase());
-          const { error } = await db.from("whatsapp_messages").upsert(
+          const waId = normaliseWaId(e.to);
+          const { data: added, error } = await db.from("whatsapp_messages").upsert(
             {
               lead_id: null,
-              wa_id: normaliseWaId(e.to),
+              wa_id: waId,
               message_id: e.id,
               direction: "out",
               type: `${automated ? "auto" : "human"}:${e.type ?? "text"}`,
@@ -715,8 +731,10 @@ export async function recordEchoes(body: WaWebhookBody): Promise<number> {
               sent_at: e.timestamp ? new Date(Number(e.timestamp) * 1000).toISOString() : new Date().toISOString(),
             },
             { onConflict: "message_id", ignoreDuplicates: true },
-          );
+          ).select("message_id");
           if (!error) n += 1;
+          // Only for a row that is new: Meta resending an old echo must not undo a later "AI on".
+          if (!automated && added?.length) await stepBack(db, waId);
         } catch {
           // Never break the webhook over an echo.
         }
