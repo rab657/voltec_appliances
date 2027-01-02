@@ -213,9 +213,15 @@ async function transcribeWithAws(aws: AwsClients, m: InboundMessage): Promise<st
       return null;
     }
   }
-  // Both write much Urdu speech in Hindi script; store it in Urdu script.
-  return said ? await toUrduScript(aws.bedrock, said, VISION_MODEL) : null;
+  // Both write much Urdu speech in Hindi script; store it in Urdu script. Claude Haiku
+  // keeps the words as spoken (English stays English); Nova Lite, the old default,
+  // rewrote them ("concern" → "مسئلہ", "pakdata" → "کھینچاتا"), so it is only the fallback.
+  if (!said) return null;
+  const urdu = await toUrduScript(aws.bedrock, said, SCRIPT_MODEL);
+  return /[ऀ-ॿ]/.test(urdu) ? await toUrduScript(aws.bedrock, said, VISION_MODEL) : urdu;
 }
+
+const SCRIPT_MODEL = process.env.WHATSAPP_SCRIPT_MODEL?.trim() || "us.anthropic.claude-haiku-4-5-20251001-v1:0";
 
 // ElevenLabs Scribe, language Urdu (Raheel, 2027-01-02: "all we care about is transcription
 // (urdu voice notes) = that needs to be accurate"). On 10 real notes it kept the numbers and

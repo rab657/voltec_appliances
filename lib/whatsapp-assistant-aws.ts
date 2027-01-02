@@ -210,7 +210,7 @@ export async function describePhoto(
 const DEVANAGARI = /[ऀ-ॿ]/;
 
 export const URDU_SCRIPT_PROMPT = `This is an automatic transcript of a Pakistani customer's WhatsApp voice note. The speech was Urdu, but the transcriber wrote it in Hindi (Devanagari) script.
-Rewrite it in Urdu script, with normal Urdu spelling (e.g. "ज़रूरत" → "ضرورت", "स्क्रीन" → "اسکرین"). Keep English words, brand names, model names and numbers as they are, in Latin letters and digits. Do not translate, summarise, correct or add anything.
+Rewrite it in Urdu script, with normal Urdu spelling (e.g. "ज़रूरत" → "ضرورت", "स्क्रीन" → "اسکرین"). Keep English words, brand names, model names and numbers as they are, in Latin letters and digits. Drop filler sounds such as "अ" (uh). Do not translate, summarise, correct or add anything: every other word stays the word that was spoken.
 Reply with the Urdu text only.
 
 `;
