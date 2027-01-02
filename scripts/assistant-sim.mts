@@ -764,6 +764,14 @@ test("after a price is quoted, 'payment kaise?' goes to the AI, not the stock re
   const quoted = [{ direction: "out" as const, type: "assistant:reply", body: "Yeh hamara last price hai: Rs 41,000.", at: "2026-12-02T10:00:00Z", sent: true }];
   assert.equal(quickReply("kaise payment karun?", { history: quoted, facts: FACTS, catalog: CATALOG }), null);
   assert.equal(quickReply("kaise payment karun?", { history: [], facts: FACTS, catalog: CATALOG })?.intent, "payment");
+  // An unanswered voice note just before "Location": the AI answers both, no stock reply (2027-01-02).
+  const pendingVoice = [
+    { direction: "out" as const, type: "assistant:reply", body: "SVC-15KVA…", at: "2027-01-02T09:49:00Z", sent: true },
+    { direction: "in" as const, type: "audio", body: "[voice note] 15 kVA kitna load utha le ga?", at: "2027-01-02T09:53:00Z", sent: true },
+    { direction: "in" as const, type: "text", body: "Location", at: "2027-01-02T09:53:10Z", sent: true },
+  ];
+  assert.equal(quickReply("Location", { history: pendingVoice, facts: FACTS, catalog: CATALOG }), null);
+  assert.equal(quickReply("Location", { history: pendingVoice.slice(0, 1).concat(pendingVoice.slice(2)), facts: FACTS, catalog: CATALOG })?.intent, "location");
   assert.equal(quickReply("location?", { history: quoted, facts: FACTS, catalog: CATALOG })?.intent, "location");
 });
 

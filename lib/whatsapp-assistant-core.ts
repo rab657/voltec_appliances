@@ -634,6 +634,14 @@ export function quickReply(
     return custom ? fillReply(custom, ctx.facts, vars) : builtIn;
   };
   const t = text.trim();
+  // Something else they sent is still unanswered (a voice note, a question just before
+  // this one): a stock reply would skip it, so the AI answers everything together
+  // (Raheel, 2027-01-02: "read + understand the message first and then answer").
+  let lastOut = -1;
+  ctx.history.forEach((r, i) => {
+    if (r.direction === "out" && r.sent) lastOut = i;
+  });
+  if (ctx.history.slice(lastOut + 1).some((r) => r.direction === "in" && (r.body ?? "").trim() !== t)) return null;
   const sentBefore = (reply: string) => ctx.history.some((r) => r.direction === "out" && r.sent && r.body === reply);
   const pick = (q: QuickReply) => (sentBefore(q.reply) ? null : q);
 
