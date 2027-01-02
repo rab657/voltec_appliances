@@ -203,12 +203,48 @@ async function transcribeWithAws(aws: AwsClients, m: InboundMessage): Promise<st
   if (!audioRes.ok) return null;
   const audio = new Uint8Array(await audioRes.arrayBuffer());
   if (audio.length > MAX_VOICE_BYTES) return null;
+  // ElevenLabs Scribe first (Urdu model), Amazon Transcribe as the fallback.
+  let said = await transcribeWithScribe(audio, meta.mime_type ?? m.audio?.mime_type);
+  if (!said) {
+    try {
+      said = await transcribeVoiceNote(aws.transcribe, audio, { languageCode: STT_LANGUAGE });
+    } catch (e) {
+      console.error(`[whatsapp-assistant] transcription failed: ${e instanceof Error ? e.name : "error"}`);
+      return null;
+    }
+  }
+  // Both write much Urdu speech in Hindi script; store it in Urdu script.
+  return said ? await toUrduScript(aws.bedrock, said, VISION_MODEL) : null;
+}
+
+// ElevenLabs Scribe, language Urdu (Raheel, 2027-01-02: "all we care about is transcription
+// (urdu voice notes) = that needs to be accurate"). On 10 real notes it kept the numbers and
+// details Amazon Transcribe lost ("10 kVA… 85 rate… 75–80" vs "10 KB… ₹50… 70"). Batch, not
+// streaming, so it is also faster than real time. Off without ELEVENLABS_API_KEY.
+async function transcribeWithScribe(audio: Uint8Array, mime: string | undefined): Promise<string | null> {
+  const key = process.env.ELEVENLABS_API_KEY?.trim();
+  if (!key) return null;
   try {
-    const said = await transcribeVoiceNote(aws.transcribe, audio, { languageCode: STT_LANGUAGE });
-    // hi-IN writes Urdu speech in Hindi script; store it in Urdu script.
-    return said ? await toUrduScript(aws.bedrock, said, VISION_MODEL) : null;
+    const form = new FormData();
+    form.append("model_id", process.env.WHATSAPP_SCRIBE_MODEL?.trim() || "scribe_v1");
+    form.append("language_code", "urd");
+    form.append("tag_audio_events", "false");
+    form.append("file", new Blob([new Uint8Array(audio)], { type: (mime || "audio/ogg").split(";")[0] }), "voice.ogg");
+    const res = await fetch("https://api.elevenlabs.io/v1/speech-to-text", {
+      method: "POST",
+      headers: { "xi-api-key": key },
+      body: form,
+      signal: AbortSignal.timeout(90_000),
+    });
+    const j = (await res.json().catch(() => null)) as { text?: string } | null;
+    const text = j?.text?.replace(/\s+/g, " ").trim();
+    if (!res.ok || !text) {
+      console.error(`[whatsapp-assistant] scribe failed: ${res.status}`);
+      return null;
+    }
+    return text;
   } catch (e) {
-    console.error(`[whatsapp-assistant] transcription failed: ${e instanceof Error ? e.name : "error"}`);
+    console.error(`[whatsapp-assistant] scribe failed: ${e instanceof Error ? e.name : "error"}`);
     return null;
   }
 }
